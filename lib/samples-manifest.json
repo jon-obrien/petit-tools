@@ -1,0 +1,88 @@
+{
+  "programs": [
+    {
+      "name": "CHRED",
+      "file": "programs/CHRED.PRG"
+    },
+    {
+      "name": "DRWED",
+      "file": "programs/DRWED.PRG"
+    },
+    {
+      "name": "GAME1",
+      "file": "programs/GAME1.PRG"
+    },
+    {
+      "name": "GAME2",
+      "file": "programs/GAME2.PRG"
+    },
+    {
+      "name": "GAME3",
+      "file": "programs/GAME3.PRG"
+    },
+    {
+      "name": "GAME4",
+      "file": "programs/GAME4.PRG"
+    },
+    {
+      "name": "GAME5",
+      "file": "programs/GAME5.PRG"
+    },
+    {
+      "name": "GRPED",
+      "file": "programs/GRPED.PRG"
+    },
+    {
+      "name": "SAMPLE1",
+      "file": "programs/SAMPLE1.PRG"
+    },
+    {
+      "name": "SAMPLE2",
+      "file": "programs/SAMPLE2.PRG"
+    },
+    {
+      "name": "SAMPLE3",
+      "file": "programs/SAMPLE3.PRG"
+    },
+    {
+      "name": "SAMPLE4",
+      "file": "programs/SAMPLE4.PRG"
+    },
+    {
+      "name": "SAMPLE5",
+      "file": "programs/SAMPLE5.PRG"
+    },
+    {
+      "name": "SAMPLE6",
+      "file": "programs/SAMPLE6.PRG"
+    },
+    {
+      "name": "SAMPLE7",
+      "file": "programs/SAMPLE7.PRG"
+    },
+    {
+      "name": "SAMPLE8",
+      "file": "programs/SAMPLE8.PRG"
+    },
+    {
+      "name": "SAMPLE9",
+      "file": "programs/SAMPLE9.PRG"
+    },
+    {
+      "name": "SAMPLE10",
+      "file": "programs/SAMPLE10.PRG"
+    },
+    {
+      "name": "SAMPLE11",
+      "file": "programs/SAMPLE11.PRG"
+    },
+    {
+      "name": "SAMPLE12",
+      "file": "programs/SAMPLE12.PRG"
+    },
+    {
+      "name": "SCRED",
+      "file": "programs/SCRED.PRG"
+    }
+  ]
+}

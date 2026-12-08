@@ -1,0 +1,33 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function CollapsibleSection({
+  title,
+  count,
+  children,
+}: {
+  title: string;
+  count: number;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <section className="space-y-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className="flex items-center gap-2 text-sm font-medium"
+      >
+        <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} />
+        {title}
+        <span className="font-normal text-muted-foreground">({count})</span>
+      </button>
+      {open && children}
+    </section>
+  );
+}

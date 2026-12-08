@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 48 64" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">PTC Tools</title>
+  <path fill="#284171" fill-rule="evenodd" d="M12 4H44V12H52V28H44V36H20V60H12Z M20 12H44V28H20Z"/>
+  <rect x="28" y="52" width="16" height="8" fill="#FBA200"/>
+</svg>
