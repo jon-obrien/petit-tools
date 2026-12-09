@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, EllipsisVertical } from "lucide-react";
 import { AppDialog } from "@/components/app-dialog";
 import { CollapsibleSection } from "@/components/collapsible-section";
 import { ItemCard } from "@/components/item-card";
 import { AppHeader } from "@/components/layout/app-header";
 import { PlaceholderMenuItem } from "@/components/placeholder";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,10 +19,28 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sampleCategoryLabels, samples, type UserProject } from "@/lib/projects";
-import { createUserProject, deleteUserProject, renameUserProject } from "@/lib/storage/projects";
-import { useUserProjects } from "@/lib/storage/use-user-projects";
+import {
+  createUserProject,
+  deleteUserProject,
+  listUserProjects,
+  renameUserProject,
+} from "@/lib/storage/projects";
 
 const SAMPLE_PREVIEW_COUNT = 6;
+
+function useUserProjects() {
+  const [projects, setProjects] = useState<UserProject[] | null>(null);
+
+  const refresh = useCallback(() => {
+    listUserProjects().then(setProjects);
+  }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  return { projects, refresh };
+}
 
 export default function ProjectsPage() {
   const { projects, refresh } = useUserProjects();
@@ -36,26 +55,31 @@ export default function ProjectsPage() {
     <div className="flex flex-1 flex-col">
       <AppHeader
         actions={
-          <div className="flex">
-            <Button className="rounded-r-none" onClick={() => setCreating(true)}>
-              New project
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    size="icon"
-                    className="rounded-l-none border-l border-primary-foreground/20"
-                    aria-label="More new project options"
-                  />
-                }
-              >
-                <ChevronDown />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <PlaceholderMenuItem>Import project</PlaceholderMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <div className="flex items-center gap-2">
+            <Link href="/qr" className={buttonVariants({ variant: "outline" })}>
+              QR tools
+            </Link>
+            <div className="flex">
+              <Button className="rounded-r-none" onClick={() => setCreating(true)}>
+                New project
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      size="icon"
+                      className="rounded-l-none border-l border-primary-foreground/20"
+                      aria-label="More new project options"
+                    />
+                  }
+                >
+                  <ChevronDown />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <PlaceholderMenuItem>Import project</PlaceholderMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
         }
       >
