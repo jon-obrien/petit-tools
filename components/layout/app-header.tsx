@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { SettingsDialog } from "@/components/settings-dialog";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
+const LOGO_WIDTH = 18;
+const LOGO_HEIGHT = 24;
+
 export function AppHeader({
   children,
   actions,
@@ -18,7 +21,7 @@ export function AppHeader({
   backHref?: string;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const logo = <Image src="/icon.svg" alt="" width={18} height={24} unoptimized className="shrink-0" />;
+  const logo = <Image src="/icon.svg" alt="" width={LOGO_WIDTH} height={LOGO_HEIGHT} unoptimized className="shrink-0" />;
 
   return (
     <header className="flex items-center justify-between gap-4 border-b px-6 py-3">

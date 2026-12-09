@@ -8,12 +8,14 @@ export function CollapsibleSection({
   title,
   count,
   children,
+  defaultOpen = true,
 }: {
   title: string;
   count: number;
   children: ReactNode;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(defaultOpen);
 
   return (
     <section className="space-y-3">

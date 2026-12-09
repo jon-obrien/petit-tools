@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, EllipsisVertical } from "lucide-react";
 import { AppDialog } from "@/components/app-dialog";
 import { CollapsibleSection } from "@/components/collapsible-section";
+import { CreditList } from "@/components/credit-list";
 import { ItemCard } from "@/components/item-card";
 import { AppHeader } from "@/components/layout/app-header";
 import { PlaceholderMenuItem } from "@/components/placeholder";
@@ -18,7 +19,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { sampleCategoryLabels, samples, type UserProject } from "@/lib/projects";
+import {
+  MAX_PROJECT_NAME_LENGTH,
+  communitySamples,
+  programSamples,
+  sampleCategoryLabels,
+  systemSamples,
+  type SampleProject,
+  type UserProject,
+} from "@/lib/projects";
 import {
   createUserProject,
   deleteUserProject,
@@ -42,14 +51,64 @@ function useUserProjects() {
   return { projects, refresh };
 }
 
+function SampleSection({
+  title,
+  samples,
+  renderCard,
+}: {
+  title: string;
+  samples: SampleProject[];
+  renderCard: (sample: SampleProject) => ReactNode;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? samples : samples.slice(0, SAMPLE_PREVIEW_COUNT);
+
+  return (
+    <CollapsibleSection title={title} count={samples.length}>
+      <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visible.map(renderCard)}</div>
+        {samples.length > SAMPLE_PREVIEW_COUNT && (
+          <Button variant="outline" size="sm" onClick={() => setShowAll((show) => !show)}>
+            {showAll ? "Show fewer" : `Show all ${samples.length}`}
+          </Button>
+        )}
+      </div>
+    </CollapsibleSection>
+  );
+}
+
 export default function ProjectsPage() {
   const { projects, refresh } = useUserProjects();
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<UserProject | null>(null);
   const [deleting, setDeleting] = useState<UserProject | null>(null);
-  const [showAllSamples, setShowAllSamples] = useState(false);
+  const [creditsFor, setCreditsFor] = useState<SampleProject | null>(null);
 
-  const visibleSamples = showAllSamples ? samples : samples.slice(0, SAMPLE_PREVIEW_COUNT);
+  function sampleCard(sample: SampleProject) {
+    return (
+      <ItemCard
+        key={sample.id}
+        title={sample.name}
+        description={`${sample.files.length} file · Read-only`}
+        badge={sampleCategoryLabels[sample.category]}
+        href={`/project?id=${sample.id}`}
+        actions={
+          sample.credits && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Sample options" />}
+              >
+                <EllipsisVertical />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setCreditsFor(sample)}>Credits</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )
+        }
+      />
+    );
+  }
 
   return (
     <div className="flex flex-1 flex-col">
@@ -125,27 +184,21 @@ export default function ProjectsPage() {
           </CollapsibleSection>
         )}
 
-        <CollapsibleSection title="Samples" count={samples.length}>
-          <div className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleSamples.map((sample) => (
-                <ItemCard
-                  key={sample.id}
-                  title={sample.name}
-                  description={`${sample.files.length} file · Read-only`}
-                  badge={sampleCategoryLabels[sample.category]}
-                  href={`/project?id=${sample.id}`}
-                />
-              ))}
-            </div>
-            {samples.length > SAMPLE_PREVIEW_COUNT && (
-              <Button variant="outline" size="sm" onClick={() => setShowAllSamples((show) => !show)}>
-                {showAllSamples ? "Show fewer" : `Show all ${samples.length}`}
-              </Button>
-            )}
-          </div>
-        </CollapsibleSection>
+        <SampleSection title="Samples" samples={programSamples} renderCard={sampleCard} />
+        <SampleSection title="Community" samples={communitySamples} renderCard={sampleCard} />
+        <SampleSection title="System" samples={systemSamples} renderCard={sampleCard} />
       </main>
+
+      <AppDialog
+        open={creditsFor !== null}
+        onOpenChangeAction={(open) => {
+          if (!open) setCreditsFor(null);
+        }}
+        title="Credits"
+        description={`Creators of ${creditsFor?.name ?? ""}.`}
+      >
+        <CreditList credits={creditsFor?.credits ?? []} />
+      </AppDialog>
 
       <AppDialog
         open={creating}
@@ -160,7 +213,7 @@ export default function ProjectsPage() {
       >
         <div className="space-y-2">
           <Label htmlFor="project-name">Name</Label>
-          <Input id="project-name" name="name" autoFocus maxLength={64} />
+          <Input id="project-name" name="name" autoFocus maxLength={MAX_PROJECT_NAME_LENGTH} />
         </div>
       </AppDialog>
 
@@ -187,7 +240,7 @@ export default function ProjectsPage() {
             name="name"
             defaultValue={renaming?.name}
             autoFocus
-            maxLength={64}
+            maxLength={MAX_PROJECT_NAME_LENGTH}
           />
         </div>
       </AppDialog>

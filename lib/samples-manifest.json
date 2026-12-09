@@ -1,88 +1,324 @@
 {
-  "programs": [
+  "projects": [
     {
-      "name": "CHRED",
-      "file": "programs/CHRED.PRG"
-    },
-    {
-      "name": "DRWED",
-      "file": "programs/DRWED.PRG"
-    },
-    {
-      "name": "GAME1",
-      "file": "programs/GAME1.PRG"
-    },
-    {
-      "name": "GAME2",
-      "file": "programs/GAME2.PRG"
-    },
-    {
-      "name": "GAME3",
-      "file": "programs/GAME3.PRG"
-    },
-    {
-      "name": "GAME4",
-      "file": "programs/GAME4.PRG"
-    },
-    {
-      "name": "GAME5",
-      "file": "programs/GAME5.PRG"
-    },
-    {
-      "name": "GRPED",
-      "file": "programs/GRPED.PRG"
+      "name": "SMMV6",
+      "category": "community",
+      "folder": "smileboom/smmv6",
+      "credits": [
+        {
+          "name": "Berneyvonbean",
+          "roles": [
+            "Main programmer"
+          ]
+        },
+        {
+          "name": "Petit Computer stuff",
+          "roles": [
+            "Minor help: Music"
+          ]
+        },
+        {
+          "name": "NintendoFanFever",
+          "roles": [
+            "Minor help: Animation"
+          ]
+        }
+      ],
+      "files": [
+        "SMMBG1.PTC",
+        "SMMBG3.PTC",
+        "SMMBS1.PTC",
+        "SMMBS2.PTC",
+        "SMMBS3.PTC",
+        "SMMBS5.PTC",
+        "SMMCOL1.PTC",
+        "SMMCOL2.PTC",
+        "SMMCOL3.PTC",
+        "SMMCOL4.PTC",
+        "SMMCW.PTC",
+        "SMMMENU.PTC",
+        "SMMSP1.PTC",
+        "SMMSP2.PTC",
+        "SMMSP3.PTC",
+        "SMMSP4.PTC",
+        "SMMSPLG.PTC",
+        "SMMSPYS.PTC",
+        "SMMTTL.PTC",
+        "SMMV6.PTC"
+      ]
     },
     {
       "name": "SAMPLE1",
-      "file": "programs/SAMPLE1.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE1.PRG"
+      ]
     },
     {
       "name": "SAMPLE2",
-      "file": "programs/SAMPLE2.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE2.PRG"
+      ]
     },
     {
       "name": "SAMPLE3",
-      "file": "programs/SAMPLE3.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE3.PRG"
+      ]
     },
     {
       "name": "SAMPLE4",
-      "file": "programs/SAMPLE4.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE4.PRG"
+      ]
     },
     {
       "name": "SAMPLE5",
-      "file": "programs/SAMPLE5.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE5.PRG"
+      ]
     },
     {
       "name": "SAMPLE6",
-      "file": "programs/SAMPLE6.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE6.PRG"
+      ],
+      "systemFiles": [
+        "BGU0"
+      ]
     },
     {
       "name": "SAMPLE7",
-      "file": "programs/SAMPLE7.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE7.PRG"
+      ]
     },
     {
       "name": "SAMPLE8",
-      "file": "programs/SAMPLE8.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE8.PRG"
+      ]
     },
     {
       "name": "SAMPLE9",
-      "file": "programs/SAMPLE9.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE9.PRG"
+      ]
     },
     {
       "name": "SAMPLE10",
-      "file": "programs/SAMPLE10.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE10.PRG"
+      ],
+      "systemFiles": [
+        "BGF0"
+      ]
     },
     {
       "name": "SAMPLE11",
-      "file": "programs/SAMPLE11.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE11.PRG"
+      ]
     },
     {
       "name": "SAMPLE12",
-      "file": "programs/SAMPLE12.PRG"
+      "category": "sample",
+      "folder": "smileboom/programs",
+      "files": [
+        "SAMPLE12.PRG"
+      ],
+      "systemFiles": [
+        "BGU0"
+      ]
+    },
+    {
+      "name": "GAME1",
+      "category": "game",
+      "folder": "smileboom/programs",
+      "files": [
+        "GAME1.PRG"
+      ]
+    },
+    {
+      "name": "GAME2",
+      "category": "game",
+      "folder": "smileboom/programs",
+      "files": [
+        "GAME2.PRG"
+      ]
+    },
+    {
+      "name": "GAME3",
+      "category": "game",
+      "folder": "smileboom/programs",
+      "files": [
+        "GAME3.PRG"
+      ]
+    },
+    {
+      "name": "GAME4",
+      "category": "game",
+      "folder": "smileboom/programs",
+      "files": [
+        "GAME4.PRG"
+      ],
+      "systemFiles": [
+        "SPU4",
+        "SPU5",
+        "SPU7"
+      ]
+    },
+    {
+      "name": "GAME5",
+      "category": "game",
+      "folder": "smileboom/programs",
+      "files": [
+        "GAME5.PRG"
+      ],
+      "systemFiles": [
+        "SPU5"
+      ]
+    },
+    {
+      "name": "CHRED",
+      "category": "editor",
+      "folder": "smileboom/programs",
+      "files": [
+        "CHRED.PRG"
+      ]
+    },
+    {
+      "name": "DRWED",
+      "category": "editor",
+      "folder": "smileboom/programs",
+      "files": [
+        "DRWED.PRG"
+      ],
+      "systemFiles": [
+        "SPS0",
+        "BGU0"
+      ]
+    },
+    {
+      "name": "GRPED",
+      "category": "editor",
+      "folder": "smileboom/programs",
+      "files": [
+        "GRPED.PRG"
+      ]
     },
     {
       "name": "SCRED",
-      "file": "programs/SCRED.PRG"
+      "category": "editor",
+      "folder": "smileboom/programs",
+      "files": [
+        "SCRED.PRG"
+      ],
+      "systemFiles": [
+        "SPS0",
+        "BGU0"
+      ]
+    },
+    {
+      "name": "COL0",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "COL0.PTC"
+      ]
+    },
+    {
+      "name": "COL1",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "COL1.PTC"
+      ]
+    },
+    {
+      "name": "COL2",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "COL2.PTC"
+      ]
+    },
+    {
+      "name": "FONT",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "FONT.PTC"
+      ]
+    },
+    {
+      "name": "SPS0",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "SPS0.PTC"
+      ]
+    },
+    {
+      "name": "SPU4",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "SPU4.PTC"
+      ]
+    },
+    {
+      "name": "SPU5",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "SPU5.PTC"
+      ]
+    },
+    {
+      "name": "SPU7",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "SPU7.PTC"
+      ]
+    },
+    {
+      "name": "BGU0",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "BGU0.PTC"
+      ]
+    },
+    {
+      "name": "BGF0",
+      "category": "system",
+      "folder": "system",
+      "files": [
+        "BGF0.PTC"
+      ]
     }
   ]
 }

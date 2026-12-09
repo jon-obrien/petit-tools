@@ -1,10 +1,31 @@
 import QRCode from "qrcode";
 import { zlibSync } from "fflate";
 import { md5 } from "js-md5";
-import { parsePtc } from "@/lib/ptc/file";
+import {
+  PTC_BODY_OFFSET,
+  PTC_NAME_LENGTH,
+  PTC_NAME_OFFSET,
+  PTC_TYPE_TAG_LENGTH,
+  PTC_TYPE_TAG_OFFSET,
+  parsePtc,
+} from "@/lib/ptc/file";
+import {
+  FRAME_HEADER_SIZE,
+  FRAME_INDEX_OFFSET,
+  FRAME_MAGIC,
+  FRAME_PAYLOAD_MD5_OFFSET,
+  FRAME_STREAM_MD5_OFFSET,
+  INDEX_MODULUS,
+  STREAM_COMPRESSED_OFFSET,
+  STREAM_HEADER_SIZE,
+  STREAM_TYPE_OFFSET,
+  STREAM_UNCOMPRESSED_OFFSET,
+} from "@/lib/qr/frame";
 import { DEFAULT_VERSION, SIZE_PRESETS, type EccLevel } from "@/lib/qr/layout";
 
-const FRAME_HEADER_SIZE = 36;
+const MAX_CAPACITY_SEARCH = 3000;
+const MIN_PAYLOAD_SIZE = 1;
+const ZLIB_LEVEL = 9;
 
 export type QrModules = {
   size: number;
@@ -32,7 +53,7 @@ export function byteCapacity(version: number, ecc: EccLevel) {
     }
   };
   let low = 0;
-  let high = 3000;
+  let high = MAX_CAPACITY_SEARCH;
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
     if (fits(mid)) low = mid;
@@ -45,7 +66,7 @@ export function byteCapacity(version: number, ecc: EccLevel) {
 
 export function payloadSize(version: number, ecc: EccLevel) {
   const size = byteCapacity(version, ecc) - FRAME_HEADER_SIZE;
-  if (size < 1) {
+  if (size < MIN_PAYLOAD_SIZE) {
     throw new Error("This size is too small for the chosen correction level. Pick a larger size or a lower correction level.");
   }
 
@@ -54,16 +75,17 @@ export function payloadSize(version: number, ecc: EccLevel) {
 
 export function ptcToStream(ptc: Uint8Array): Uint8Array {
   parsePtc(ptc);
-  const body = ptc.subarray(36);
-  const compressed = zlibSync(body, { level: 9 });
+  const body = ptc.subarray(PTC_BODY_OFFSET);
+  const compressed = zlibSync(body, { level: ZLIB_LEVEL });
 
-  const stream = new Uint8Array(20 + compressed.length);
+  const stream = new Uint8Array(STREAM_HEADER_SIZE + compressed.length);
   const view = new DataView(stream.buffer);
-  stream.set(ptc.subarray(12, 20), 0);
-  stream.set(ptc.subarray(44, 48), 8);
-  view.setUint32(12, compressed.length, true);
-  view.setUint32(16, body.length, true);
-  stream.set(compressed, 20);
+  stream.set(ptc.subarray(PTC_NAME_OFFSET, PTC_NAME_OFFSET + PTC_NAME_LENGTH), 0);
+  const typeTag = PTC_BODY_OFFSET + PTC_TYPE_TAG_OFFSET;
+  stream.set(ptc.subarray(typeTag, typeTag + PTC_TYPE_TAG_LENGTH), STREAM_TYPE_OFFSET);
+  view.setUint32(STREAM_COMPRESSED_OFFSET, compressed.length, true);
+  view.setUint32(STREAM_UNCOMPRESSED_OFFSET, body.length, true);
+  stream.set(compressed, STREAM_HEADER_SIZE);
 
   return stream;
 }
@@ -95,9 +117,10 @@ export function ptcToFrames(ptc: Uint8Array, options: EncodeOptions = {}): Uint8
 
   return payloads.map((payload, index) => {
     const frame = new Uint8Array(FRAME_HEADER_SIZE + payload.length);
-    frame.set([0x50, 0x54, (index + 1) & 0xff, total & 0xff], 0);
-    frame.set(new Uint8Array(md5.arrayBuffer(payload)), 4);
-    frame.set(streamDigest, 20);
+    frame.set(FRAME_MAGIC, 0);
+    frame.set([(index + 1) % INDEX_MODULUS, total % INDEX_MODULUS], FRAME_INDEX_OFFSET);
+    frame.set(new Uint8Array(md5.arrayBuffer(payload)), FRAME_PAYLOAD_MD5_OFFSET);
+    frame.set(streamDigest, FRAME_STREAM_MD5_OFFSET);
     frame.set(payload, FRAME_HEADER_SIZE);
 
     return frame;

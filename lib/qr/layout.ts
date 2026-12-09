@@ -17,8 +17,11 @@ export const SIZE_PRESETS = [
   { label: "Extra large", version: 25 },
 ] as const;
 
+const SIDE_BASE_MODULES = 17;
+const MODULES_PER_VERSION = 4;
+
 export function sideLength(version: number) {
-  return 17 + version * 4;
+  return SIDE_BASE_MODULES + version * MODULES_PER_VERSION;
 }
 
 export const QUIET_MODULES = 10;
@@ -28,6 +31,7 @@ export const MERGED_HEADER_HEIGHT = 24;
 export type QrLayout = {
   zoom: number;
   numbering: boolean;
+  showName: boolean;
 };
 
 export function cellSize(modules: number, layout: Pick<QrLayout, "zoom">) {

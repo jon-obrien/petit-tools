@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { ControlGroup, controlItemClass } from "@/components/control-group";
 import { cn } from "@/lib/utils";
 
 export type IconToggleOption<T extends string> = {
@@ -21,7 +22,7 @@ export function IconToggleGroup<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex border bg-background", className)}>
+    <ControlGroup label={label} className={className}>
       {options.map((option) => {
         const active = option.value === value;
         const Icon = option.icon;
@@ -33,15 +34,12 @@ export function IconToggleGroup<T extends string>({
             aria-label={option.label}
             aria-pressed={active}
             onClick={() => onChangeAction(option.value)}
-            className={cn(
-              "flex size-8 items-center justify-center border-l transition-colors first:border-l-0",
-              active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
-            )}
+            className={cn(controlItemClass(active), "w-8", !active && "text-muted-foreground hover:text-foreground")}
           >
             <Icon className="size-4" />
           </button>
         );
       })}
-    </div>
+    </ControlGroup>
   );
 }

@@ -1,3 +1,4 @@
+import { ControlGroup, controlItemClass } from "@/components/control-group";
 import { cn } from "@/lib/utils";
 
 export type SegmentedOption<T extends string> = {
@@ -19,7 +20,7 @@ export function SegmentedControl<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex border", className)}>
+    <ControlGroup label={label} className={className}>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -28,15 +29,12 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChangeAction(option.value)}
-            className={cn(
-              "h-8 flex-1 border-l px-3 text-sm transition-colors first:border-l-0",
-              active ? "bg-primary text-primary-foreground" : "hover:bg-accent",
-            )}
+            className={cn(controlItemClass(active), "flex-1 px-3 text-sm")}
           >
             {option.label}
           </button>
         );
       })}
-    </div>
+    </ControlGroup>
   );
 }

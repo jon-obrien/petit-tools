@@ -1,5 +1,7 @@
 import manifest from "@/lib/samples-manifest.json";
 
+export const MAX_PROJECT_NAME_LENGTH = 64;
+
 export type UserProject = {
   id: string;
   name: string;
@@ -8,14 +10,22 @@ export type UserProject = {
   updatedAt: string;
 };
 
-export type SampleCategory = "sample" | "game" | "editor";
+export type SampleCategory = "sample" | "game" | "editor" | "system" | "community";
+
+export type SampleCredit = {
+  name: string;
+  roles: string[];
+};
 
 export type SampleProject = {
   id: string;
   name: string;
   kind: "sample";
   category: SampleCategory;
+  folder: string;
   files: string[];
+  systemFiles?: string[];
+  credits?: SampleCredit[];
 };
 
 export type Project = UserProject | SampleProject;
@@ -24,30 +34,23 @@ export const sampleCategoryLabels: Record<SampleCategory, string> = {
   sample: "Sample",
   game: "Game",
   editor: "Editor",
+  system: "System",
+  community: "Community",
 };
 
-const editorNames = new Set(["CHRED", "DRWED", "GRPED", "SCRED"]);
-const categoryOrder: SampleCategory[] = ["sample", "game", "editor"];
+type ManifestProject = Omit<SampleProject, "id" | "kind">;
 
-function categoryOf(name: string): SampleCategory {
-  if (editorNames.has(name)) return "editor";
-  if (name.startsWith("GAME")) return "game";
-  return "sample";
-}
+export const samples: SampleProject[] = (manifest.projects as ManifestProject[]).map((project) => ({
+  ...project,
+  id: `sample-${project.name}`,
+  kind: "sample",
+}));
 
-export const samples: SampleProject[] = manifest.programs
-  .map((program) => ({
-    id: `sample-${program.name}`,
-    name: program.name,
-    kind: "sample" as const,
-    category: categoryOf(program.name),
-    files: [`${program.name}.PRG`],
-  }))
-  .sort(
-    (a, b) =>
-      categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) ||
-      a.name.localeCompare(b.name, undefined, { numeric: true }),
-  );
+export const programSamples = samples.filter((sample) => sample.category === "sample" || sample.category === "game");
+
+export const communitySamples = samples.filter((sample) => sample.category === "community");
+
+export const systemSamples = samples.filter((sample) => sample.category === "system" || sample.category === "editor");
 
 export function getSample(id: string) {
   return samples.find((sample) => sample.id === id);

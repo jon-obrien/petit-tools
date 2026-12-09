@@ -1,6 +1,9 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { samples, type UserProject } from "@/lib/projects";
 
+const DB_NAME = "petit-tools";
+const DB_VERSION = 1;
+
 export class DuplicateNameError extends Error {
   constructor() {
     super("That name is already used by a project or sample program.");
@@ -18,7 +21,7 @@ interface PetitToolsDB extends DBSchema {
 let dbPromise: Promise<IDBPDatabase<PetitToolsDB>> | undefined;
 
 function getDb() {
-  dbPromise ??= openDB<PetitToolsDB>("petit-tools", 1, {
+  dbPromise ??= openDB<PetitToolsDB>(DB_NAME, DB_VERSION, {
     upgrade(db) {
       db.createObjectStore("projects", { keyPath: "id" });
     },

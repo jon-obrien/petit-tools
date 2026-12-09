@@ -1,9 +1,10 @@
-import type { RgbaImage } from "@/lib/qr/decode";
+import type { RgbaImage } from "@/lib/qr/image";
 import type { QrModules } from "@/lib/qr/encode";
 import { CAPTION_HEIGHT, MERGED_HEADER_HEIGHT, QUIET_MODULES, cellSize, type QrLayout } from "@/lib/qr/layout";
 
 const CAPTION_FONT = 12;
 const HEADER_FONT = 14;
+const MAX_IMAGE_QUALITY = 1;
 
 export function renderCell(modules: QrModules, layout: QrLayout, index: number, total: number, name: string) {
   const { width, height } = cellSize(modules.size, layout);
@@ -17,19 +18,22 @@ export function renderMerged(sets: QrModules[], layout: QrLayout, perRow: number
   const cols = Math.min(sets.length, perRow);
   const rows = Math.ceil(sets.length / cols);
   const { width, height } = cellSize(sets[0].size, layout);
-  const canvas = createCanvas(cols * width, MERGED_HEADER_HEIGHT + rows * height);
+  const headerHeight = layout.showName ? MERGED_HEADER_HEIGHT : 0;
+  const canvas = createCanvas(cols * width, headerHeight + rows * height);
   const ctx = canvas.getContext("2d")!;
-  ctx.font = `600 ${HEADER_FONT}px system-ui, sans-serif`;
-  ctx.fillStyle = "#000";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(name, canvas.width / 2, MERGED_HEADER_HEIGHT / 2);
+  if (layout.showName) {
+    ctx.font = `600 ${HEADER_FONT}px system-ui, sans-serif`;
+    ctx.fillStyle = "#000";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, canvas.width / 2, MERGED_HEADER_HEIGHT / 2);
+  }
   sets.forEach((modules, i) =>
     drawCell(
       canvas,
       modules,
       (i % cols) * width,
-      MERGED_HEADER_HEIGHT + Math.floor(i / cols) * height,
+      headerHeight + Math.floor(i / cols) * height,
       layout,
       { index: i, total: sets.length, name: null },
     ),
@@ -57,7 +61,7 @@ export function canvasToBlob(canvas: HTMLCanvasElement, format: ImageFormat = IM
         resolve(blob);
       },
       format.value,
-      1,
+      MAX_IMAGE_QUALITY,
     );
   });
 }
@@ -92,7 +96,7 @@ function drawCell(
   layout: QrLayout,
   caption: { index: number; total: number; name: string | null },
 ) {
-  const { zoom, numbering } = layout;
+  const { zoom, numbering, showName } = layout;
   const { width } = cellSize(modules.size, layout);
   const ctx = canvas.getContext("2d")!;
   const origin = QUIET_MODULES * zoom;
@@ -109,7 +113,7 @@ function drawCell(
   ctx.font = `${CAPTION_FONT}px system-ui, sans-serif`;
   ctx.textBaseline = "middle";
   const y = top + width + CAPTION_HEIGHT / 2;
-  if (caption.name) {
+  if (showName && caption.name) {
     ctx.textAlign = "left";
     ctx.fillText(caption.name, left + origin, y);
   }

@@ -1,41 +1,103 @@
 import jsQR from "jsqr";
 import { unzlibSync } from "fflate";
 import { md5 } from "js-md5";
-import { parsePtc, ptcChecksum, PTC_TYPES, type PtcType } from "@/lib/ptc/file";
-import { CAPTION_HEIGHT, MERGED_HEADER_HEIGHT } from "@/lib/qr/layout";
+import {
+  PTC_BODY_OFFSET,
+  PTC_MAGIC,
+  PTC_MD5_OFFSET,
+  PTC_NAME_LENGTH,
+  parsePtc,
+  ptcChecksum,
+  PTC_TYPES,
+  type PtcType,
+} from "@/lib/ptc/file";
+import {
+  FRAME_COUNT_OFFSET,
+  FRAME_HEADER_SIZE,
+  FRAME_INDEX_OFFSET,
+  FRAME_MAGIC,
+  FRAME_PAYLOAD_MD5_OFFSET,
+  FRAME_STREAM_MD5_OFFSET,
+  INDEX_MODULUS,
+  MD5_LENGTH,
+  STREAM_COMPRESSED_OFFSET,
+  STREAM_HEADER_SIZE,
+  STREAM_TYPE_LENGTH,
+  STREAM_TYPE_OFFSET,
+  STREAM_UNCOMPRESSED_OFFSET,
+} from "@/lib/qr/frame";
+import { containsPoint, cropScaled, findCodeBoxes, type CodeBox } from "@/lib/qr/locate";
+import type { RgbaImage } from "@/lib/qr/image";
 
-const FRAME_HEADER_SIZE = 36;
-const MIN_CELL = 40;
-const MAX_GRID_COLUMNS = 10;
-const GRID_SEARCH_STEP = 4;
-const GRID_SEARCH_MAX_CELL = 300;
-
-export type RgbaImage = {
-  data: Uint8ClampedArray;
-  width: number;
-  height: number;
-};
+const CROP_SCALES = [2, 3, 4];
+const MAX_CODES_PER_CROP = 64;
+const MAX_LISTED_MISSING = 10;
+const ERASE_PADDING = 10;
+const WHITE = 255;
+const RGBA_CHANNELS = 4;
+const TYPE_PREFIX_LENGTH = 1;
 
 export class QrSetError extends Error {}
 
+// Each code is found by its own finder patterns, so layout, labels and order in the picture don't matter.
 export function readQrFrames(image: RgbaImage): Uint8Array[] {
-  const grid = readGrid(image);
+  const frames: Uint8Array[] = [];
+  const decoded: CodeBox[] = [];
+  let preferred = CROP_SCALES[0];
+  for (const box of findCodeBoxes(image)) {
+    const centerX = box.left + box.size / 2;
+    const centerY = box.top + box.size / 2;
+    if (decoded.some((other) => containsPoint(other, centerX, centerY))) continue;
 
-  return grid.length > 0 ? grid : findCodes(image).filter(isFrame);
+    // Codes on one sheet usually share a scale, so the scale that last worked is tried first.
+    const order = [preferred, ...CROP_SCALES.filter((scale) => scale !== preferred)];
+    for (const scale of order) {
+      const found = findCodes(cropScaled(image, box, scale)).filter(isFrame);
+      if (found.length === 0) continue;
+      frames.push(...found);
+      decoded.push(box);
+      preferred = scale;
+      break;
+    }
+  }
+
+  return frames;
 }
 
-export function framesToPtc(frames: Uint8Array[]): Uint8Array {
+export type RebuiltSet = { bytes: Uint8Array } | { error: string };
+
+// Codes from different sets can share a picture, so they are grouped by the stream MD5 they all carry.
+export function framesToPtcs(frames: Uint8Array[]): RebuiltSet[] {
   if (frames.length === 0) throw new QrSetError("No QR codes were found in the images.");
 
-  const countByte = frames[0][3];
+  const sets = new Map<string, Uint8Array[]>();
+  for (const frame of frames) {
+    if (!isFrame(frame)) throw new QrSetError("A QR code isn't part of a Petit Computer set.");
+    const key = toHex(frame.subarray(FRAME_STREAM_MD5_OFFSET, FRAME_STREAM_MD5_OFFSET + MD5_LENGTH));
+    sets.set(key, [...(sets.get(key) ?? []), frame]);
+  }
+
+  return [...sets.values()].map((set) => {
+    try {
+      return { bytes: framesToPtc(set) };
+    } catch (err) {
+      if (err instanceof QrSetError) return { error: err.message };
+      throw err;
+    }
+  });
+}
+
+function framesToPtc(frames: Uint8Array[]): Uint8Array {
+  const countByte = frames[0][FRAME_COUNT_OFFSET];
   const seen = new Set<string>();
   const occurrences = new Map<number, number>();
   const bySlot = new Map<number, Uint8Array>();
   let highest = 0;
   for (const frame of frames) {
     if (!isFrame(frame)) throw new QrSetError("A QR code isn't part of a Petit Computer set.");
-    if (frame[3] !== countByte) throw new QrSetError("The QR codes come from different sets.");
-    if (toHex(frame.subarray(4, 20)) !== md5(frame.subarray(FRAME_HEADER_SIZE))) {
+    if (frame[FRAME_COUNT_OFFSET] !== countByte) throw new QrSetError("The QR codes come from different sets.");
+    const payloadMd5 = frame.subarray(FRAME_PAYLOAD_MD5_OFFSET, FRAME_PAYLOAD_MD5_OFFSET + MD5_LENGTH);
+    if (toHex(payloadMd5) !== md5(frame.subarray(FRAME_HEADER_SIZE))) {
       throw new QrSetError("A QR code is damaged. Try a clearer image.");
     }
     const key = toHex(frame);
@@ -43,105 +105,64 @@ export function framesToPtc(frames: Uint8Array[]): Uint8Array {
     seen.add(key);
 
     // The index is stored modulo 256. Codes sharing a stored index are placed in the order they were read.
-    const stored = frame[2];
+    const stored = frame[FRAME_INDEX_OFFSET];
     const repeat = occurrences.get(stored) ?? 0;
     occurrences.set(stored, repeat + 1);
-    const slot = (stored === 0 ? 256 : stored) + repeat * 256;
+    const slot = (stored === 0 ? INDEX_MODULUS : stored) + repeat * INDEX_MODULUS;
     bySlot.set(slot, frame);
     highest = Math.max(highest, slot);
   }
 
-  let count = countByte === 0 ? 256 : countByte;
-  while (count < highest) count += 256;
+  let count = countByte === 0 ? INDEX_MODULUS : countByte;
+  while (count < highest) count += INDEX_MODULUS;
 
   const missing: number[] = [];
   for (let i = 1; i <= count; i++) if (!bySlot.has(i)) missing.push(i);
   if (missing.length > 0) {
-    const shown = missing.slice(0, 10).join(", ") + (missing.length > 10 ? ", ..." : "");
+    const shown =
+      missing.slice(0, MAX_LISTED_MISSING).join(", ") + (missing.length > MAX_LISTED_MISSING ? ", ..." : "");
     throw new QrSetError(`Missing QR code${missing.length > 1 ? "s" : ""} ${shown} of ${count}.`);
   }
 
   const stream = concat(Array.from({ length: count }, (_, i) => bySlot.get(i + 1)!.subarray(FRAME_HEADER_SIZE)));
-  if (toHex(bySlot.get(1)!.subarray(20, 36)) !== md5(stream)) {
+  if (toHex(bySlot.get(1)!.subarray(FRAME_STREAM_MD5_OFFSET, FRAME_STREAM_MD5_OFFSET + MD5_LENGTH)) !== md5(stream)) {
     throw new QrSetError("The QR set is damaged. Try a clearer image.");
   }
 
   const view = new DataView(stream.buffer, stream.byteOffset, stream.byteLength);
-  const compressedLength = view.getUint32(12, true);
-  const uncompressedLength = view.getUint32(16, true);
-  if (stream.length < 20 + compressedLength) throw new QrSetError("The QR set is incomplete.");
+  const compressedLength = view.getUint32(STREAM_COMPRESSED_OFFSET, true);
+  const uncompressedLength = view.getUint32(STREAM_UNCOMPRESSED_OFFSET, true);
+  if (stream.length < STREAM_HEADER_SIZE + compressedLength) throw new QrSetError("The QR set is incomplete.");
 
-  const body = unzlibSync(stream.subarray(20, 20 + compressedLength));
+  const body = unzlibSync(stream.subarray(STREAM_HEADER_SIZE, STREAM_HEADER_SIZE + compressedLength));
   if (body.length !== uncompressedLength) throw new QrSetError("The QR set data is corrupted.");
 
-  const typeName = new TextDecoder("ascii").decode(stream.subarray(8, 12)).slice(1) as PtcType;
+  const typeTag = stream.subarray(STREAM_TYPE_OFFSET, STREAM_TYPE_OFFSET + STREAM_TYPE_LENGTH);
+  const typeName = new TextDecoder("ascii").decode(typeTag).slice(TYPE_PREFIX_LENGTH) as PtcType;
   const typeCode = PTC_TYPES.indexOf(typeName);
   if (typeCode < 0) throw new QrSetError("Unknown file type in the QR set.");
 
-  const bytes = new Uint8Array(36 + body.length);
+  const bytes = new Uint8Array(PTC_BODY_OFFSET + body.length);
   const out = new DataView(bytes.buffer);
-  bytes.set(new TextEncoder().encode("PX01"), 0);
+  bytes.set(new TextEncoder().encode(PTC_MAGIC), 0);
   out.setUint32(4, body.length, true);
   out.setUint32(8, typeCode, true);
-  bytes.set(stream.subarray(0, 8), 12);
-  bytes.set(ptcChecksum(body), 20);
-  bytes.set(body, 36);
+  bytes.set(stream.subarray(0, PTC_NAME_LENGTH), 12);
+  bytes.set(ptcChecksum(body), PTC_MD5_OFFSET);
+  bytes.set(body, PTC_BODY_OFFSET);
   parsePtc(bytes);
 
   return bytes;
 }
 
 function isFrame(bytes: Uint8Array) {
-  return bytes.length >= FRAME_HEADER_SIZE && bytes[0] === 0x50 && bytes[1] === 0x54;
-}
-
-function readGrid(image: RgbaImage): Uint8Array[] {
-  let best: Uint8Array[] = [];
-  for (let cols = 1; cols <= MAX_GRID_COLUMNS; cols++) {
-    if (image.width % cols !== 0) continue;
-
-    const cellWidth = image.width / cols;
-    if (cellWidth < MIN_CELL) continue;
-    for (const cellHeight of [cellWidth, cellWidth + CAPTION_HEIGHT]) {
-      for (const top of findGridTops(image, cellWidth, cellHeight)) {
-        const frames = scanGrid(image, cols, cellWidth, cellHeight, top);
-        if (frames.length > best.length) best = frames;
-      }
-    }
-  }
-
-  return best;
-}
-
-function findGridTops(image: RgbaImage, cellWidth: number, cellHeight: number): number[] {
-  const tops = [0, MERGED_HEADER_HEIGHT].filter((top) => decodesAt(image, cellWidth, cellHeight, top));
-  if (tops.length > 0 || cellWidth > GRID_SEARCH_MAX_CELL) return tops;
-  for (let top = GRID_SEARCH_STEP; top < cellHeight; top += GRID_SEARCH_STEP) {
-    if (decodesAt(image, cellWidth, cellHeight, top)) return [top];
-  }
-
-  return [];
-}
-
-function decodesAt(image: RgbaImage, cellWidth: number, cellHeight: number, top: number) {
-  return findCodes(cropCell(image, 0, top, cellWidth, cellHeight)).some(isFrame);
-}
-
-function scanGrid(image: RgbaImage, cols: number, cellWidth: number, cellHeight: number, top: number): Uint8Array[] {
-  const frames: Uint8Array[] = [];
-  for (let y = top; y < image.height; y += cellHeight) {
-    for (let col = 0; col < cols; col++) {
-      frames.push(...findCodes(cropCell(image, col * cellWidth, y, cellWidth, cellHeight)).filter(isFrame));
-    }
-  }
-
-  return frames;
+  return bytes.length >= FRAME_HEADER_SIZE && FRAME_MAGIC.every((byte, i) => bytes[i] === byte);
 }
 
 function findCodes(image: RgbaImage): Uint8Array[] {
   const data = new Uint8ClampedArray(image.data);
   const frames: Uint8Array[] = [];
-  for (let pass = 0; pass < 64; pass++) {
+  for (let pass = 0; pass < MAX_CODES_PER_CROP; pass++) {
     const code = jsQR(data, image.width, image.height, { inversionAttempts: "attemptBoth" });
     if (!code) break;
     frames.push(Uint8Array.from(code.binaryData));
@@ -153,29 +174,17 @@ function findCodes(image: RgbaImage): Uint8Array[] {
 
 function eraseArea(data: Uint8ClampedArray, width: number, height: number, location: { topLeftCorner: { x: number; y: number }; topRightCorner: { x: number; y: number }; bottomLeftCorner: { x: number; y: number }; bottomRightCorner: { x: number; y: number } }) {
   const points = [location.topLeftCorner, location.topRightCorner, location.bottomLeftCorner, location.bottomRightCorner];
-  const pad = 10;
+  const pad = ERASE_PADDING;
   const x0 = Math.max(0, Math.floor(Math.min(...points.map((p) => p.x))) - pad);
   const x1 = Math.min(width, Math.ceil(Math.max(...points.map((p) => p.x))) + pad);
   const y0 = Math.max(0, Math.floor(Math.min(...points.map((p) => p.y))) - pad);
   const y1 = Math.min(height, Math.ceil(Math.max(...points.map((p) => p.y))) + pad);
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
-      const i = (y * width + x) * 4;
-      data[i] = data[i + 1] = data[i + 2] = 255;
+      const i = (y * width + x) * RGBA_CHANNELS;
+      data[i] = data[i + 1] = data[i + 2] = WHITE;
     }
   }
-}
-
-function cropCell(image: RgbaImage, left: number, top: number, width: number, height: number): RgbaImage {
-  const data = new Uint8ClampedArray(width * height * 4).fill(255);
-  const rows = Math.max(0, Math.min(height, image.height - top));
-  const cols = Math.max(0, Math.min(width, image.width - left));
-  for (let y = 0; y < rows; y++) {
-    const source = ((top + y) * image.width + left) * 4;
-    data.set(image.data.subarray(source, source + cols * 4), y * width * 4);
-  }
-
-  return { data, width, height };
 }
 
 function toHex(bytes: Uint8Array) {

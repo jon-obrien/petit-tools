@@ -1,40 +1,43 @@
 "use client";
 
-import { useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
-import Image from "next/image";
-import { ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, StepForward, Upload } from "lucide-react";
-import { SegmentedControl, type SegmentedOption } from "@/components/segmented-control";
-import { IconToggleGroup, type IconToggleOption } from "@/components/icon-toggle-group";
+import { useMemo, useRef, useState, type DragEvent, type RefObject } from "react";
+import { ChevronLeft, ChevronRight, LayoutGrid, StepForward } from "lucide-react";
 import { zipSync } from "fflate";
 import { AppHeader } from "@/components/layout/app-header";
-import { FileDropzone } from "@/components/file-dropzone";
+import { ItemList } from "@/components/item-list";
+import { IconToggleGroup, type IconToggleOption } from "@/components/icon-toggle-group";
+import { PanelField, PanelSection, PanelSlider } from "@/components/panel-section";
+import { PixelatedImage } from "@/components/pixelated-image";
+import { SegmentedControl, type SegmentedOption } from "@/components/segmented-control";
 import { SelectField, type SelectFieldOption } from "@/components/select-field";
-import { SliderField } from "@/components/slider-field";
-import { Switch } from "@/components/switch";
+import { SplitButton } from "@/components/split-button";
+import { SwitchField } from "@/components/switch-field";
 import { TabBar, type TabOption } from "@/components/tab-bar";
+import { UploadDropzone } from "@/components/upload-dropzone";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Label } from "@/components/ui/label";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { FileViewer } from "@/components/viewers/file-viewer";
+import { ViewerToolbar } from "@/components/viewers/viewer-toolbar";
 import { downloadBlob } from "@/lib/download";
-import { parsePtc } from "@/lib/ptc/file";
+import { parsePtc, type PtcFile } from "@/lib/ptc/file";
 import { IMAGE_FORMATS, canvasToBlob, fileToRgba, renderCell, renderMerged, type ImageFormat } from "@/lib/qr/canvas";
-import { framesToPtc, readQrFrames } from "@/lib/qr/decode";
-import { autoVersion, ptcToQrSet } from "@/lib/qr/encode";
+import { framesToPtcs, readQrFrames } from "@/lib/qr/decode";
+import { autoVersion, ptcToQrSet, type QrModules } from "@/lib/qr/encode";
 import {
-  DEFAULT_VERSION,
   ECC_LABELS,
   ECC_LEVELS,
+  DEFAULT_VERSION,
   SIZE_PRESETS,
   cellSize,
   sideLength,
   type EccLevel,
   type QrLayout,
 } from "@/lib/qr/layout";
+import { useSystemFiles, useViewerSources } from "@/lib/system/use-system";
 
 type Tab = "make" | "read";
 type Preview = "merged" | "singles";
 type SinglesLayout = "grid" | "navigate";
-type View = "merged" | "grid" | "navigate";
 type Choice<T> = "auto" | T;
 type MakeOptions = {
   zoom: Choice<number>;
@@ -42,17 +45,24 @@ type MakeOptions = {
   ecc: Choice<EccLevel>;
   perRow: number;
   numbering: boolean;
+  showName: boolean;
 };
+type ReadFile = { label: string; name: string; file: PtcFile; bytes: Uint8Array };
 
 const AUTO_ZOOM = 2;
+const ZOOM_LEVELS = [1, 2, 3, 4, 5];
+const DEFAULT_PER_ROW = 5;
+const MIN_PER_ROW = 1;
+const MAX_PER_ROW = 10;
 const AUTO_ECC: EccLevel = "M";
 
 const DEFAULT_OPTIONS: MakeOptions = {
   zoom: "auto",
   version: DEFAULT_VERSION,
   ecc: "auto",
-  perRow: 5,
+  perRow: DEFAULT_PER_ROW,
   numbering: true,
+  showName: true,
 };
 
 const TABS: TabOption<Tab>[] = [
@@ -72,7 +82,7 @@ const SINGLES_OPTIONS: IconToggleOption<SinglesLayout>[] = [
 
 const ZOOM_OPTIONS: SelectFieldOption<string>[] = [
   { value: "auto", label: `Automatic (${AUTO_ZOOM}×)` },
-  ...[1, 2, 3, 4, 5].map((zoom) => ({ value: String(zoom), label: `${zoom}×` })),
+  ...ZOOM_LEVELS.map((zoom) => ({ value: String(zoom), label: `${zoom}×` })),
 ];
 
 const ECC_OPTIONS: SelectFieldOption<string>[] = [
@@ -86,20 +96,26 @@ export default function QrPage() {
   const [options, setOptions] = useState<MakeOptions>(DEFAULT_OPTIONS);
   const [preview, setPreview] = useState<Preview>("merged");
   const [singlesLayout, setSinglesLayout] = useState<SinglesLayout>("grid");
-  const view: View = preview === "merged" ? "merged" : singlesLayout;
+  const view = preview === "merged" ? "merged" : singlesLayout;
   const [format, setFormat] = useState<ImageFormat>(IMAGE_FORMATS[0]);
   const [index, setIndex] = useState(0);
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [readStatus, setReadStatus] = useState<string | null>(null);
-  const [readError, setReadError] = useState<string | null>(null);
+  const [readErrors, setReadErrors] = useState<string[]>([]);
+  const [readFiles, setReadFiles] = useState<ReadFile[]>([]);
+  const [readSelected, setReadSelected] = useState<string | null>(null);
+  const selectedReadLabel = readFiles.find((item) => item.label === readSelected)?.label ?? readFiles[0]?.label ?? null;
 
   const ecc: EccLevel = options.ecc === "auto" ? AUTO_ECC : options.ecc;
   const zoom = options.zoom === "auto" ? AUTO_ZOOM : options.zoom;
   const perRow = options.perRow;
   const autoSize = useMemo(() => (ptc ? autoVersion(ptc.bytes, ecc) : null), [ptc, ecc]);
   const version = options.version === "auto" ? autoSize : options.version;
-  const layout: QrLayout = useMemo(() => ({ zoom, numbering: options.numbering }), [zoom, options.numbering]);
+  const layout: QrLayout = useMemo(
+    () => ({ zoom, numbering: options.numbering, showName: options.showName }),
+    [zoom, options.numbering, options.showName],
+  );
 
   const sizeOptions: SelectFieldOption<string>[] = [
     {
@@ -126,30 +142,11 @@ export default function QrPage() {
 
   const set = result?.set ?? null;
   const count = set?.length ?? 0;
-  const current = Math.min(index, Math.max(count - 1, 0));
-  const cell = set ? cellSize(set[0].size, layout) : null;
-  const mergedCols = Math.min(count, perRow);
-  const mergedRows = Math.ceil(count / Math.max(mergedCols, 1));
   const side = version === null ? 0 : sideLength(version);
-
-  const name = ptc?.name ?? "";
   const showNavigate = view === "navigate";
-  const showGrid = view === "grid";
-  const singlePreview = useMemo(
-    () => (set && showNavigate ? renderCell(set[current], layout, current, count, name).toDataURL("image/png") : null),
-    [set, showNavigate, current, count, layout, name],
-  );
-  const gridPreviews = useMemo(
-    () =>
-      set && showGrid
-        ? set.map((modules, i) => renderCell(modules, layout, i, count, name).toDataURL("image/png"))
-        : [],
-    [set, showGrid, layout, count, name],
-  );
-  const mergedPreview = useMemo(
-    () => (set ? renderMerged(set, layout, perRow, name).toDataURL("image/png") : null),
-    [set, layout, perRow, name],
-  );
+  const fileSummary = set
+    ? `${count} QR code${count === 1 ? "" : "s"} · ${side}×${side} · correction ${ecc} · zoom ${zoom}×`
+    : null;
 
   async function handlePtcFiles(files: File[]) {
     const file = files[0];
@@ -192,265 +189,480 @@ export default function QrPage() {
   async function handleImageFiles(selected: File[]) {
     const files = [...selected].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     if (files.length === 0) return;
-    setReadError(null);
+    setReadErrors([]);
     setReadStatus(null);
+    setReadFiles([]);
+    setReadSelected(null);
     try {
       const frames = [];
       for (const file of files) frames.push(...readQrFrames(await fileToRgba(file)));
-      const bytes = framesToPtc(frames);
-      const { name } = parsePtc(bytes);
-      downloadBlob(new Blob([new Uint8Array(bytes)]), `${name}.PTC`);
-      setReadStatus(`Rebuilt ${name}.PTC from ${frames.length} QR code${frames.length === 1 ? "" : "s"}.`);
+      const errors: string[] = [];
+      const rebuilt: ReadFile[] = [];
+      for (const set of framesToPtcs(frames)) {
+        if ("error" in set) {
+          errors.push(set.error);
+          continue;
+        }
+        const file = parsePtc(set.bytes);
+        rebuilt.push({ label: "", name: file.name, file, bytes: set.bytes });
+      }
+      const labeled = withUniqueLabels(rebuilt);
+      setReadErrors(errors);
+      setReadFiles(labeled);
+      setReadSelected(labeled[0]?.label ?? null);
+      if (labeled.length > 0) {
+        setReadStatus(
+          `Rebuilt ${labeled.length} file${labeled.length === 1 ? "" : "s"} from ${frames.length} QR code${frames.length === 1 ? "" : "s"}.`,
+        );
+      }
     } catch (err) {
-      setReadError(errorMessage(err));
+      setReadErrors([errorMessage(err)]);
     }
   }
 
-  const downloadControls = (
-    <div className="flex">
-      <Button className="rounded-r-none" disabled={!set} onClick={downloadPreview}>
-        {view === "merged" ? "Download" : "Download ZIP"}
+  function downloadReadFiles() {
+    if (readFiles.length === 0) return;
+    if (readFiles.length === 1) {
+      downloadBlob(new Blob([new Uint8Array(readFiles[0].bytes)]), readFiles[0].label);
+      return;
+    }
+    const entries: Record<string, Uint8Array> = {};
+    for (const item of readFiles) entries[item.label] = item.bytes;
+    downloadBlob(new Blob([new Uint8Array(zipSync(entries))]), `${readFiles[0].name}.zip`);
+  }
+
+  function clearRead() {
+    setReadFiles([]);
+    setReadSelected(null);
+    setReadStatus(null);
+    setReadErrors([]);
+  }
+
+  const readControls =
+    readFiles.length > 0 ? (
+      <Button variant="outline" onClick={downloadReadFiles}>
+        {readFiles.length === 1 ? "Download .PTC" : "Download .zip"}
       </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              className="rounded-l-none border-l border-primary-foreground/20"
-              disabled={!set}
-              aria-label="Choose image format"
-            />
-          }
-        >
-          {`.${format.extension}`}
-          <ChevronDown />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {IMAGE_FORMATS.map((f) => (
-            <DropdownMenuItem key={f.value} onClick={() => setFormat(f)}>
-              {f.label} (.{f.extension})
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    ) : undefined;
+
+  const downloadControls = (
+    <SplitButton
+      disabled={!set}
+      menuLabel={`.${format.extension}`}
+      onClickAction={downloadPreview}
+      menu={IMAGE_FORMATS.map((f) => (
+        <DropdownMenuItem key={f.value} onClick={() => setFormat(f)}>
+          {f.label} (.{f.extension})
+        </DropdownMenuItem>
+      ))}
+    >
+      {view === "merged" ? "Download" : "Download ZIP"}
+    </SplitButton>
   );
 
   return (
     <div className="flex h-dvh flex-col">
-      <AppHeader backHref="/" actions={tab === "make" ? downloadControls : undefined}>
+      <AppHeader backHref="/" actions={tab === "make" ? downloadControls : readControls}>
         <h1 className="truncate text-xl font-semibold">QR tools</h1>
       </AppHeader>
 
       <div className="flex min-h-0 flex-1">
         <aside className="flex w-72 shrink-0 flex-col overflow-y-auto border-r">
           <TabBar label="QR mode" options={TABS} value={tab} onChangeAction={setTab} className="px-5 pt-3" />
-
           {tab === "make" ? (
-            <>
-              <Section title="Preview">
-                <SegmentedControl label="Preview" options={PREVIEWS} value={preview} onChangeAction={setPreview} className="flex w-full" />
-              </Section>
-
-              <Section title="Codes">
-                <Field label="Zoom">
-                  <SelectField
-                    value={String(options.zoom)}
-                    options={ZOOM_OPTIONS}
-                    onChangeAction={(value) => setOption("zoom", parseChoice(value))}
-                  />
-                </Field>
-                <Field label="Size">
-                  <SelectField
-                    value={String(options.version)}
-                    options={sizeOptions}
-                    onChangeAction={(value) => setOption("version", parseChoice(value))}
-                  />
-                </Field>
-                <Field label="Correction">
-                  <SelectField
-                    value={String(options.ecc)}
-                    options={ECC_OPTIONS}
-                    onChangeAction={(value) => setOption("ecc", parseChoice(value) as Choice<EccLevel>)}
-                  />
-                </Field>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                    <span>QR codes per row</span>
-                    <span>{perRow}</span>
-                  </div>
-                  <SliderField
-                    disabled={showNavigate}
-                    value={perRow}
-                    min={1}
-                    max={10}
-                    onChangeAction={(value) => setOption("perRow", value)}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-3 pt-3">
-                  <Label htmlFor="numbering" className="text-sm font-normal">
-                    Numbering
-                  </Label>
-                  <Switch
-                    id="numbering"
-                    checked={options.numbering}
-                    onChangeAction={(checked) => setOption("numbering", checked)}
-                  />
-                </div>
-              </Section>
-            </>
-          ) : null}
+            <MakeSidebar
+              file={ptc ? { name: ptc.name, summary: fileSummary, error: result?.error ?? null } : null}
+              preview={preview}
+              onPreviewAction={setPreview}
+              options={options}
+              sizeOptions={sizeOptions}
+              navigating={showNavigate}
+              onOptionAction={setOption}
+              onReplaceAction={() => replaceInputRef.current?.click()}
+            />
+          ) : (
+            <ReadSidebar
+              files={readFiles}
+              selectedLabel={selectedReadLabel}
+              onSelectAction={setReadSelected}
+              status={readStatus}
+              errors={readErrors}
+              onClearAction={clearRead}
+            />
+          )}
         </aside>
 
-        <div className="relative flex min-w-0 flex-1">
-        {tab === "make" && preview === "singles" && (
-          <div className="absolute top-4 right-4 z-10">
-            <IconToggleGroup label="Single codes layout" options={SINGLES_OPTIONS} value={singlesLayout} onChangeAction={setSinglesLayout} />
-          </div>
-        )}
         <main
-          className="flex min-w-0 flex-1 overflow-auto p-6"
+          className="flex min-w-0 flex-1 flex-col overflow-auto p-6"
           onDragOver={tab === "make" && ptc ? (event) => event.preventDefault() : undefined}
           onDrop={tab === "make" && ptc ? handleMainDrop : undefined}
         >
           {tab === "make" ? (
-            <div className="m-auto flex flex-col items-center gap-6">
-              {ptc ? (
-                <input
-                  ref={replaceInputRef}
-                  type="file"
-                  accept=".ptc"
-                  className="sr-only"
-                  tabIndex={-1}
-                  onChange={(event) => {
-                    const files = Array.from(event.target.files ?? []);
-                    event.target.value = "";
-                    handlePtcFiles(files);
-                  }}
-                />
-              ) : (
-                <div className="w-80 space-y-2">
-                  <FileDropzone id="ptc-file" accept=".ptc" onFilesAction={handlePtcFiles}>
-                    <Upload className="size-5 text-muted-foreground" />
-                    <p className="text-sm font-medium">Choose a .PTC file or drop it here</p>
-                    <p className="text-xs text-muted-foreground">Nothing is uploaded</p>
-                  </FileDropzone>
-                  {fileError && <p className="text-center text-sm text-destructive">{fileError}</p>}
-                </div>
-              )}
-
-              {result?.error && <p className="text-sm text-destructive">{result.error}</p>}
-
-              {set && (
-                <>
-                  <div className="flex flex-col items-center gap-2">
-                    <p className="text-center text-sm">
-                      <span className="font-medium">{ptc?.name}</span>
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {count} QR code{count === 1 ? "" : "s"} · {side}×{side} · correction {ecc} · zoom {zoom}×
-                      </span>
-                    </p>
-                    <Button variant="outline" size="sm" onClick={() => replaceInputRef.current?.click()}>
-                      Replace file
-                    </Button>
-                  </div>
-
-                  {showGrid && cell && (
-                    <div
-                      className="grid gap-3"
-                      style={{ gridTemplateColumns: `repeat(${perRow}, max-content)` }}
-                    >
-                      {gridPreviews.map((src, i) => (
-                        <Image
-                          key={i}
-                          src={src}
-                          alt={`QR code ${i + 1} of ${count}`}
-                          width={cell.width}
-                          height={cell.height}
-                          unoptimized
-                          className="[image-rendering:pixelated]"
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {showNavigate && singlePreview && cell && (
-                    <div className="flex items-center gap-3">
-                      <Button
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label="Previous code"
-                        disabled={current === 0}
-                        onClick={() => setIndex(current - 1)}
-                      >
-                        <ChevronLeft />
-                      </Button>
-                      <Image
-                        src={singlePreview}
-                        alt={`QR code ${current + 1} of ${count}`}
-                        width={cell.width}
-                        height={cell.height}
-                        unoptimized
-                        className="[image-rendering:pixelated]"
-                      />
-                      <Button
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label="Next code"
-                        disabled={current === count - 1}
-                        onClick={() => setIndex(current + 1)}
-                      >
-                        <ChevronRight />
-                      </Button>
-                    </div>
-                  )}
-
-                  {view === "merged" && mergedPreview && cell && (
-                    <Image
-                      src={mergedPreview}
-                      alt={`Merged QR codes for ${ptc?.name}`}
-                      width={mergedCols * cell.width}
-                      height={mergedRows * cell.height}
-                      unoptimized
-                      className="block h-auto w-auto max-w-none [image-rendering:pixelated]"
-                    />
-                  )}
-                </>
-              )}
-            </div>
+            <MakePreview
+              fileName={ptc?.name ?? null}
+              fileError={fileError}
+              inputRef={replaceInputRef}
+              onFilesAction={handlePtcFiles}
+              set={set}
+              layout={layout}
+              perRow={perRow}
+              preview={preview}
+              singlesLayout={singlesLayout}
+              onSinglesLayoutAction={setSinglesLayout}
+              index={index}
+              onIndexAction={setIndex}
+            />
           ) : (
-            <div className="m-auto flex w-80 flex-col items-center gap-3">
-              <FileDropzone id="qr-images" accept="image/*" multiple onFilesAction={handleImageFiles}>
-                <Upload className="size-5 text-muted-foreground" />
-                <p className="text-sm font-medium">Choose QR images or drop them here</p>
-                <p className="text-xs text-muted-foreground">Merged or separate images. Nothing is uploaded.</p>
-              </FileDropzone>
-              {readError && <p className="text-center text-sm text-destructive">{readError}</p>}
-              {readStatus && <p className="text-center text-sm">{readStatus}</p>}
-            </div>
+            <ReadMain
+              files={readFiles}
+              selectedLabel={selectedReadLabel}
+              onFilesAction={handleImageFiles}
+              status={readStatus}
+              errors={readErrors}
+            />
           )}
         </main>
-        </div>
       </div>
     </div>
   );
 }
 
-function Section({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+function MakeSidebar({
+  file,
+  preview,
+  onPreviewAction,
+  options,
+  sizeOptions,
+  navigating,
+  onOptionAction,
+  onReplaceAction,
+}: {
+  file: { name: string; summary: string | null; error: string | null } | null;
+  preview: Preview;
+  onPreviewAction: (preview: Preview) => void;
+  options: MakeOptions;
+  sizeOptions: SelectFieldOption<string>[];
+  navigating: boolean;
+  onOptionAction: <K extends keyof MakeOptions>(key: K, value: MakeOptions[K]) => void;
+  onReplaceAction: () => void;
+}) {
   return (
-    <section className={`space-y-4 border-b p-5 ${className ?? ""}`}>
-      <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>
-      {children}
-    </section>
+    <>
+      {file && (
+        <PanelSection title="File">
+          <div className="space-y-1">
+            <p className="truncate font-medium">{file.name}</p>
+            {file.summary && <p className="text-sm text-muted-foreground">{file.summary}</p>}
+            {file.error && <p className="text-sm text-destructive">{file.error}</p>}
+          </div>
+          <Button variant="outline" className="w-full" onClick={onReplaceAction}>
+            Replace file
+          </Button>
+        </PanelSection>
+      )}
+
+      <PanelSection title="Preview">
+        <SegmentedControl
+          label="Preview"
+          options={PREVIEWS}
+          value={preview}
+          onChangeAction={onPreviewAction}
+          className="flex w-full"
+        />
+      </PanelSection>
+
+      <PanelSection title="Codes">
+        <PanelField label="Zoom">
+          <SelectField
+            value={String(options.zoom)}
+            options={ZOOM_OPTIONS}
+            onChangeAction={(value) => onOptionAction("zoom", parseChoice(value))}
+          />
+        </PanelField>
+        <PanelField label="Size">
+          <SelectField
+            value={String(options.version)}
+            options={sizeOptions}
+            onChangeAction={(value) => onOptionAction("version", parseChoice(value))}
+          />
+        </PanelField>
+        <PanelField label="Correction">
+          <SelectField
+            value={String(options.ecc)}
+            options={ECC_OPTIONS}
+            onChangeAction={(value) => onOptionAction("ecc", parseChoice(value) as Choice<EccLevel>)}
+          />
+        </PanelField>
+        <PanelSlider
+          label="QR codes per row"
+          value={options.perRow}
+          min={MIN_PER_ROW}
+          max={MAX_PER_ROW}
+          disabled={navigating}
+          onChangeAction={(value) => onOptionAction("perRow", value)}
+        />
+        <SwitchField
+          id="numbering"
+          label="Numbering"
+          checked={options.numbering}
+          onChangeAction={(checked) => onOptionAction("numbering", checked)}
+          className="pt-3"
+        />
+        <SwitchField
+          id="show-name"
+          label="Program name"
+          checked={options.showName}
+          onChangeAction={(checked) => onOptionAction("showName", checked)}
+          className="pt-3"
+        />
+      </PanelSection>
+    </>
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function MakePreview({
+  fileName,
+  fileError,
+  inputRef,
+  onFilesAction,
+  set,
+  layout,
+  perRow,
+  preview,
+  singlesLayout,
+  onSinglesLayoutAction,
+  index,
+  onIndexAction,
+}: {
+  fileName: string | null;
+  fileError: string | null;
+  inputRef: RefObject<HTMLInputElement | null>;
+  onFilesAction: (files: File[]) => void;
+  set: QrModules[] | null;
+  layout: QrLayout;
+  perRow: number;
+  preview: Preview;
+  singlesLayout: SinglesLayout;
+  onSinglesLayoutAction: (layout: SinglesLayout) => void;
+  index: number;
+  onIndexAction: (index: number) => void;
+}) {
+  const view = preview === "merged" ? "merged" : singlesLayout;
+  const name = fileName ?? "";
+  const count = set?.length ?? 0;
+  const current = Math.min(index, Math.max(count - 1, 0));
+  const cell = set ? cellSize(set[0].size, layout) : null;
+  const mergedCols = Math.min(count, perRow);
+  const mergedRows = Math.ceil(count / Math.max(mergedCols, 1));
+
+  const singlePreview = useMemo(
+    () =>
+      set && view === "navigate" ? renderCell(set[current], layout, current, count, name).toDataURL("image/png") : null,
+    [set, view, current, count, layout, name],
+  );
+  const gridPreviews = useMemo(
+    () =>
+      set && view === "grid"
+        ? set.map((modules, i) => renderCell(modules, layout, i, count, name).toDataURL("image/png"))
+        : [],
+    [set, view, layout, count, name],
+  );
+  const mergedPreview = useMemo(
+    () => (set ? renderMerged(set, layout, perRow, name).toDataURL("image/png") : null),
+    [set, layout, perRow, name],
+  );
+
   return (
-    <div className="block space-y-1">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      {children}
-    </div>
+    <>
+      <ViewerToolbar>
+        {preview === "singles" && (
+          <div className="ml-auto">
+            <IconToggleGroup
+              label="Single codes layout"
+              options={SINGLES_OPTIONS}
+              value={singlesLayout}
+              onChangeAction={onSinglesLayoutAction}
+            />
+          </div>
+        )}
+      </ViewerToolbar>
+      <div className="m-auto flex flex-col items-center gap-6">
+        {fileName === null ? (
+          <div className="w-80 space-y-2">
+            <UploadDropzone
+              id="ptc-file"
+              accept=".ptc"
+              onFilesAction={onFilesAction}
+              title="Choose a .PTC file or drop it here"
+              hint="Nothing is uploaded"
+            />
+            {fileError && <p className="text-center text-sm text-destructive">{fileError}</p>}
+          </div>
+        ) : (
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".ptc"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? []);
+              event.target.value = "";
+              onFilesAction(files);
+            }}
+          />
+        )}
+
+        {set && cell && view === "grid" && (
+          <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${perRow}, max-content)` }}>
+            {gridPreviews.map((src, i) => (
+              <PixelatedImage
+                key={i}
+                src={src}
+                alt={`QR code ${i + 1} of ${count}`}
+                width={cell.width}
+                height={cell.height}
+              />
+            ))}
+          </div>
+        )}
+
+        {set && cell && view === "navigate" && singlePreview && (
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label="Previous code"
+              disabled={current === 0}
+              onClick={() => onIndexAction(current - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <PixelatedImage
+              src={singlePreview}
+              alt={`QR code ${current + 1} of ${count}`}
+              width={cell.width}
+              height={cell.height}
+            />
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label="Next code"
+              disabled={current === count - 1}
+              onClick={() => onIndexAction(current + 1)}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+        )}
+
+        {set && cell && view === "merged" && mergedPreview && (
+          <PixelatedImage
+            src={mergedPreview}
+            alt={`Merged QR codes for ${name}`}
+            width={mergedCols * cell.width}
+            height={mergedRows * cell.height}
+            className="block h-auto w-auto max-w-none"
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
+function ReadSidebar({
+  files,
+  selectedLabel,
+  onSelectAction,
+  status,
+  errors,
+  onClearAction,
+}: {
+  files: ReadFile[];
+  selectedLabel: string | null;
+  onSelectAction: (label: string) => void;
+  status: string | null;
+  errors: string[];
+  onClearAction: () => void;
+}) {
+  if (files.length === 0) return null;
+
+  return (
+    <>
+      <PanelSection title="File">
+        <div className="space-y-1 text-sm">
+          {status && <p>{status}</p>}
+          {errors.map((error) => (
+            <p key={error} className="text-destructive">
+              {error}
+            </p>
+          ))}
+        </div>
+        <Button variant="outline" className="w-full" onClick={onClearAction}>
+          Read another set
+        </Button>
+      </PanelSection>
+      <PanelSection title="Files">
+        <ItemList
+          items={files.map((file) => ({ id: file.label, label: file.label }))}
+          selected={selectedLabel}
+          onSelectAction={onSelectAction}
+          className="font-mono text-sm"
+        />
+      </PanelSection>
+    </>
+  );
+}
+
+function ReadMain({
+  files,
+  selectedLabel,
+  onFilesAction,
+  status,
+  errors,
+}: {
+  files: ReadFile[];
+  selectedLabel: string | null;
+  onFilesAction: (files: File[]) => void;
+  status: string | null;
+  errors: string[];
+}) {
+  const system = useSystemFiles();
+  const readLoaded = useMemo(
+    () => Object.fromEntries(files.map((item) => [item.label, { file: item.file, bytes: item.bytes }])),
+    [files],
+  );
+  const sources = useViewerSources(system, readLoaded);
+  const selected = files.find((item) => item.label === selectedLabel);
+
+  if (selected) {
+    return (
+      <div className="flex min-h-0 w-full flex-1 flex-col">
+        <FileViewer name={selected.label} file={selected.file} sources={sources} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <ViewerToolbar />
+      <div className="m-auto flex w-80 flex-col items-center gap-3">
+        <UploadDropzone
+          id="qr-images"
+          accept="image/*"
+          multiple
+          onFilesAction={onFilesAction}
+          title="Choose QR images or drop them here"
+          hint="Merged or separate images. Nothing is uploaded."
+        />
+        {errors.map((error) => (
+          <p key={error} className="text-center text-sm text-destructive">
+            {error}
+          </p>
+        ))}
+        {status && <p className="text-center text-sm">{status}</p>}
+      </div>
+    </>
   );
 }
 
@@ -462,6 +674,19 @@ function parseChoice<T extends string | number>(value: string): Choice<T> {
   if (value === "auto") return "auto";
   const numeric = Number(value);
   return (Number.isNaN(numeric) ? value : numeric) as T;
+}
+
+// Files with the same name get a number after the name, so each one has its own list entry and zip entry.
+function withUniqueLabels(items: ReadFile[]): ReadFile[] {
+  const totals = new Map<string, number>();
+  for (const item of items) totals.set(item.name, (totals.get(item.name) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const count = (seen.get(item.name) ?? 0) + 1;
+    seen.set(item.name, count);
+    const suffix = (totals.get(item.name) ?? 0) > 1 ? ` (${count})` : "";
+    return { ...item, label: `${item.name}${suffix}.PTC` };
+  });
 }
 
 function errorMessage(err: unknown) {

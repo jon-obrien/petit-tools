@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 
 type Notify = (message: string) => void;
 
+const NOTIFY_DURATION_MS = 2000;
+
 const NotifyContext = createContext<Notify>(() => {});
 
 export function NotifyProvider({ children }: { children: ReactNode }) {
@@ -13,7 +15,7 @@ export function NotifyProvider({ children }: { children: ReactNode }) {
   const notify = useCallback<Notify>((next) => {
     setMessage(next);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMessage(null), 2000);
+    timer.current = setTimeout(() => setMessage(null), NOTIFY_DURATION_MS);
   }, []);
 
   return (

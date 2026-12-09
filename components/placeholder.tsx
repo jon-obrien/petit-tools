@@ -8,6 +8,7 @@ import { useNotify } from "@/components/notify-provider";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_REASON = "Not implemented yet";
+const TOOLTIP_DELAY_MS = 150;
 
 export function PlaceholderButton({
   reason = DEFAULT_REASON,
@@ -17,7 +18,7 @@ export function PlaceholderButton({
   const notify = useNotify();
 
   return (
-    <TooltipProvider delay={150}>
+    <TooltipProvider delay={TOOLTIP_DELAY_MS}>
       <Tooltip>
         <TooltipTrigger
           render={
