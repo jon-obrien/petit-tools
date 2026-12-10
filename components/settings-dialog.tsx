@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useTheme } from "next-themes";
 import { AcknowledgementList } from "@/components/acknowledgement-list";
 import { AppDialog } from "@/components/app-dialog";
+import { CollapsibleSection } from "@/components/collapsible-section";
 import { Button } from "@/components/ui/button";
-import { BUNDLED_FILES, LIBRARIES, REFERENCE_SOURCES } from "@/lib/acknowledgements";
+import { BUNDLED_FILES, DEPENDENCIES, REFERENCE_SOURCES } from "@/lib/acknowledgements";
 import { cn } from "@/lib/utils";
 
 type SettingsTab = "general" | "about";
@@ -106,9 +107,15 @@ function AboutSettings() {
         </p>
       </div>
 
-      <AcknowledgementList title="Petit Computer files" items={BUNDLED_FILES} />
-      <AcknowledgementList title="Reference" items={REFERENCE_SOURCES} />
-      <AcknowledgementList title="Libraries" items={LIBRARIES} />
+      <CollapsibleSection title="Petit Computer files" count={BUNDLED_FILES.length}>
+        <AcknowledgementList items={BUNDLED_FILES} />
+      </CollapsibleSection>
+      <CollapsibleSection title="Reference" count={REFERENCE_SOURCES.length}>
+        <AcknowledgementList items={REFERENCE_SOURCES} />
+      </CollapsibleSection>
+      <CollapsibleSection title="Dependencies" count={DEPENDENCIES.length} defaultOpen={false}>
+        <AcknowledgementList items={DEPENDENCIES} />
+      </CollapsibleSection>
     </div>
   );
 }

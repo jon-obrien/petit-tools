@@ -2,7 +2,7 @@ import { GUIDE_SOURCE } from "@/lib/reference/guide";
 
 export type Acknowledgement = {
   name: string;
-  licence: string;
+  licence?: string;
   note?: string;
   url?: string;
 };
@@ -30,18 +30,28 @@ export const BUNDLED_FILES: Acknowledgement[] = [
 export const REFERENCE_SOURCES: Acknowledgement[] = [
   {
     name: GUIDE_SOURCE.name,
-    licence: `By ${GUIDE_SOURCE.author}, used with credit`,
+    licence: `By ${GUIDE_SOURCE.author}`,
     note: "Descriptions and examples in the function guide. Example programs are bundled with their QR codes.",
     url: GUIDE_SOURCE.url,
   },
+  {
+    name: "Petit Computer manual",
+    url: "https://ia601907.us.archive.org/6/items/petitcomputermanual/PetitComputerManual.pdf",
+  },
+  {
+    name: "PTC Utilities",
+    licence: "By micono",
+    note: "The whole program was referenced when building the tools on this site.",
+    url: "http://micutil.com/ptcutilities/top_e.html",
+  },
 ];
 
-// Libraries the site is built with, and the licence each one is used under.
-export const LIBRARIES: Acknowledgement[] = [
+// Dependencies the site is built with, and the licence each one is used under.
+export const DEPENDENCIES: Acknowledgement[] = [
+  { name: "CodeMirror", licence: "MIT" },
   {
     name: "7-Zip (7z-wasm)",
-    licence: "LGPL 2.1 or later, with unRAR restriction",
-    note: "Licence text is in /assets/7z/License.txt.",
+    licence: "LGPL 2.1 or later",
   },
   { name: "fflate", licence: "MIT" },
   { name: "qrcode", licence: "MIT" },

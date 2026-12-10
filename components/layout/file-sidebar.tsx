@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   EllipsisVertical,
+  FolderPlus,
   PanelRightClose,
   PanelRightOpen,
   Pencil,
@@ -37,6 +38,7 @@ function FileMenu({
   label,
   selected,
   onDownloadAction,
+  onCopyAction,
   onDuplicateAction,
   onRenameAction,
   onDeleteAction,
@@ -44,6 +46,7 @@ function FileMenu({
   label: string;
   selected: boolean;
   onDownloadAction: () => void;
+  onCopyAction?: () => void;
   onDuplicateAction?: () => void;
   onRenameAction?: () => void;
   onDeleteAction?: () => void;
@@ -73,6 +76,12 @@ function FileMenu({
           <Download />
           Download .PTC
         </DropdownMenuItem>
+        {onCopyAction && (
+          <DropdownMenuItem onClick={onCopyAction}>
+            <FolderPlus />
+            Copy to my project
+          </DropdownMenuItem>
+        )}
         {onDuplicateAction && (
           <DropdownMenuItem onClick={onDuplicateAction}>
             <Copy />
@@ -140,6 +149,7 @@ export function FileSidebar({
   onNewFileAction,
   onImportAction,
   onDownloadAction,
+  onCopyAction,
   onDuplicateAction,
   onRenameAction,
   onDeleteAction,
@@ -151,6 +161,7 @@ export function FileSidebar({
   onNewFileAction?: (type: PtcType) => void;
   onImportAction?: () => void;
   onDownloadAction: (file: string) => void;
+  onCopyAction?: (file: string) => void;
   onDuplicateAction?: (file: string) => void;
   onRenameAction?: (file: string) => void;
   onDeleteAction?: (file: string) => void;
@@ -205,7 +216,10 @@ export function FileSidebar({
   return (
     <aside
       style={{ width }}
-      className={cn("relative flex shrink-0 flex-col overflow-y-auto border-r pr-3", dragging && "select-none")}
+      className={cn(
+        "relative flex shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r pr-3",
+        dragging && "select-none",
+      )}
     >
       <div
         role="separator"
@@ -214,7 +228,7 @@ export function FileSidebar({
         onPointerDown={startResize}
         onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
         className={cn(
-          "absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize hover:bg-ring/30",
+          "absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize hover:bg-ring/30",
           dragging && "bg-ring/30",
         )}
       />
@@ -240,6 +254,7 @@ export function FileSidebar({
               label={item.label}
               selected={item.id === selected}
               onDownloadAction={() => onDownloadAction(item.id)}
+              onCopyAction={onCopyAction && (() => onCopyAction(item.id))}
               onDuplicateAction={onDuplicateAction && (() => onDuplicateAction(item.id))}
               onRenameAction={onRenameAction && (() => onRenameAction(item.id))}
               onDeleteAction={onDeleteAction && (() => onDeleteAction(item.id))}
@@ -259,6 +274,7 @@ export function FileSidebar({
                   label={item.label}
                   selected={item.id === selected}
                   onDownloadAction={() => onDownloadAction(item.id)}
+                  onCopyAction={onCopyAction && (() => onCopyAction(item.id))}
                 />
               )}
             />

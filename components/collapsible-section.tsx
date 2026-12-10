@@ -23,7 +23,7 @@ export function CollapsibleSection({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="flex items-center gap-2 text-sm font-medium"
+        className="flex w-full items-center gap-2 border-b pb-2 text-sm font-semibold"
       >
         <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} />
         {title}

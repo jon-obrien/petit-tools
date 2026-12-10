@@ -80,6 +80,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE1.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -88,6 +96,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE2.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -96,6 +112,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE3.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -104,6 +128,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE4.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -112,6 +144,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE5.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -123,6 +163,14 @@
       ],
       "systemFiles": [
         "BGU0"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -131,6 +179,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE7.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -139,6 +195,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE8.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -147,6 +211,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE9.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -158,6 +230,14 @@
       ],
       "systemFiles": [
         "BGF0"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -166,6 +246,14 @@
       "folder": "smileboom/programs",
       "files": [
         "SAMPLE11.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -177,6 +265,14 @@
       ],
       "systemFiles": [
         "BGU0"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Sample program"
+          ]
+        }
       ]
     },
     {
@@ -185,6 +281,14 @@
       "folder": "smileboom/programs",
       "files": [
         "GAME1.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Game program"
+          ]
+        }
       ]
     },
     {
@@ -193,6 +297,14 @@
       "folder": "smileboom/programs",
       "files": [
         "GAME2.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Game program"
+          ]
+        }
       ]
     },
     {
@@ -201,6 +313,14 @@
       "folder": "smileboom/programs",
       "files": [
         "GAME3.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Game program"
+          ]
+        }
       ]
     },
     {
@@ -214,6 +334,14 @@
         "SPU4",
         "SPU5",
         "SPU7"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Game program"
+          ]
+        }
       ]
     },
     {
@@ -225,6 +353,14 @@
       ],
       "systemFiles": [
         "SPU5"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Game program"
+          ]
+        }
       ]
     },
     {
@@ -233,6 +369,14 @@
       "folder": "smileboom/programs",
       "files": [
         "CHRED.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Editor program"
+          ]
+        }
       ]
     },
     {
@@ -245,6 +389,14 @@
       "systemFiles": [
         "SPS0",
         "BGU0"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Editor program"
+          ]
+        }
       ]
     },
     {
@@ -253,6 +405,14 @@
       "folder": "smileboom/programs",
       "files": [
         "GRPED.PRG"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Editor program"
+          ]
+        }
       ]
     },
     {
@@ -265,6 +425,14 @@
       "systemFiles": [
         "SPS0",
         "BGU0"
+      ],
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "Editor program"
+          ]
+        }
       ]
     },
     {

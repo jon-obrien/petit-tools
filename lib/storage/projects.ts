@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import { samples, type UserProject } from "@/lib/projects";
+import { MAX_PROJECT_NAME_LENGTH, samples, type UserProject } from "@/lib/projects";
 import {
   blankFileData,
   buildPtc,
@@ -202,6 +202,38 @@ export async function duplicateUserFile(projectId: string, name: string) {
   return copy;
 }
 
+// Replaces a program's data (the editor saves this way), keeping the file's name and type.
+export async function saveUserFileData(projectId: string, name: string, data: Uint8Array) {
+  const db = await getDb();
+  const file = await db.get("files", fileId(projectId, name));
+  if (!file) throw new Error(`File ${name} not found`);
+  await db.put("files", { ...file, bytes: buildPtc({ name, type: file.type, data }) });
+}
+
+// Copies a file into a project under its own name, or the next free name if that's taken. Returns the copy's name.
+export async function copyFileToUserProject(projectId: string, name: string, type: PtcType, data: Uint8Array) {
+  const files = await listUserFiles(projectId);
+  const taken = files.map((file) => file.name);
+  const copy = taken.includes(name) ? duplicateFileName(name, taken) : name;
+  await createUserFile(projectId, copy, type, data);
+  return copy;
+}
+
+// A project name nobody is using, such as "SMMV6 copy" or "SMMV6 copy 2".
+const NUMBER_SUFFIX_ROOM = 4;
+
+export async function availableProjectName(base: string) {
+  const taken = new Set([
+    ...samples.map((sample) => sample.name.trim().toLowerCase()),
+    ...(await listUserProjects()).map((project) => project.name.trim().toLowerCase()),
+  ]);
+  const stem = base.slice(0, MAX_PROJECT_NAME_LENGTH - NUMBER_SUFFIX_ROOM);
+  for (let number = 1; ; number++) {
+    const candidate = number === 1 ? stem : `${stem} ${number}`;
+    if (!taken.has(candidate.trim().toLowerCase())) return candidate;
+  }
+}
+
 export async function renameUserFile(projectId: string, oldName: string, rawName: string) {
   const name = validateFileName(normalizeFileName(rawName));
   if (name === oldName) return name;
@@ -224,4 +256,21 @@ export async function renameUserFile(projectId: string, oldName: string, rawName
 
 export async function deleteUserFile(projectId: string, name: string) {
   await (await getDb()).delete("files", fileId(projectId, name));
+}
+
+// Editors register a flush that writes their pending changes now. Export awaits these first, so it
+// reads the latest saved data.
+type SaveFlush = () => Promise<unknown>;
+
+const flushes = new Set<SaveFlush>();
+
+export function registerSaveFlush(flush: SaveFlush) {
+  flushes.add(flush);
+  return () => {
+    flushes.delete(flush);
+  };
+}
+
+export async function flushPendingSaves() {
+  await Promise.all([...flushes].map((flush) => flush()));
 }

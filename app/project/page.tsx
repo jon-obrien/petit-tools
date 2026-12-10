@@ -7,7 +7,8 @@ import { Download, Pencil } from "lucide-react";
 import { AppDialog } from "@/components/app-dialog";
 import { AppHeader } from "@/components/layout/app-header";
 import { FileBrowser } from "@/components/viewers/file-browser";
-import { PlaceholderButton } from "@/components/placeholder";
+import { CopyFileDialog } from "@/components/copy-file-dialog";
+import { useNotify } from "@/components/notify-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ExportDialog } from "@/components/export-dialog";
 import { ImportDialog } from "@/components/import-dialog";
@@ -25,17 +26,23 @@ import {
   type UserProject,
 } from "@/lib/projects";
 import {
+  availableProjectName,
+  copyFileToUserProject,
   createUserFile,
+  createUserProject,
   deleteUserFile,
-  duplicateUserFile,
   deleteUserProject,
+  duplicateUserFile,
+  flushPendingSaves,
   getUserProject,
   listUserFiles,
+  listUserProjects,
   renameUserFile,
   renameUserProject,
+  saveUserFileData,
   type UserFile,
 } from "@/lib/storage/projects";
-import { PTC_NAME_LENGTH, parsePtc, ptcFileNameFor, toPtcBytes, type PtcType } from "@/lib/ptc/file";
+import { PTC_NAME_LENGTH, baseName, parsePtc, ptcFileNameFor, toPtcBytes, type PtcType } from "@/lib/ptc/file";
 import { usePtcFiles, type LoadedFile, type LoadResult, type PtcSource } from "@/lib/ptc/load";
 import { SYSTEM_FILE_KEYS, systemId, systemKeyOf } from "@/lib/system/files";
 import { useSystemFiles } from "@/lib/system/use-system";
@@ -96,6 +103,9 @@ function ProjectWorkspace() {
   const [exportSession, setExportSession] = useState(0);
   const [importOpen, setImportOpen] = useState(false);
   const [importSession, setImportSession] = useState(0);
+  const [copyFileId, setCopyFileId] = useState<string | null>(null);
+  const [copyProjects, setCopyProjects] = useState<UserProject[]>([]);
+  const notify = useNotify();
 
   const sources = useMemo(() => sampleSources(sample), [sample]);
   const sampleLoaded = usePtcFiles(sources);
@@ -165,6 +175,36 @@ function ProjectWorkspace() {
     bytes: toPtcBytes(entry.bytes, entry.file, name),
   }));
   const isUser = project.kind === "user";
+  const projectId = project.id;
+  const projectName = project.name;
+
+  async function saveFile(name: string, data: Uint8Array) {
+    if (!isUser) return;
+    await saveUserFileData(projectId, name, data);
+    await refreshFiles(projectId);
+  }
+
+  async function openCopy(id: string) {
+    setCopyProjects(await listUserProjects());
+    setCopyFileId(id);
+  }
+
+  async function copyFile(id: string, target: UserProject | null) {
+    setCopyFileId(null);
+    const key = systemKeyOf(id);
+    const entry = key ? system[key] : sampleLoaded[id];
+    if (!entry || entry instanceof Error) {
+      notify("This file can't be copied yet. Try again in a moment.");
+      return;
+    }
+    try {
+      const destination = target ?? (await createUserProject(await availableProjectName(`${projectName} copy`)));
+      const copy = await copyFileToUserProject(destination.id, baseName(key ?? id), entry.file.type, entry.file.data);
+      notify(`Copied ${copy} to ${destination.name}`);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "The file couldn't be copied.");
+    }
+  }
   const templateFiles = programTemplatesOpen ? programTemplates : system;
   const newFileTemplates = programTemplatesOpen
     ? PROGRAM_TEMPLATE_SOURCES.map((source) => source.key)
@@ -181,14 +221,13 @@ function ProjectWorkspace() {
         backHref="/"
         actions={
           <>
-            <PlaceholderButton size="sm" variant="outline">
-              Save
-            </PlaceholderButton>
             <Button
               size="sm"
               variant="outline"
               disabled={!projectReady}
-              onClick={() => {
+              onClick={async () => {
+                await flushPendingSaves();
+                if (isUser) await refreshFiles(projectId);
                 setExportSession((session) => session + 1);
                 setExportOpen(true);
               }}
@@ -242,8 +281,21 @@ function ProjectWorkspace() {
         onDuplicateAction={isUser ? (name) => void duplicateFile(project.id, name) : undefined}
         onRenameAction={isUser ? (name) => setFileAction({ kind: "rename", name }) : undefined}
         onDeleteAction={isUser ? (name) => setFileAction({ kind: "delete", name }) : undefined}
+        onSaveFileAction={isUser ? saveFile : undefined}
+        onCopyAction={isUser ? undefined : (id) => void openCopy(id)}
         labelAction={isUser ? (name) => `${name}.PTC` : undefined}
       />
+
+      {copyFileId && (
+        <CopyFileDialog
+          fileName={ptcFileNameFor(systemKeyOf(copyFileId) ?? copyFileId)}
+          projects={copyProjects}
+          onOpenChangeAction={(open) => {
+            if (!open) setCopyFileId(null);
+          }}
+          onConfirmAction={(target) => copyFile(copyFileId, target)}
+        />
+      )}
 
       {isUser && (
         <ImportDialog

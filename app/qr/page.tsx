@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Download, EllipsisVertical, LayoutGrid, Step
 import { AppHeader } from "@/components/layout/app-header";
 import { ItemList } from "@/components/item-list";
 import { IconToggleGroup, type IconToggleOption } from "@/components/icon-toggle-group";
+import { ProgressBar } from "@/components/progress-bar";
 import { PanelField, PanelSection, PanelSlider } from "@/components/panel-section";
 import { PixelatedImage } from "@/components/pixelated-image";
 import { SegmentedControl, type SegmentedOption } from "@/components/segmented-control";
@@ -34,7 +35,8 @@ import {
 import { downloadBlob } from "@/lib/download";
 import { parsePtc, type PtcFile } from "@/lib/ptc/file";
 import { IMAGE_FORMATS, fileToRgba, renderCell, renderMerged, type ImageFormat } from "@/lib/qr/canvas";
-import { framesToPtcs, readQrFrames } from "@/lib/qr/decode";
+import { framesToPtcs } from "@/lib/qr/decode";
+import { readQrFramesInWorker } from "@/lib/qr/read-frames";
 import { qrImagesFor, type QrExportOptions } from "@/lib/qr/export";
 import { readImageFiles } from "@/lib/qr/images";
 import { autoVersion, ptcToQrSet, type QrModules } from "@/lib/qr/encode";
@@ -73,6 +75,7 @@ type ReadFile = { label: string; name: string; file: PtcFile; bytes: Uint8Array 
 type PtcEntry = { name: string; bytes: Uint8Array };
 
 const QR_ARCHIVE_NAME = "qr_codes";
+const PERCENT_SCALE = 100;
 const PTC_EXTENSION = /\.ptc$/i;
 const MACOS_METADATA_FOLDER = "__MACOSX/";
 
@@ -139,6 +142,7 @@ export default function QrPage() {
   const [fileError, setFileError] = useState<string | null>(null);
   const [readStatus, setReadStatus] = useState<string | null>(null);
   const [readErrors, setReadErrors] = useState<string[]>([]);
+  const [readProgress, setReadProgress] = useState<ReadProgressState | null>(null);
   const [readFiles, setReadFiles] = useState<ReadFile[]>([]);
   const [readSelected, setReadSelected] = useState<string | null>(null);
   const selectedReadLabel = readFiles.find((item) => item.label === readSelected)?.label ?? readFiles[0]?.label ?? null;
@@ -270,7 +274,16 @@ export default function QrPage() {
         return;
       }
       const frames = [];
-      for (const file of files) frames.push(...readQrFrames(await fileToRgba(file)));
+      for (const [fileIndex, image] of files.entries()) {
+        setReadProgress({ file: fileIndex, files: files.length, done: 0, total: 0 });
+        const rgba = await fileToRgba(image);
+        frames.push(
+          ...(await readQrFramesInWorker(rgba, ({ done, total }) =>
+            setReadProgress({ file: fileIndex, files: files.length, done, total }),
+          )),
+        );
+      }
+      setReadProgress(null);
       const errors: string[] = [];
       const rebuilt: ReadFile[] = [];
       for (const set of framesToPtcs(frames)) {
@@ -292,6 +305,8 @@ export default function QrPage() {
       }
     } catch (err) {
       setReadErrors([errorMessage(err)]);
+    } finally {
+      setReadProgress(null);
     }
   }
 
@@ -404,6 +419,7 @@ export default function QrPage() {
               onFilesAction={handleImageFiles}
               status={readStatus}
               errors={readErrors}
+              progress={readProgress}
             />
           )}
         </main>
@@ -823,12 +839,14 @@ function ReadMain({
   onFilesAction,
   status,
   errors,
+  progress,
 }: {
   files: ReadFile[];
   selectedLabel: string | null;
   onFilesAction: (files: File[]) => void;
   status: string | null;
   errors: string[];
+  progress: ReadProgressState | null;
 }) {
   const system = useSystemFiles();
   const readLoaded = useMemo(
@@ -850,14 +868,18 @@ function ReadMain({
     <>
       <ViewerToolbar />
       <div className="m-auto flex w-full max-w-80 flex-col items-center gap-3">
-        <UploadDropzone
-          id="qr-images"
-          accept="image/*,.zip,.7z"
-          multiple
-          onFilesAction={onFilesAction}
-          title="Choose QR images or archives"
-          hint="Merged or separate images, or a zip or 7z of them. Nothing is uploaded."
-        />
+        {progress ? (
+          <ReadProgressView progress={progress} />
+        ) : (
+          <UploadDropzone
+            id="qr-images"
+            accept="image/*,.zip,.7z"
+            multiple
+            onFilesAction={onFilesAction}
+            title="Choose QR images or archives"
+            hint="Merged or separate images, or a zip or 7z of them. Nothing is uploaded."
+          />
+        )}
         {errors.map((error) => (
           <p key={error} className="text-center text-sm text-destructive">
             {error}
@@ -866,6 +888,21 @@ function ReadMain({
         {status && <p className="text-center text-sm">{status}</p>}
       </div>
     </>
+  );
+}
+
+type ReadProgressState = { file: number; files: number; done: number; total: number };
+
+// The bar fills by the candidate boxes checked in the current file. Until those are counted it pulses.
+function ReadProgressView({ progress }: { progress: ReadProgressState }) {
+  const fileText = progress.files > 1 ? `Reading file ${progress.file + 1} of ${progress.files}` : "Reading QR codes";
+  const value = progress.total > 0 ? progress.done / progress.total : null;
+  return (
+    <div className="w-full space-y-2 text-center">
+      <p className="text-sm">{fileText}…</p>
+      <ProgressBar value={value} label={fileText} />
+      {value !== null && <p className="text-xs text-muted-foreground">{Math.round(value * PERCENT_SCALE)}%</p>}
+    </div>
   );
 }
 

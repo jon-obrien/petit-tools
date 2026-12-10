@@ -26,35 +26,53 @@ import {
   STREAM_TYPE_OFFSET,
   STREAM_UNCOMPRESSED_OFFSET,
 } from "@/lib/qr/frame";
-import { containsPoint, cropScaled, findCodeBoxes, type CodeBox } from "@/lib/qr/locate";
+import { cropScaled, findCodeBoxes, type CodeBox } from "@/lib/qr/locate";
 import type { RgbaImage } from "@/lib/qr/image";
 
 const CROP_SCALES = [2, 3, 4];
-const MAX_CODES_PER_CROP = 64;
 const MAX_LISTED_MISSING = 10;
-const ERASE_PADDING = 10;
-const WHITE = 255;
-const RGBA_CHANNELS = 4;
+const SAME_CODE_MODULES = 5;
 const TYPE_PREFIX_LENGTH = 1;
 
 export class QrSetError extends Error {}
 
 // Each code is found by its own finder patterns, so layout, labels and order in the picture don't matter.
-export function readQrFrames(image: RgbaImage): Uint8Array[] {
+export type ReadProgress = { done: number; total: number };
+
+// Reports progress after each candidate code box, so the total is known once the boxes are found.
+export function readQrFrames(image: RgbaImage, onProgress?: (progress: ReadProgress) => void): Uint8Array[] {
   const frames: Uint8Array[] = [];
+  const seen = new Set<string>();
   const decoded: CodeBox[] = [];
   let preferred = CROP_SCALES[0];
-  for (const box of findCodeBoxes(image)) {
+  const boxes = findCodeBoxes(image);
+  for (let index = 0; index < boxes.length; index++) {
+    const box = boxes[index];
+    onProgress?.({ done: index, total: boxes.length });
     const centerX = box.left + box.size / 2;
     const centerY = box.top + box.size / 2;
-    if (decoded.some((other) => containsPoint(other, centerX, centerY))) continue;
+    // Boxes of neighbouring codes overlap, so only a box centred on a decoded code counts as the same code.
+    if (
+      decoded.some(
+        (other) =>
+          Math.hypot(other.left + other.size / 2 - centerX, other.top + other.size / 2 - centerY) <
+          SAME_CODE_MODULES * other.unit,
+      )
+    )
+      continue;
 
     // Codes on one sheet usually share a scale, so the scale that last worked is tried first.
     const order = [preferred, ...CROP_SCALES.filter((scale) => scale !== preferred)];
     for (const scale of order) {
       const found = findCodes(cropScaled(image, box, scale)).filter(isFrame);
       if (found.length === 0) continue;
-      frames.push(...found);
+      // The same code can be read from two overlapping boxes, so each frame is kept once.
+      for (const frame of found) {
+        const key = toHex(frame);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        frames.push(frame);
+      }
       decoded.push(box);
       preferred = scale;
       break;
@@ -159,32 +177,10 @@ function isFrame(bytes: Uint8Array) {
   return bytes.length >= FRAME_HEADER_SIZE && FRAME_MAGIC.every((byte, i) => bytes[i] === byte);
 }
 
+// Each crop is centred on one code's finder patterns, so a single read per crop is enough.
 function findCodes(image: RgbaImage): Uint8Array[] {
-  const data = new Uint8ClampedArray(image.data);
-  const frames: Uint8Array[] = [];
-  for (let pass = 0; pass < MAX_CODES_PER_CROP; pass++) {
-    const code = jsQR(data, image.width, image.height, { inversionAttempts: "attemptBoth" });
-    if (!code) break;
-    frames.push(Uint8Array.from(code.binaryData));
-    eraseArea(data, image.width, image.height, code.location);
-  }
-
-  return frames;
-}
-
-function eraseArea(data: Uint8ClampedArray, width: number, height: number, location: { topLeftCorner: { x: number; y: number }; topRightCorner: { x: number; y: number }; bottomLeftCorner: { x: number; y: number }; bottomRightCorner: { x: number; y: number } }) {
-  const points = [location.topLeftCorner, location.topRightCorner, location.bottomLeftCorner, location.bottomRightCorner];
-  const pad = ERASE_PADDING;
-  const x0 = Math.max(0, Math.floor(Math.min(...points.map((p) => p.x))) - pad);
-  const x1 = Math.min(width, Math.ceil(Math.max(...points.map((p) => p.x))) + pad);
-  const y0 = Math.max(0, Math.floor(Math.min(...points.map((p) => p.y))) - pad);
-  const y1 = Math.min(height, Math.ceil(Math.max(...points.map((p) => p.y))) + pad);
-  for (let y = y0; y < y1; y++) {
-    for (let x = x0; x < x1; x++) {
-      const i = (y * width + x) * RGBA_CHANNELS;
-      data[i] = data[i + 1] = data[i + 2] = WHITE;
-    }
-  }
+  const code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height, { inversionAttempts: "attemptBoth" });
+  return code ? [Uint8Array.from(code.binaryData)] : [];
 }
 
 function toHex(bytes: Uint8Array) {

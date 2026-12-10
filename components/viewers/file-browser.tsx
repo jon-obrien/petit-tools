@@ -21,6 +21,8 @@ export function FileBrowser({
   onDuplicateAction,
   onRenameAction,
   onDeleteAction,
+  onSaveFileAction,
+  onCopyAction,
   labelAction = (name: string) => name,
 }: {
   names: string[];
@@ -35,6 +37,8 @@ export function FileBrowser({
   onDuplicateAction?: (name: string) => void;
   onRenameAction?: (name: string) => void;
   onDeleteAction?: (name: string) => void;
+  onSaveFileAction?: (name: string, data: Uint8Array) => Promise<void>;
+  onCopyAction?: (id: string) => void;
   labelAction?: (name: string) => string;
 }) {
   const sources = useViewerSources(system, loaded);
@@ -62,12 +66,21 @@ export function FileBrowser({
         onDuplicateAction={onDuplicateAction}
         onRenameAction={onRenameAction}
         onDeleteAction={onDeleteAction}
+        onCopyAction={onCopyAction}
       />
       <section className="flex min-h-0 min-w-0 flex-1 overflow-hidden p-6">
         {!selected && <Message>No files yet.</Message>}
         {selected && entry === undefined && <Message>Loading…</Message>}
         {selected && entry instanceof Error && <Message>This file can&apos;t be shown yet.</Message>}
-        {name && entry && !(entry instanceof Error) && <FileViewer name={name} file={entry.file} sources={sources} />}
+        {name && entry && !(entry instanceof Error) && (
+          <FileViewer
+            key={selected}
+            name={name}
+            file={entry.file}
+            sources={sources}
+            onSaveAction={onSaveFileAction && selected && !key ? (data) => onSaveFileAction(selected, data) : undefined}
+          />
+        )}
       </section>
     </div>
   );

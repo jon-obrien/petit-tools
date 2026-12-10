@@ -44,7 +44,7 @@ const DEFAULT_PTC_NAME = "PROGRAM";
 // Offsets inside a PRG file's data section (the bytes after the heading).
 export const PRG_COUNT_OFFSET = 8;
 export const PRG_TEXT_OFFSET = 12;
-const PRG_MAX_CHARS = 524228;
+export const PRG_MAX_CHARS = 524228;
 
 /*
  * Common heading (48 bytes):
@@ -175,7 +175,7 @@ function ptcNameFor(fileName: string) {
   return name || DEFAULT_PTC_NAME;
 }
 
-function baseName(fileName: string) {
+export function baseName(fileName: string) {
   return fileName.replace(/\.[^.]*$/, "");
 }
 

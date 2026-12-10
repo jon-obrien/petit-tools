@@ -31,10 +31,14 @@ import {
   type SampleProject,
   type UserProject,
 } from "@/lib/projects";
+import { parsePtc } from "@/lib/ptc/file";
 import {
+  availableProjectName,
   countUserFiles,
   createUserProject,
+  createUserProjectWithFiles,
   deleteUserProject,
+  flushPendingSaves,
   listUserProjects,
   renameUserProject,
 } from "@/lib/storage/projects";
@@ -101,12 +105,20 @@ export default function ProjectsPage() {
   const [exportSession, setExportSession] = useState(0);
   const [importOpen, setImportOpen] = useState(false);
   const [importSession, setImportSession] = useState(0);
+  const [copyingFrom, setCopyingFrom] = useState<Project | null>(null);
+  const [copyName, setCopyName] = useState("");
 
   async function openExport(project: Project) {
+    await flushPendingSaves();
     const files = await projectExportFiles(project);
     setExportFiles(files);
     setExportSession((session) => session + 1);
     setExportProject(project);
+  }
+
+  async function openCreateFrom(project: Project) {
+    setCopyName(await availableProjectName(`${project.name} copy`));
+    setCopyingFrom(project);
   }
 
   function sampleCard(sample: SampleProject) {
@@ -124,8 +136,9 @@ export default function ProjectsPage() {
             >
               <EllipsisVertical />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-max">
               <DropdownMenuItem onClick={() => void openExport(sample)}>Export</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => void openCreateFrom(sample)}>Create from project</DropdownMenuItem>
               {sample.credits && <DropdownMenuItem onClick={() => setCreditsFor(sample)}>Credits</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -158,7 +171,7 @@ export default function ProjectsPage() {
                 >
                   <ChevronDown />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-max">
                   <DropdownMenuItem
                     onClick={() => {
                       setImportSession((session) => session + 1);
@@ -198,9 +211,12 @@ export default function ProjectsPage() {
                         >
                           <EllipsisVertical />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent align="end" className="w-max">
                           <DropdownMenuItem onClick={() => setRenaming(project)}>Rename</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => void openExport(project)}>Export</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => void openCreateFrom(project)}>
+                            Create from project
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem variant="destructive" onClick={() => setDeleting(project)}>
                             Delete
@@ -263,6 +279,39 @@ export default function ProjectsPage() {
         <div className="space-y-2">
           <Label htmlFor="project-name">Name</Label>
           <Input id="project-name" name="name" autoFocus maxLength={MAX_PROJECT_NAME_LENGTH} />
+        </div>
+      </AppDialog>
+
+      <AppDialog
+        open={copyingFrom !== null}
+        onOpenChangeAction={(open) => {
+          if (!open) setCopyingFrom(null);
+        }}
+        title="Create from project"
+        description={`Copies every file from "${copyingFrom?.name ?? ""}" into a new project.`}
+        confirmLabel="Create"
+        onConfirmAction={async (data) => {
+          if (!copyingFrom) return;
+          const name = String(data.get("name") ?? "").trim();
+          const files = await projectExportFiles(copyingFrom);
+          const imported = files.map((file) => {
+            const ptc = parsePtc(file.bytes);
+            return { name: ptc.name, type: ptc.type, data: ptc.data, replace: false };
+          });
+          await createUserProjectWithFiles(name, imported);
+          refresh();
+        }}
+      >
+        <div className="space-y-2">
+          <Label htmlFor="copy-project-name">Name</Label>
+          <Input
+            key={copyName}
+            id="copy-project-name"
+            name="name"
+            defaultValue={copyName}
+            autoFocus
+            maxLength={MAX_PROJECT_NAME_LENGTH}
+          />
         </div>
       </AppDialog>
 
