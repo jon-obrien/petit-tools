@@ -52,6 +52,13 @@ export const communitySamples = samples.filter((sample) => sample.category === "
 
 export const systemSamples = samples.filter((sample) => sample.category === "system" || sample.category === "editor");
 
+// Every bundled program's PRG file. Each one can be copied as a template for a new PRG file.
+export const PROGRAM_TEMPLATE_SOURCES = samples.flatMap((sample) =>
+  sample.files
+    .filter((file) => file.toUpperCase().endsWith(".PRG"))
+    .map((file) => ({ key: file.replace(/\.PRG$/i, ""), url: `/assets/${sample.folder}/${file}` })),
+);
+
 export function getSample(id: string) {
   return samples.find((sample) => sample.id === id);
 }

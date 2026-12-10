@@ -1,8 +1,10 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { samples, type UserProject } from "@/lib/projects";
+import { blankFileData, buildPtc, normalizeFileName, parsePtc, validateFileName, type PtcType } from "@/lib/ptc/file";
 
 const DB_NAME = "petit-tools";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+const FILES_BY_PROJECT = "byProject";
 
 export class DuplicateNameError extends Error {
   constructor() {
@@ -11,10 +13,31 @@ export class DuplicateNameError extends Error {
   }
 }
 
+export class DuplicateFileNameError extends Error {
+  constructor() {
+    super("A file with that name already exists in this project.");
+    this.name = "DuplicateFileNameError";
+  }
+}
+
+// A user file is stored as a complete PTC file, so it can be downloaded or copied without rebuilding it.
+export type UserFile = {
+  id: string;
+  projectId: string;
+  name: string;
+  type: PtcType;
+  bytes: Uint8Array;
+};
+
 interface PetitToolsDB extends DBSchema {
   projects: {
     key: string;
     value: UserProject;
+  };
+  files: {
+    key: string;
+    value: UserFile;
+    indexes: { [FILES_BY_PROJECT]: string };
   };
 }
 
@@ -22,8 +45,12 @@ let dbPromise: Promise<IDBPDatabase<PetitToolsDB>> | undefined;
 
 function getDb() {
   dbPromise ??= openDB<PetitToolsDB>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
-      db.createObjectStore("projects", { keyPath: "id" });
+    upgrade(db, oldVersion) {
+      if (oldVersion < 1) db.createObjectStore("projects", { keyPath: "id" });
+      if (oldVersion < 2) {
+        const files = db.createObjectStore("files", { keyPath: "id" });
+        files.createIndex(FILES_BY_PROJECT, "projectId");
+      }
     },
   });
   return dbPromise;
@@ -73,5 +100,68 @@ export async function renameUserProject(id: string, name: string) {
 }
 
 export async function deleteUserProject(id: string) {
-  await (await getDb()).delete("projects", id);
+  const db = await getDb();
+  const tx = db.transaction(["projects", "files"], "readwrite");
+  const keys = await tx.objectStore("files").index(FILES_BY_PROJECT).getAllKeys(id);
+  await Promise.all([
+    tx.objectStore("projects").delete(id),
+    ...keys.map((key) => tx.objectStore("files").delete(key)),
+    tx.done,
+  ]);
+}
+
+function fileId(projectId: string, name: string) {
+  return `${projectId}/${name}`;
+}
+
+export async function listUserFiles(projectId: string) {
+  const files = await (await getDb()).getAllFromIndex("files", FILES_BY_PROJECT, projectId);
+  return files.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function assertFileNameAvailable(projectId: string, name: string) {
+  if (await (await getDb()).get("files", fileId(projectId, name))) throw new DuplicateFileNameError();
+}
+
+export async function createUserFile(
+  projectId: string,
+  rawName: string,
+  type: PtcType,
+  data: Uint8Array = blankFileData(type),
+) {
+  const name = validateFileName(normalizeFileName(rawName));
+  await assertFileNameAvailable(projectId, name);
+  const file: UserFile = {
+    id: fileId(projectId, name),
+    projectId,
+    name,
+    type,
+    bytes: buildPtc({ name, type, data }),
+  };
+  await (await getDb()).put("files", file);
+  return file;
+}
+
+export async function renameUserFile(projectId: string, oldName: string, rawName: string) {
+  const name = validateFileName(normalizeFileName(rawName));
+  if (name === oldName) return name;
+  const db = await getDb();
+  const file = await db.get("files", fileId(projectId, oldName));
+  if (!file) throw new Error(`File ${oldName} not found`);
+  await assertFileNameAvailable(projectId, name);
+
+  const { data } = parsePtc(file.bytes);
+  const renamed: UserFile = {
+    ...file,
+    id: fileId(projectId, name),
+    name,
+    bytes: buildPtc({ name, type: file.type, data }),
+  };
+  const tx = db.transaction("files", "readwrite");
+  await Promise.all([tx.store.delete(file.id), tx.store.put(renamed), tx.done]);
+  return name;
+}
+
+export async function deleteUserFile(projectId: string, name: string) {
+  await (await getDb()).delete("files", fileId(projectId, name));
 }

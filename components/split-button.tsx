@@ -12,6 +12,7 @@ export function SplitButton({
   children,
   menu,
   menuLabel,
+  menuAriaLabel = "More options",
   onClickAction,
   disabled,
   menuDisabled = disabled,
@@ -21,6 +22,7 @@ export function SplitButton({
   children: ReactNode;
   menu: ReactNode;
   menuLabel?: string;
+  menuAriaLabel?: string;
   onClickAction: () => void;
   disabled?: boolean;
   menuDisabled?: boolean;
@@ -42,7 +44,7 @@ export function SplitButton({
               variant={variant}
               className={cn("rounded-l-none", separator, variant === "outline" && "-ml-px")}
               disabled={menuDisabled}
-              aria-label={menuLabel ? `Choose ${menuLabel} format` : "More download options"}
+              aria-label={menuLabel ? `Choose ${menuLabel} format` : menuAriaLabel}
             />
           }
         >

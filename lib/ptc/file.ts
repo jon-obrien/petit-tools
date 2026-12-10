@@ -122,6 +122,25 @@ export function buildPtc(file: PtcFile): Uint8Array {
   return bytes;
 }
 
+// File names are stored uppercase, so only uppercase letters and digits are accepted.
+const FILE_NAME_PATTERN = new RegExp(`^[A-Z0-9]{1,${PTC_NAME_LENGTH}}$`);
+
+export function normalizeFileName(input: string) {
+  return input.trim().toUpperCase();
+}
+
+export function validateFileName(name: string) {
+  if (!FILE_NAME_PATTERN.test(name)) {
+    throw new PtcError(`File names use 1 to ${PTC_NAME_LENGTH} letters or digits.`);
+  }
+  return name;
+}
+
+// A new file's data section: fixed-size types are zero-filled, and a program starts with no characters.
+export function blankFileData(type: PtcType): Uint8Array {
+  return new Uint8Array(FIXED_SIZES[type] ?? PRG_TEXT_OFFSET);
+}
+
 export function ptcChecksum(body: Uint8Array) {
   return fromHex(md5Of(body));
 }
@@ -139,7 +158,10 @@ export function ptcFileNameFor(fileName: string) {
 }
 
 function ptcNameFor(fileName: string) {
-  const name = baseName(fileName).replace(/[^\x21-\x7e]/g, "").toUpperCase().slice(0, PTC_NAME_LENGTH);
+  const name = baseName(fileName)
+    .replace(/[^\x21-\x7e]/g, "")
+    .toUpperCase()
+    .slice(0, PTC_NAME_LENGTH);
   return name || DEFAULT_PTC_NAME;
 }
 

@@ -1,7 +1,9 @@
 "use client";
 
+import { FileTypeBadge } from "@/components/file-type-badge";
 import { FileSidebar } from "@/components/layout/file-sidebar";
 import { FileViewer } from "@/components/viewers/file-viewer";
+import type { PtcType } from "@/lib/ptc/file";
 import type { LoadResult } from "@/lib/ptc/load";
 import { systemId, systemKeyOf } from "@/lib/system/files";
 import { useViewerSources } from "@/lib/system/use-system";
@@ -13,6 +15,10 @@ export function FileBrowser({
   system,
   selected,
   onSelectAction,
+  onNewFileAction,
+  onRenameAction,
+  onDeleteAction,
+  labelAction = (name: string) => name,
 }: {
   names: string[];
   systemKeys: string[];
@@ -20,27 +26,47 @@ export function FileBrowser({
   system: Record<string, LoadResult>;
   selected: string | null;
   onSelectAction: (name: string) => void;
+  onNewFileAction?: (type: PtcType) => void;
+  onRenameAction?: (name: string) => void;
+  onDeleteAction?: (name: string) => void;
+  labelAction?: (name: string) => string;
 }) {
   const sources = useViewerSources(system, loaded);
-  const systemItems = systemKeys.map((key) => ({ id: systemId(key), label: `${key}.PTC` }));
+  const fileItems = names.map((name) => ({ id: name, label: labelAction(name), badge: badgeFor(loaded[name]) }));
+  const systemItems = systemKeys.map((key) => ({
+    id: systemId(key),
+    label: `${key}.PTC`,
+    badge: badgeFor(system[key]),
+  }));
 
   const key = selected ? systemKeyOf(selected) : null;
   const entry = key ? system[key] : selected ? loaded[selected] : undefined;
-  const name = key ? `${key}.PTC` : selected;
+  const name = key ? `${key}.PTC` : selected ? labelAction(selected) : null;
 
   return (
     <div className="flex min-h-0 flex-1">
-      <FileSidebar files={names} system={systemItems} selected={selected} onSelectAction={onSelectAction} />
+      <FileSidebar
+        files={fileItems}
+        system={systemItems}
+        selected={selected}
+        onSelectAction={onSelectAction}
+        onNewFileAction={onNewFileAction}
+        onRenameAction={onRenameAction}
+        onDeleteAction={onDeleteAction}
+      />
       <section className="flex min-h-0 min-w-0 flex-1 overflow-hidden p-6">
         {!selected && <Message>No files yet.</Message>}
         {selected && entry === undefined && <Message>Loading…</Message>}
         {selected && entry instanceof Error && <Message>This file can&apos;t be shown yet.</Message>}
-        {name && entry && !(entry instanceof Error) && (
-          <FileViewer name={name} file={entry.file} sources={sources} />
-        )}
+        {name && entry && !(entry instanceof Error) && <FileViewer name={name} file={entry.file} sources={sources} />}
       </section>
     </div>
   );
+}
+
+// Files that are still loading, or that can't be read, have no type to show yet.
+function badgeFor(entry: LoadResult | undefined) {
+  return entry && !(entry instanceof Error) ? <FileTypeBadge type={entry.file.type} /> : undefined;
 }
 
 function Message({ children }: { children: string }) {

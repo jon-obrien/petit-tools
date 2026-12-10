@@ -1,26 +1,103 @@
 "use client";
 
 import { useEffect, useState, type PointerEvent } from "react";
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Ellipsis, Pencil, Plus, PanelRightClose, PanelRightOpen, Trash2 } from "lucide-react";
 import { CollapsibleSection } from "@/components/collapsible-section";
 import { ItemList, type ListItem } from "@/components/item-list";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { PTC_TYPES, type PtcType } from "@/lib/ptc/file";
 import { cn } from "@/lib/utils";
 
 const MIN_WIDTH = 180;
 const DEFAULT_WIDTH = 256;
 const MAX_VIEWPORT_FRACTION = 1 / 3;
 
+// Shown on hover, and kept visible for the selected file or while the menu is open.
+function FileMenu({
+  label,
+  selected,
+  onRenameAction,
+  onDeleteAction,
+}: {
+  label: string;
+  selected: boolean;
+  onRenameAction: () => void;
+  onDeleteAction: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const visible = selected || open;
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`Options for ${label}`}
+            className={cn(
+              "transition-opacity focus-visible:opacity-100 group-hover:opacity-100",
+              visible ? "opacity-100" : "opacity-0",
+            )}
+          />
+        }
+      >
+        <Ellipsis />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-max">
+        <DropdownMenuItem onClick={onRenameAction}>
+          <Pencil />
+          Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onClick={onDeleteAction}>
+          <Trash2 />
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function NewFileMenu({ onNewFileAction }: { onNewFileAction: (type: PtcType) => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="New file" />}>
+        <Plus />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-max">
+        {PTC_TYPES.map((type) => (
+          <DropdownMenuItem key={type} onClick={() => onNewFileAction(type)}>
+            New {type}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+// Rename and delete are only offered when the handlers are given, so sample files stay read-only.
 export function FileSidebar({
   files,
   system,
   selected,
   onSelectAction,
+  onNewFileAction,
+  onRenameAction,
+  onDeleteAction,
 }: {
-  files: string[];
+  files: ListItem[];
   system: ListItem[];
   selected: string | null;
   onSelectAction: (file: string) => void;
+  onNewFileAction?: (type: PtcType) => void;
+  onRenameAction?: (file: string) => void;
+  onDeleteAction?: (file: string) => void;
 }) {
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const [collapsed, setCollapsed] = useState(false);
@@ -81,18 +158,33 @@ export function FileSidebar({
       />
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h2 className="text-sm font-medium">Files</h2>
-        <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={() => setCollapsed(true)}>
-          <PanelRightClose />
-        </Button>
+        <div className="flex items-center">
+          {onNewFileAction && <NewFileMenu onNewFileAction={onNewFileAction} />}
+          <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={() => setCollapsed(true)}>
+            <PanelRightClose />
+          </Button>
+        </div>
       </div>
       {files.length === 0 ? (
         <div className="p-4 text-sm text-muted-foreground">No files yet.</div>
       ) : (
         <ItemList
-          items={files.map((file) => ({ id: file, label: file }))}
+          items={files}
           selected={selected}
           onSelectAction={onSelectAction}
           className="p-2 font-mono text-sm"
+          renderActionsAction={
+            onRenameAction && onDeleteAction
+              ? (item) => (
+                  <FileMenu
+                    label={item.label}
+                    selected={item.id === selected}
+                    onRenameAction={() => onRenameAction(item.id)}
+                    onDeleteAction={() => onDeleteAction(item.id)}
+                  />
+                )
+              : undefined
+          }
         />
       )}
       {system.length > 0 && (
