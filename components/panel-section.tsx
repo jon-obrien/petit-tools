@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import { SliderField } from "@/components/slider-field";
 
-export function PanelSection({ title, children }: { title: string; children: ReactNode }) {
+export function PanelSection({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="space-y-4 border-b p-5">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>
+        {action}
+      </div>
       {children}
     </section>
   );

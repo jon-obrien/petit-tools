@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type DragEvent, type RefObject } from "react";
-import { ChevronLeft, ChevronRight, LayoutGrid, StepForward } from "lucide-react";
-import { zipSync } from "fflate";
+import { ChevronLeft, ChevronRight, Download, EllipsisVertical, LayoutGrid, StepForward } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ItemList } from "@/components/item-list";
 import { IconToggleGroup, type IconToggleOption } from "@/components/icon-toggle-group";
@@ -10,30 +9,53 @@ import { PanelField, PanelSection, PanelSlider } from "@/components/panel-sectio
 import { PixelatedImage } from "@/components/pixelated-image";
 import { SegmentedControl, type SegmentedOption } from "@/components/segmented-control";
 import { SelectField, type SelectFieldOption } from "@/components/select-field";
-import { SplitButton } from "@/components/split-button";
 import { SwitchField } from "@/components/switch-field";
 import { TabBar, type TabOption } from "@/components/tab-bar";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ImportDialog } from "@/components/import-dialog";
 import { FileViewer } from "@/components/viewers/file-viewer";
 import { ViewerToolbar } from "@/components/viewers/viewer-toolbar";
+import { entryFromPtc, type ImportEntry } from "@/lib/import";
+import {
+  ARCHIVE_FORMATS,
+  archiveExtension,
+  createArchive,
+  extractArchive,
+  isArchiveName,
+  type ArchiveFormat,
+} from "@/lib/archive/archive";
 import { downloadBlob } from "@/lib/download";
 import { parsePtc, type PtcFile } from "@/lib/ptc/file";
-import { IMAGE_FORMATS, canvasToBlob, fileToRgba, renderCell, renderMerged, type ImageFormat } from "@/lib/qr/canvas";
+import { IMAGE_FORMATS, fileToRgba, renderCell, renderMerged, type ImageFormat } from "@/lib/qr/canvas";
 import { framesToPtcs, readQrFrames } from "@/lib/qr/decode";
+import { qrImagesFor, type QrExportOptions } from "@/lib/qr/export";
+import { readImageFiles } from "@/lib/qr/images";
 import { autoVersion, ptcToQrSet, type QrModules } from "@/lib/qr/encode";
 import {
   ECC_LABELS,
   ECC_LEVELS,
+  DEFAULT_PER_ROW,
   DEFAULT_VERSION,
+  DEFAULT_ZOOM,
+  MAX_PER_ROW,
+  MIN_PER_ROW,
   SIZE_PRESETS,
+  ZOOM_LEVELS,
   cellSize,
   sideLength,
   type EccLevel,
   type QrLayout,
 } from "@/lib/qr/layout";
 import { useSystemFiles, useViewerSources } from "@/lib/system/use-system";
+import { useWheelStep } from "@/lib/use-wheel-step";
+import { cn } from "@/lib/utils";
 
 type Tab = "make" | "read";
 type Preview = "merged" | "singles";
@@ -48,12 +70,13 @@ type MakeOptions = {
   showName: boolean;
 };
 type ReadFile = { label: string; name: string; file: PtcFile; bytes: Uint8Array };
+type PtcEntry = { name: string; bytes: Uint8Array };
 
-const AUTO_ZOOM = 2;
-const ZOOM_LEVELS = [1, 2, 3, 4, 5];
-const DEFAULT_PER_ROW = 5;
-const MIN_PER_ROW = 1;
-const MAX_PER_ROW = 10;
+const QR_ARCHIVE_NAME = "qr_codes";
+const PTC_EXTENSION = /\.ptc$/i;
+const MACOS_METADATA_FOLDER = "__MACOSX/";
+
+const AUTO_ZOOM = DEFAULT_ZOOM;
 const AUTO_ECC: EccLevel = "M";
 
 const DEFAULT_OPTIONS: MakeOptions = {
@@ -69,6 +92,16 @@ const TABS: TabOption<Tab>[] = [
   { value: "make", label: "Make" },
   { value: "read", label: "Read" },
 ];
+
+const IMAGE_FORMAT_OPTIONS: SelectFieldOption<string>[] = IMAGE_FORMATS.map((format) => ({
+  value: format.value,
+  label: `${format.label} (.${format.extension})`,
+}));
+
+const ARCHIVE_OPTIONS: SegmentedOption<ArchiveFormat>[] = ARCHIVE_FORMATS.map((format) => ({
+  value: format.value,
+  label: format.label,
+}));
 
 const PREVIEWS: SegmentedOption<Preview>[] = [
   { value: "merged", label: "Merged" },
@@ -92,12 +125,15 @@ const ECC_OPTIONS: SelectFieldOption<string>[] = [
 
 export default function QrPage() {
   const [tab, setTab] = useState<Tab>("make");
-  const [ptc, setPtc] = useState<{ name: string; bytes: Uint8Array } | null>(null);
+  const [ptcFiles, setPtcFiles] = useState<PtcEntry[]>([]);
+  const [ptcSelected, setPtcSelected] = useState<string | null>(null);
+  const ptc = ptcFiles.find((item) => item.name === ptcSelected) ?? null;
   const [options, setOptions] = useState<MakeOptions>(DEFAULT_OPTIONS);
   const [preview, setPreview] = useState<Preview>("merged");
   const [singlesLayout, setSinglesLayout] = useState<SinglesLayout>("grid");
   const view = preview === "merged" ? "merged" : singlesLayout;
   const [format, setFormat] = useState<ImageFormat>(IMAGE_FORMATS[0]);
+  const [archive, setArchive] = useState<ArchiveFormat>("zip");
   const [index, setIndex] = useState(0);
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -106,6 +142,9 @@ export default function QrPage() {
   const [readFiles, setReadFiles] = useState<ReadFile[]>([]);
   const [readSelected, setReadSelected] = useState<string | null>(null);
   const selectedReadLabel = readFiles.find((item) => item.label === readSelected)?.label ?? readFiles[0]?.label ?? null;
+  const readInputRef = useRef<HTMLInputElement>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importSession, setImportSession] = useState(0);
 
   const ecc: EccLevel = options.ecc === "auto" ? AUTO_ECC : options.ecc;
   const zoom = options.zoom === "auto" ? AUTO_ZOOM : options.zoom;
@@ -148,17 +187,40 @@ export default function QrPage() {
     ? `${count} QR code${count === 1 ? "" : "s"} · ${side}×${side} · correction ${ecc} · zoom ${zoom}×`
     : null;
 
-  async function handlePtcFiles(files: File[]) {
-    const file = files[0];
-    setFileError(null);
-    try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      setPtc({ name: parsePtc(bytes).name, bytes });
-      setIndex(0);
-    } catch (err) {
-      setPtc(null);
-      setFileError(errorMessage(err));
+  async function handlePtcFiles(selected: File[]) {
+    const loaded: PtcEntry[] = [];
+    const errors: string[] = [];
+    const addPtc = (source: string, bytes: Uint8Array) => {
+      try {
+        const { name } = parsePtc(bytes);
+        if (loaded.some((item) => item.name === name)) {
+          errors.push(`${source}: another file is called ${name}.`);
+          return;
+        }
+        loaded.push({ name, bytes });
+      } catch (err) {
+        errors.push(`${source}: ${errorMessage(err)}`);
+      }
+    };
+    for (const file of selected) {
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (!isArchiveName(file.name)) {
+          addPtc(file.name, bytes);
+          continue;
+        }
+        const contents = await extractArchive(file.name, bytes);
+        for (const [path, data] of Object.entries(contents)) {
+          if (isPtcPath(path)) addPtc(`${file.name}/${path}`, data);
+        }
+      } catch (err) {
+        errors.push(`${file.name}: ${errorMessage(err)}`);
+      }
     }
+    setPtcFiles(loaded);
+    setPtcSelected(loaded[0]?.name ?? null);
+    setIndex(0);
+    setFileError(errors.length > 0 ? errors.join(" ") : null);
   }
 
   function handleMainDrop(event: DragEvent<HTMLElement>) {
@@ -171,29 +233,42 @@ export default function QrPage() {
     setOptions((current) => ({ ...current, [key]: value }));
   }
 
-  async function downloadPreview() {
-    if (!set || !ptc) return;
-    if (view === "merged") {
-      const blob = await canvasToBlob(renderMerged(set, layout, perRow, ptc.name), format);
-      downloadBlob(blob, `${ptc.name}_merged.${format.extension}`);
+  // One merged image is downloaded as it is. Anything else is downloaded as one archive of the QR images.
+  async function downloadFiles(files: PtcEntry[]) {
+    if (files.length === 0) return;
+    const exportOptions: QrExportOptions = {
+      ecc,
+      version: options.version === "auto" ? null : options.version,
+      layout,
+      perRow,
+      format,
+      view: preview === "merged" ? "merged" : "singles",
+    };
+    const images: Record<string, Uint8Array> = {};
+    for (const file of files) Object.assign(images, await qrImagesFor(file.bytes, exportOptions));
+    if (files.length === 1 && exportOptions.view === "merged") {
+      const [[fileName, bytes]] = Object.entries(images);
+      downloadBlob(new Blob([new Uint8Array(bytes)]), fileName);
       return;
     }
-    const files: Record<string, Uint8Array> = {};
-    for (const [i, modules] of set.entries()) {
-      const blob = await canvasToBlob(renderCell(modules, layout, i, count, ptc.name), format);
-      files[`${ptc.name}#${i + 1}.${format.extension}`] = new Uint8Array(await blob.arrayBuffer());
-    }
-    downloadBlob(new Blob([zipSync(files, { level: 0 })]), `${ptc.name}_singles.zip`);
+    const archiveName = files.length === 1 ? `${files[0].name}_singles` : QR_ARCHIVE_NAME;
+    const archiveBytes = await createArchive(images, archive);
+    downloadBlob(new Blob([new Uint8Array(archiveBytes)]), `${archiveName}.${archiveExtension(archive)}`);
   }
 
   async function handleImageFiles(selected: File[]) {
-    const files = [...selected].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    if (files.length === 0) return;
     setReadErrors([]);
     setReadStatus(null);
     setReadFiles([]);
     setReadSelected(null);
     try {
+      const files = (await readImageFiles(selected)).sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true }),
+      );
+      if (files.length === 0) {
+        setReadErrors(["No QR images were found."]);
+        return;
+      }
       const frames = [];
       for (const file of files) frames.push(...readQrFrames(await fileToRgba(file)));
       const errors: string[] = [];
@@ -220,7 +295,12 @@ export default function QrPage() {
     }
   }
 
-  function downloadReadFiles() {
+  function downloadReadFile(label: string) {
+    const item = readFiles.find((file) => file.label === label);
+    if (item) downloadBlob(new Blob([new Uint8Array(item.bytes)]), item.label);
+  }
+
+  async function downloadReadFiles() {
     if (readFiles.length === 0) return;
     if (readFiles.length === 1) {
       downloadBlob(new Blob([new Uint8Array(readFiles[0].bytes)]), readFiles[0].label);
@@ -228,72 +308,77 @@ export default function QrPage() {
     }
     const entries: Record<string, Uint8Array> = {};
     for (const item of readFiles) entries[item.label] = item.bytes;
-    downloadBlob(new Blob([new Uint8Array(zipSync(entries))]), `${readFiles[0].name}.zip`);
+    const archiveBytes = await createArchive(entries, archive);
+    downloadBlob(new Blob([new Uint8Array(archiveBytes)]), `${readFiles[0].name}.${archiveExtension(archive)}`);
   }
 
-  function clearRead() {
-    setReadFiles([]);
-    setReadSelected(null);
-    setReadStatus(null);
-    setReadErrors([]);
+  const readImportEntries: ImportEntry[] = readFiles.map((item) => entryFromPtc(item.label, item.label, item.file));
+
+  function openReadImport() {
+    setImportSession((session) => session + 1);
+    setImportOpen(true);
   }
 
   const readControls =
     readFiles.length > 0 ? (
-      <Button variant="outline" onClick={downloadReadFiles}>
-        {readFiles.length === 1 ? "Download .PTC" : "Download .zip"}
-      </Button>
+      <>
+        <Button variant="outline" onClick={openReadImport}>
+          Import
+        </Button>
+      </>
     ) : undefined;
-
-  const downloadControls = (
-    <SplitButton
-      disabled={!set}
-      menuLabel={`.${format.extension}`}
-      onClickAction={downloadPreview}
-      menu={IMAGE_FORMATS.map((f) => (
-        <DropdownMenuItem key={f.value} onClick={() => setFormat(f)}>
-          {f.label} (.{f.extension})
-        </DropdownMenuItem>
-      ))}
-    >
-      {view === "merged" ? "Download" : "Download ZIP"}
-    </SplitButton>
-  );
 
   return (
     <div className="flex h-dvh flex-col">
-      <AppHeader backHref="/" actions={tab === "make" ? downloadControls : readControls}>
+      <AppHeader backHref="/" actions={tab === "make" ? undefined : readControls}>
         <h1 className="truncate text-xl font-semibold">QR tools</h1>
       </AppHeader>
 
-      <div className="flex min-h-0 flex-1">
-        <aside className="flex w-72 shrink-0 flex-col overflow-y-auto border-r">
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <aside className="flex max-h-[45dvh] w-full shrink-0 flex-col overflow-y-auto pr-3 border-b md:max-h-none md:w-72 md:border-r md:border-b-0">
           <TabBar label="QR mode" options={TABS} value={tab} onChangeAction={setTab} className="px-5 pt-3" />
           {tab === "make" ? (
             <MakeSidebar
-              file={ptc ? { name: ptc.name, summary: fileSummary, error: result?.error ?? null } : null}
+              files={ptcFiles}
+              selected={ptcSelected}
+              summary={fileSummary}
+              error={result?.error ?? null}
               preview={preview}
               onPreviewAction={setPreview}
               options={options}
               sizeOptions={sizeOptions}
               navigating={showNavigate}
               onOptionAction={setOption}
-              onReplaceAction={() => replaceInputRef.current?.click()}
+              format={format}
+              onFormatAction={setFormat}
+              archive={archive}
+              onArchiveAction={setArchive}
+              onSelectAction={(name) => {
+                setPtcSelected(name);
+                setIndex(0);
+              }}
+              onDownloadAction={(name) => void downloadFiles(ptcFiles.filter((item) => item.name === name))}
+              onDownloadAllAction={() => void downloadFiles(ptcFiles)}
+              onChooseAction={() => replaceInputRef.current?.click()}
             />
           ) : (
             <ReadSidebar
               files={readFiles}
               selectedLabel={selectedReadLabel}
               onSelectAction={setReadSelected}
+              onDownloadAction={downloadReadFile}
+              archive={archive}
+              onArchiveAction={setArchive}
+              onDownloadAllAction={() => void downloadReadFiles()}
+              onChooseAction={() => readInputRef.current?.click()}
               status={readStatus}
               errors={readErrors}
-              onClearAction={clearRead}
             />
           )}
         </aside>
 
         <main
-          className="flex min-w-0 flex-1 flex-col overflow-auto p-6"
+          className="flex min-w-0 flex-1 flex-col overflow-auto p-6 pr-8"
           onDragOver={tab === "make" && ptc ? (event) => event.preventDefault() : undefined}
           onDrop={tab === "make" && ptc ? handleMainDrop : undefined}
         >
@@ -323,55 +408,83 @@ export default function QrPage() {
           )}
         </main>
       </div>
+
+      <input
+        ref={readInputRef}
+        type="file"
+        accept="image/*,.zip,.7z"
+        multiple
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          event.target.value = "";
+          if (files.length > 0) void handleImageFiles(files);
+        }}
+      />
+
+      <ImportDialog
+        key={`import-${importSession}`}
+        open={importOpen}
+        onOpenChangeAction={setImportOpen}
+        initialEntries={readImportEntries}
+        onImportedAction={() => undefined}
+      />
     </div>
   );
 }
 
 function MakeSidebar({
-  file,
+  files,
+  selected,
+  summary,
+  error,
   preview,
   onPreviewAction,
   options,
   sizeOptions,
   navigating,
   onOptionAction,
-  onReplaceAction,
+  format,
+  onFormatAction,
+  archive,
+  onArchiveAction,
+  onSelectAction,
+  onDownloadAction,
+  onDownloadAllAction,
+  onChooseAction,
 }: {
-  file: { name: string; summary: string | null; error: string | null } | null;
+  files: PtcEntry[];
+  selected: string | null;
+  summary: string | null;
+  error: string | null;
   preview: Preview;
   onPreviewAction: (preview: Preview) => void;
   options: MakeOptions;
   sizeOptions: SelectFieldOption<string>[];
   navigating: boolean;
   onOptionAction: <K extends keyof MakeOptions>(key: K, value: MakeOptions[K]) => void;
-  onReplaceAction: () => void;
+  format: ImageFormat;
+  onFormatAction: (format: ImageFormat) => void;
+  archive: ArchiveFormat;
+  onArchiveAction: (archive: ArchiveFormat) => void;
+  onSelectAction: (name: string) => void;
+  onDownloadAction: (name: string) => void;
+  onDownloadAllAction: () => void;
+  onChooseAction: () => void;
 }) {
   return (
     <>
-      {file && (
-        <PanelSection title="File">
-          <div className="space-y-1">
-            <p className="truncate font-medium">{file.name}</p>
-            {file.summary && <p className="text-sm text-muted-foreground">{file.summary}</p>}
-            {file.error && <p className="text-sm text-destructive">{file.error}</p>}
-          </div>
-          <Button variant="outline" className="w-full" onClick={onReplaceAction}>
-            Replace file
-          </Button>
-        </PanelSection>
-      )}
-
-      <PanelSection title="Preview">
-        <SegmentedControl
-          label="Preview"
-          options={PREVIEWS}
-          value={preview}
-          onChangeAction={onPreviewAction}
-          className="flex w-full"
-        />
-      </PanelSection>
-
       <PanelSection title="Codes">
+        <PanelField label="Layout">
+          <SegmentedControl
+            label="Layout"
+            options={PREVIEWS}
+            value={preview}
+            onChangeAction={onPreviewAction}
+            className="flex w-full"
+          />
+        </PanelField>
         <PanelField label="Zoom">
           <SelectField
             value={String(options.zoom)}
@@ -415,6 +528,56 @@ function MakeSidebar({
           onChangeAction={(checked) => onOptionAction("showName", checked)}
           className="pt-3"
         />
+      </PanelSection>
+
+      <PanelSection title="Download">
+        <PanelField label="Image format">
+          <SelectField
+            value={format.value}
+            options={IMAGE_FORMAT_OPTIONS}
+            onChangeAction={(value) => onFormatAction(IMAGE_FORMATS.find((item) => item.value === value) ?? format)}
+          />
+        </PanelField>
+        <PanelField label="Archive">
+          <SegmentedControl
+            label="Archive format"
+            options={ARCHIVE_OPTIONS}
+            value={archive}
+            onChangeAction={onArchiveAction}
+            className="flex w-full"
+          />
+        </PanelField>
+        <Button className="w-full" disabled={files.length === 0} onClick={onDownloadAllAction}>
+          Download
+        </Button>
+      </PanelSection>
+
+      <PanelSection
+        title="Files"
+        action={
+          <Button variant="outline" size="sm" onClick={onChooseAction}>
+            {files.length > 0 ? "Replace files" : "Choose files"}
+          </Button>
+        }
+      >
+        {files.length > 0 && (
+          <ItemList
+            items={files.map((file) => ({ id: file.name, label: `${file.name}.PTC` }))}
+            selected={selected}
+            onSelectAction={onSelectAction}
+            className="font-mono text-sm"
+            renderActionsAction={(item) => (
+              <FileMenu
+                label={item.label}
+                downloadLabel="Download QR code(s)"
+                selected={selected === item.id}
+                onDownloadAction={() => onDownloadAction(item.id)}
+              />
+            )}
+          />
+        )}
+        {summary && <p className="text-sm text-muted-foreground">{summary}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
       </PanelSection>
     </>
   );
@@ -467,6 +630,10 @@ function MakePreview({
         : [],
     [set, view, layout, count, name],
   );
+  const stepperRef = useRef<HTMLDivElement>(null);
+  useWheelStep(stepperRef, count > 1 && view === "navigate", (direction) =>
+    onIndexAction(Math.min(Math.max(current + direction, 0), count - 1)),
+  );
   const mergedPreview = useMemo(
     () => (set ? renderMerged(set, layout, perRow, name).toDataURL("image/png") : null),
     [set, layout, perRow, name],
@@ -488,12 +655,13 @@ function MakePreview({
       </ViewerToolbar>
       <div className="m-auto flex flex-col items-center gap-6">
         {fileName === null ? (
-          <div className="w-80 space-y-2">
+          <div className="w-full max-w-80 space-y-2">
             <UploadDropzone
               id="ptc-file"
-              accept=".ptc"
+              accept=".ptc,.zip,.7z"
+              multiple
               onFilesAction={onFilesAction}
-              title="Choose a .PTC file or drop it here"
+              title="Choose .PTC files or an archive of them"
               hint="Nothing is uploaded"
             />
             {fileError && <p className="text-center text-sm text-destructive">{fileError}</p>}
@@ -502,7 +670,8 @@ function MakePreview({
           <input
             ref={inputRef}
             type="file"
-            accept=".ptc"
+            accept=".ptc,.zip,.7z"
+            multiple
             className="sr-only"
             tabIndex={-1}
             onChange={(event) => {
@@ -528,7 +697,7 @@ function MakePreview({
         )}
 
         {set && cell && view === "navigate" && singlePreview && (
-          <div className="flex items-center gap-3">
+          <div ref={stepperRef} className="flex items-center gap-3">
             <Button
               variant="outline"
               size="icon-sm"
@@ -574,16 +743,24 @@ function ReadSidebar({
   files,
   selectedLabel,
   onSelectAction,
+  onDownloadAction,
+  archive,
+  onArchiveAction,
+  onDownloadAllAction,
+  onChooseAction,
   status,
   errors,
-  onClearAction,
 }: {
   files: ReadFile[];
   selectedLabel: string | null;
   onSelectAction: (label: string) => void;
+  onDownloadAction: (label: string) => void;
+  archive: ArchiveFormat;
+  onArchiveAction: (archive: ArchiveFormat) => void;
+  onDownloadAllAction: () => void;
+  onChooseAction: () => void;
   status: string | null;
   errors: string[];
-  onClearAction: () => void;
 }) {
   if (files.length === 0) return null;
 
@@ -598,16 +775,42 @@ function ReadSidebar({
             </p>
           ))}
         </div>
-        <Button variant="outline" className="w-full" onClick={onClearAction}>
-          Read another set
+      </PanelSection>
+      <PanelSection title="Download">
+        <PanelField label="Archive">
+          <SegmentedControl
+            label="Archive format"
+            options={ARCHIVE_OPTIONS}
+            value={archive}
+            onChangeAction={onArchiveAction}
+            className="flex w-full"
+          />
+        </PanelField>
+        <Button className="w-full" onClick={onDownloadAllAction}>
+          {files.length === 1 ? "Download .PTC" : "Download"}
         </Button>
       </PanelSection>
-      <PanelSection title="Files">
+      <PanelSection
+        title="Files"
+        action={
+          <Button variant="outline" size="sm" onClick={onChooseAction}>
+            Replace files
+          </Button>
+        }
+      >
         <ItemList
           items={files.map((file) => ({ id: file.label, label: file.label }))}
           selected={selectedLabel}
           onSelectAction={onSelectAction}
           className="font-mono text-sm"
+          renderActionsAction={(item) => (
+            <FileMenu
+              label={item.label}
+              downloadLabel="Download .PTC"
+              selected={selectedLabel === item.id}
+              onDownloadAction={() => onDownloadAction(item.id)}
+            />
+          )}
         />
       </PanelSection>
     </>
@@ -646,14 +849,14 @@ function ReadMain({
   return (
     <>
       <ViewerToolbar />
-      <div className="m-auto flex w-80 flex-col items-center gap-3">
+      <div className="m-auto flex w-full max-w-80 flex-col items-center gap-3">
         <UploadDropzone
           id="qr-images"
-          accept="image/*"
+          accept="image/*,.zip,.7z"
           multiple
           onFilesAction={onFilesAction}
-          title="Choose QR images or drop them here"
-          hint="Merged or separate images. Nothing is uploaded."
+          title="Choose QR images or archives"
+          hint="Merged or separate images, or a zip or 7z of them. Nothing is uploaded."
         />
         {errors.map((error) => (
           <p key={error} className="text-center text-sm text-destructive">
@@ -664,6 +867,52 @@ function ReadMain({
       </div>
     </>
   );
+}
+
+function FileMenu({
+  label,
+  downloadLabel,
+  selected,
+  onDownloadAction,
+}: {
+  label: string;
+  downloadLabel: string;
+  selected: boolean;
+  onDownloadAction: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const visible = selected || open;
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`Options for ${label}`}
+            className={cn(
+              "mr-1 transition-opacity focus-visible:opacity-100 group-hover:opacity-100",
+              visible ? "opacity-100" : "opacity-0",
+            )}
+          />
+        }
+      >
+        <EllipsisVertical />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-max">
+        <DropdownMenuItem onClick={onDownloadAction}>
+          <Download />
+          {downloadLabel}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function isPtcPath(path: string) {
+  const base = path.split("/").pop() ?? path;
+  return !path.includes(MACOS_METADATA_FOLDER) && !base.startsWith("._") && PTC_EXTENSION.test(base);
 }
 
 function presetLabel(version: number) {

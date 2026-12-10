@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useState, type PointerEvent } from "react";
-import { Ellipsis, Pencil, Plus, PanelRightClose, PanelRightOpen, Trash2 } from "lucide-react";
+import {
+  Copy,
+  Download,
+  EllipsisVertical,
+  PanelRightClose,
+  PanelRightOpen,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { CollapsibleSection } from "@/components/collapsible-section";
 import { ItemList, type ListItem } from "@/components/item-list";
 import { Button } from "@/components/ui/button";
@@ -9,6 +19,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PTC_TYPES, type PtcType } from "@/lib/ptc/file";
@@ -17,18 +28,25 @@ import { cn } from "@/lib/utils";
 const MIN_WIDTH = 180;
 const DEFAULT_WIDTH = 256;
 const MAX_VIEWPORT_FRACTION = 1 / 3;
+// Below this width the files panel starts collapsed, so the viewer has the room.
+const NARROW_VIEWPORT_PX = 768;
 
 // Shown on hover, and kept visible for the selected file or while the menu is open.
+// Rename and delete are only listed when their handlers are given.
 function FileMenu({
   label,
   selected,
+  onDownloadAction,
+  onDuplicateAction,
   onRenameAction,
   onDeleteAction,
 }: {
   label: string;
   selected: boolean;
-  onRenameAction: () => void;
-  onDeleteAction: () => void;
+  onDownloadAction: () => void;
+  onDuplicateAction?: () => void;
+  onRenameAction?: () => void;
+  onDeleteAction?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const visible = selected || open;
@@ -48,23 +66,46 @@ function FileMenu({
           />
         }
       >
-        <Ellipsis />
+        <EllipsisVertical />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-max">
-        <DropdownMenuItem onClick={onRenameAction}>
-          <Pencil />
-          Rename
+        <DropdownMenuItem onClick={onDownloadAction}>
+          <Download />
+          Download .PTC
         </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onClick={onDeleteAction}>
-          <Trash2 />
-          Delete
-        </DropdownMenuItem>
+        {onDuplicateAction && (
+          <DropdownMenuItem onClick={onDuplicateAction}>
+            <Copy />
+            Duplicate
+          </DropdownMenuItem>
+        )}
+        {onRenameAction && (
+          <DropdownMenuItem onClick={onRenameAction}>
+            <Pencil />
+            Rename
+          </DropdownMenuItem>
+        )}
+        {onDeleteAction && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={onDeleteAction}>
+              <Trash2 />
+              Delete
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-function NewFileMenu({ onNewFileAction }: { onNewFileAction: (type: PtcType) => void }) {
+function NewFileMenu({
+  onNewFileAction,
+  onImportAction,
+}: {
+  onNewFileAction: (type: PtcType) => void;
+  onImportAction?: () => void;
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="New file" />}>
@@ -76,6 +117,15 @@ function NewFileMenu({ onNewFileAction }: { onNewFileAction: (type: PtcType) => 
             New {type}
           </DropdownMenuItem>
         ))}
+        {onImportAction && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={onImportAction}>
+              <Upload />
+              Import files…
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -88,6 +138,9 @@ export function FileSidebar({
   selected,
   onSelectAction,
   onNewFileAction,
+  onImportAction,
+  onDownloadAction,
+  onDuplicateAction,
   onRenameAction,
   onDeleteAction,
 }: {
@@ -96,6 +149,9 @@ export function FileSidebar({
   selected: string | null;
   onSelectAction: (file: string) => void;
   onNewFileAction?: (type: PtcType) => void;
+  onImportAction?: () => void;
+  onDownloadAction: (file: string) => void;
+  onDuplicateAction?: (file: string) => void;
   onRenameAction?: (file: string) => void;
   onDeleteAction?: (file: string) => void;
 }) {
@@ -107,6 +163,12 @@ export function FileSidebar({
     const clampToViewport = () => setWidth((current) => Math.min(current, window.innerWidth * MAX_VIEWPORT_FRACTION));
     window.addEventListener("resize", clampToViewport);
     return () => window.removeEventListener("resize", clampToViewport);
+  }, []);
+
+  useEffect(() => {
+    // The viewport is only known in the browser, so this reads it once on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (window.matchMedia(`(max-width: ${NARROW_VIEWPORT_PX - 1}px)`).matches) setCollapsed(true);
   }, []);
 
   function startResize(event: PointerEvent) {
@@ -143,7 +205,7 @@ export function FileSidebar({
   return (
     <aside
       style={{ width }}
-      className={cn("relative flex shrink-0 flex-col overflow-y-auto border-r", dragging && "select-none")}
+      className={cn("relative flex shrink-0 flex-col overflow-y-auto border-r pr-3", dragging && "select-none")}
     >
       <div
         role="separator"
@@ -159,7 +221,7 @@ export function FileSidebar({
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h2 className="text-sm font-medium">Files</h2>
         <div className="flex items-center">
-          {onNewFileAction && <NewFileMenu onNewFileAction={onNewFileAction} />}
+          {onNewFileAction && <NewFileMenu onNewFileAction={onNewFileAction} onImportAction={onImportAction} />}
           <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={() => setCollapsed(true)}>
             <PanelRightClose />
           </Button>
@@ -173,24 +235,33 @@ export function FileSidebar({
           selected={selected}
           onSelectAction={onSelectAction}
           className="p-2 font-mono text-sm"
-          renderActionsAction={
-            onRenameAction && onDeleteAction
-              ? (item) => (
-                  <FileMenu
-                    label={item.label}
-                    selected={item.id === selected}
-                    onRenameAction={() => onRenameAction(item.id)}
-                    onDeleteAction={() => onDeleteAction(item.id)}
-                  />
-                )
-              : undefined
-          }
+          renderActionsAction={(item) => (
+            <FileMenu
+              label={item.label}
+              selected={item.id === selected}
+              onDownloadAction={() => onDownloadAction(item.id)}
+              onDuplicateAction={onDuplicateAction && (() => onDuplicateAction(item.id))}
+              onRenameAction={onRenameAction && (() => onRenameAction(item.id))}
+              onDeleteAction={onDeleteAction && (() => onDeleteAction(item.id))}
+            />
+          )}
         />
       )}
       {system.length > 0 && (
         <div className="p-2 font-mono text-sm">
           <CollapsibleSection title="System" count={system.length}>
-            <ItemList items={system} selected={selected} onSelectAction={onSelectAction} />
+            <ItemList
+              items={system}
+              selected={selected}
+              onSelectAction={onSelectAction}
+              renderActionsAction={(item) => (
+                <FileMenu
+                  label={item.label}
+                  selected={item.id === selected}
+                  onDownloadAction={() => onDownloadAction(item.id)}
+                />
+              )}
+            />
           </CollapsibleSection>
         </div>
       )}

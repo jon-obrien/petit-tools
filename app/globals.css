@@ -128,3 +128,21 @@
     @apply font-mono;
   }
 }
+
+/* Scrollable areas always keep room for the scrollbar, so it never covers content. Matches responsive variants such as md:overflow-y-auto too. */
+[class*="overflow-y-auto"],
+[class*="overflow-auto"] {
+  scrollbar-gutter: stable;
+}
+
+/* Styling the scrollbar makes Chromium draw classic scrollbars that take their own space, instead of overlay scrollbars that cover content. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+}

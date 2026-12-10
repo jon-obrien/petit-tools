@@ -4,14 +4,13 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Download, Pencil } from "lucide-react";
-import { zipSync } from "fflate";
 import { AppDialog } from "@/components/app-dialog";
 import { AppHeader } from "@/components/layout/app-header";
 import { FileBrowser } from "@/components/viewers/file-browser";
-import { SplitButton } from "@/components/split-button";
 import { PlaceholderButton } from "@/components/placeholder";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { ExportDialog } from "@/components/export-dialog";
+import { ImportDialog } from "@/components/import-dialog";
 import { NewFileFields } from "@/components/new-file-fields";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +27,7 @@ import {
 import {
   createUserFile,
   deleteUserFile,
+  duplicateUserFile,
   deleteUserProject,
   getUserProject,
   listUserFiles,
@@ -76,12 +76,10 @@ function downloadSelected(entry: LoadedFile | undefined, name: string | null) {
   downloadBlob(new Blob([new Uint8Array(bytes)]), ptcFileNameFor(name));
 }
 
-function downloadProject(projectName: string, entries: { name: string; entry: LoadedFile }[]) {
-  const zipped: Record<string, Uint8Array> = {};
-  for (const { name, entry } of entries) {
-    zipped[ptcFileNameFor(name)] = toPtcBytes(entry.bytes, entry.file, name);
-  }
-  downloadBlob(new Blob([new Uint8Array(zipSync(zipped))]), `${projectName}.zip`);
+function downloadFileById(id: string, system: Record<string, LoadResult>, loaded: Record<string, LoadResult>) {
+  const key = systemKeyOf(id);
+  const entry = key ? system[key] : loaded[id];
+  if (entry && !(entry instanceof Error)) downloadSelected(entry, key ?? id);
 }
 
 function ProjectWorkspace() {
@@ -94,6 +92,10 @@ function ProjectWorkspace() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [fileAction, setFileAction] = useState<FileAction | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportSession, setExportSession] = useState(0);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importSession, setImportSession] = useState(0);
 
   const sources = useMemo(() => sampleSources(sample), [sample]);
   const sampleLoaded = usePtcFiles(sources);
@@ -121,6 +123,12 @@ function ProjectWorkspace() {
     setUserFiles(await listUserFiles(projectId));
   }
 
+  async function duplicateFile(projectId: string, name: string) {
+    const copy = await duplicateUserFile(projectId, name);
+    await refreshFiles(projectId);
+    setPicked(copy);
+  }
+
   const notFound = !sample && (!id || userProject === null);
   if (notFound) {
     return (
@@ -141,10 +149,6 @@ function ProjectWorkspace() {
   const systemKeys = sample?.systemFiles ?? NO_FILES;
   const selectable = [...files, ...systemKeys.map(systemId)];
   const selected = picked && selectable.includes(picked) ? picked : (files[0] ?? null);
-  const selectedKey = selected ? systemKeyOf(selected) : null;
-  const selectedEntry = selectedKey ? system[selectedKey] : selected ? loaded[selected] : undefined;
-  const selectedName = selectedKey ? `${selectedKey}.PTC` : selected;
-  const downloadable = selectedEntry && !(selectedEntry instanceof Error) ? selectedEntry : undefined;
   const loadedFiles = files.flatMap((name) => {
     const entry = loaded[name];
     return entry && !(entry instanceof Error) ? [{ name, entry }] : [];
@@ -155,6 +159,11 @@ function ProjectWorkspace() {
   });
   const projectReady =
     files.length > 0 && loadedFiles.length === files.length && systemFiles.length === systemKeys.length;
+  const exportFiles = [...loadedFiles, ...systemFiles].map(({ name, entry }) => ({
+    name: ptcFileNameFor(name),
+    type: entry.file.type,
+    bytes: toPtcBytes(entry.bytes, entry.file, name),
+  }));
   const isUser = project.kind === "user";
   const templateFiles = programTemplatesOpen ? programTemplates : system;
   const newFileTemplates = programTemplatesOpen
@@ -175,27 +184,18 @@ function ProjectWorkspace() {
             <PlaceholderButton size="sm" variant="outline">
               Save
             </PlaceholderButton>
-            <div className="flex">
-              <SplitButton
-                size="sm"
-                variant="outline"
-                disabled={!downloadable}
-                menuDisabled={!projectReady}
-                menuAriaLabel="More download options"
-                onClickAction={() => downloadSelected(downloadable, selectedName)}
-                menu={
-                  <DropdownMenuItem
-                    className="whitespace-nowrap"
-                    onClick={() => downloadProject(project.name, [...loadedFiles, ...systemFiles])}
-                  >
-                    Download project (.zip)
-                  </DropdownMenuItem>
-                }
-              >
-                <Download />
-                Download file
-              </SplitButton>
-            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!projectReady}
+              onClick={() => {
+                setExportSession((session) => session + 1);
+                setExportOpen(true);
+              }}
+            >
+              <Download />
+              Download
+            </Button>
             {project.kind === "user" && (
               <Button size="sm" variant="destructive" onClick={() => setDeleteOpen(true)}>
                 Delete
@@ -230,9 +230,40 @@ function ProjectWorkspace() {
         selected={selected}
         onSelectAction={setPicked}
         onNewFileAction={isUser ? (type) => setFileAction({ kind: "new", type }) : undefined}
+        onImportAction={
+          isUser
+            ? () => {
+                setImportSession((session) => session + 1);
+                setImportOpen(true);
+              }
+            : undefined
+        }
+        onDownloadAction={(id) => downloadFileById(id, system, loaded)}
+        onDuplicateAction={isUser ? (name) => void duplicateFile(project.id, name) : undefined}
         onRenameAction={isUser ? (name) => setFileAction({ kind: "rename", name }) : undefined}
         onDeleteAction={isUser ? (name) => setFileAction({ kind: "delete", name }) : undefined}
         labelAction={isUser ? (name) => `${name}.PTC` : undefined}
+      />
+
+      {isUser && (
+        <ImportDialog
+          key={`import-${importSession}`}
+          open={importOpen}
+          onOpenChangeAction={setImportOpen}
+          target={{ kind: "project", projectId: project.id, existingNames: userNames }}
+          onImportedAction={async ({ names }) => {
+            await refreshFiles(project.id);
+            if (names[0]) setPicked(names[0]);
+          }}
+        />
+      )}
+
+      <ExportDialog
+        key={`export-${exportSession}`}
+        open={exportOpen}
+        onOpenChangeAction={setExportOpen}
+        projectName={project.name}
+        files={exportFiles}
       />
 
       {isUser && (
@@ -243,7 +274,7 @@ function ProjectWorkspace() {
               if (!open) setFileAction(null);
             }}
             title={fileAction?.kind === "new" ? `New ${fileAction.type} file` : "New file"}
-            description={`Files are stored in this browser. Names use up to ${PTC_NAME_LENGTH} letters or digits.`}
+            description={`Files are stored in this browser. Names use up to ${PTC_NAME_LENGTH} letters, digits or underscores.`}
             confirmLabel="Create"
             onConfirmAction={async (data) => {
               if (fileAction?.kind !== "new") return;
@@ -271,7 +302,7 @@ function ProjectWorkspace() {
               if (!open) setFileAction(null);
             }}
             title="Rename file"
-            description={`Names use up to ${PTC_NAME_LENGTH} letters or digits.`}
+            description={`Names use up to ${PTC_NAME_LENGTH} letters, digits or underscores.`}
             confirmLabel="Save"
             onConfirmAction={async (data) => {
               if (fileAction?.kind !== "rename") return;

@@ -51,7 +51,7 @@ export function NewFileFields({ templates }: { templates: string[] }) {
           items={templates.map((key) => ({ id: key, label: `${key}.PTC` }))}
           selected={template}
           onSelectAction={chooseTemplate}
-          className="max-h-48 overflow-y-auto border p-2 font-mono text-sm"
+          className="max-h-48 overflow-y-auto border p-2 pr-4 font-mono text-sm"
         />
       )}
       <input type="hidden" name="template" value={fromTemplate && template ? template : ""} />

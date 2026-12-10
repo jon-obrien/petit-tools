@@ -55,7 +55,7 @@ export function PixelViewer({
         {image && <ZoomControls zoom={zoom} onChangeAction={setZoom} />}
       </ViewerToolbar>
       {image ? (
-        <div className="flex min-h-0 flex-1 overflow-auto">
+        <div className="flex min-h-0 flex-1 overflow-auto pr-3">
           <div className="m-auto flex items-start gap-6">
             <PixelCanvas {...image} scale={zoom} highlight={highlight} onPixelClickAction={onPixelClickAction} />
             {details && <DetailList rows={details} />}

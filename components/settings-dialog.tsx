@@ -1,9 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useTheme } from "next-themes";
+import { AcknowledgementList } from "@/components/acknowledgement-list";
 import { AppDialog } from "@/components/app-dialog";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { BUNDLED_FILES, LIBRARIES } from "@/lib/acknowledgements";
+import { cn } from "@/lib/utils";
+
+type SettingsTab = "general" | "about";
+
+const TABS: { id: SettingsTab; label: string }[] = [
+  { id: "general", label: "General" },
+  { id: "about", label: "About" },
+];
 
 const themes = [
   { id: "light", label: "Light" },
@@ -18,72 +28,86 @@ export function SettingsDialog({
   open: boolean;
   onOpenChangeAction: (open: boolean) => void;
 }) {
+  const [tab, setTab] = useState<SettingsTab>("general");
+
   return (
     <AppDialog
       open={open}
       onOpenChangeAction={onOpenChangeAction}
       title="Settings"
-      description="App settings, theme, and information about Petit Tools."
-      className="sm:max-w-xl"
+      description="Settings for Petit Tools, and information about it."
+      className="sm:max-w-2xl"
     >
-      <div className="space-y-2">
-        <h2 className="font-medium">Settings</h2>
-        <p className="text-sm text-muted-foreground">No settings yet.</p>
+      <div className="flex flex-col gap-4 md:flex-row">
+        <nav aria-label="Settings sections" className="flex shrink-0 gap-1 overflow-x-auto md:w-40 md:flex-col">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={tab === item.id ? "page" : undefined}
+              onClick={() => setTab(item.id)}
+              className={cn(
+                "shrink-0 px-3 py-2 text-left text-sm hover:bg-muted",
+                tab === item.id && "bg-muted font-medium",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="min-w-0 flex-1 space-y-6 md:max-h-[60dvh] md:overflow-y-auto md:pr-4">
+          {tab === "general" ? <GeneralSettings /> : <AboutSettings />}
+        </div>
       </div>
-      <Separator />
-      <ThemeSection />
-      <Separator />
-      <AboutSection />
     </AppDialog>
   );
 }
 
-function ThemeSection() {
+function GeneralSettings() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="font-medium">Theme</h2>
-        <p className="text-sm text-muted-foreground">
-          Choose how Petit Tools looks. System follows device setting.
-        </p>
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="font-medium">Theme</h2>
+          <p className="text-sm text-muted-foreground">Choose how Petit Tools looks. System follows device setting.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {themes.map((item) => (
+            <Button key={item.id} variant={theme === item.id ? "default" : "outline"} onClick={() => setTheme(item.id)}>
+              {item.label}
+            </Button>
+          ))}
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {themes.map((item) => (
-          <Button
-            key={item.id}
-            variant={theme === item.id ? "default" : "outline"}
-            onClick={() => setTheme(item.id)}
-          >
-            {item.label}
-          </Button>
-        ))}
-      </div>
+      <p className="text-sm text-muted-foreground">No other settings yet.</p>
     </div>
   );
 }
 
-function AboutSection() {
+function AboutSettings() {
   return (
     <div className="space-y-6 text-sm">
       <div className="space-y-2">
-        <h2 className="font-medium">About</h2>
+        <h2 className="font-medium">Petit Tools</h2>
         <p className="text-muted-foreground">
-          Petit Tools is a browser-based toolkit for Petit Computer (Nintendo DSi) files. It
-          runs entirely client-side in browser: no install, no server, and no uploads.
-          Projects are stored in your browser.
+          A browser-based toolkit for Petit Computer (Nintendo DSi) files. It runs entirely client-side in browser: no
+          install, no server, and no uploads. Projects are stored in your browser.
         </p>
       </div>
 
       <div className="space-y-2">
         <h2 className="font-medium">Disclaimer</h2>
         <p className="text-muted-foreground">
-          Petit Computer and all bundled assets (sample programs, fonts,
-          palettes, sounds, and similar) belong to SmileBoom Co., Ltd. This
-          project is not affiliated with or endorsed by SmileBoom.
+          Petit Computer and all bundled assets (sample programs, fonts, palettes, sounds, and similar) belong to
+          SmileBoom Co., Ltd. This project is not affiliated with or endorsed by SmileBoom.
         </p>
       </div>
+
+      <AcknowledgementList title="Petit Computer files" items={BUNDLED_FILES} />
+      <AcknowledgementList title="Libraries" items={LIBRARIES} />
     </div>
   );
 }

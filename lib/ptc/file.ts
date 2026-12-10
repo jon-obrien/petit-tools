@@ -122,16 +122,26 @@ export function buildPtc(file: PtcFile): Uint8Array {
   return bytes;
 }
 
-// File names are stored uppercase, so only uppercase letters and digits are accepted.
-const FILE_NAME_PATTERN = new RegExp(`^[A-Z0-9]{1,${PTC_NAME_LENGTH}}$`);
+// File names are stored uppercase, so only uppercase letters, digits and underscores are accepted.
+const FILE_NAME_PATTERN = new RegExp(`^[A-Z0-9_]{1,${PTC_NAME_LENGTH}}$`);
 
 export function normalizeFileName(input: string) {
   return input.trim().toUpperCase();
 }
 
+// A copy's name: the source name without trailing digits, plus the lowest number that isn't taken.
+export function duplicateFileName(source: string, taken: string[]) {
+  const base = source.replace(/\d+$/, "") || source;
+  for (let number = 1; ; number++) {
+    const suffix = String(number);
+    const candidate = `${base.slice(0, PTC_NAME_LENGTH - suffix.length)}${suffix}`;
+    if (!taken.includes(candidate)) return candidate;
+  }
+}
+
 export function validateFileName(name: string) {
   if (!FILE_NAME_PATTERN.test(name)) {
-    throw new PtcError(`File names use 1 to ${PTC_NAME_LENGTH} letters or digits.`);
+    throw new PtcError(`File names use 1 to ${PTC_NAME_LENGTH} letters, digits or underscores.`);
   }
   return name;
 }

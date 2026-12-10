@@ -48,6 +48,33 @@
       ]
     },
     {
+      "name": "Flappy Bird",
+      "category": "community",
+      "folder": "community/flappybird",
+      "credits": [
+        {
+          "name": "Bluerobin2",
+          "roles": [
+            "Contribution"
+          ]
+        }
+      ],
+      "files": [
+        "FBBGCOL.PTC",
+        "FBGRPCL2.PTC",
+        "FBGRPCOL.PTC",
+        "FBGUI.PTC",
+        "FBGUICOL.PTC",
+        "FBLOGO.PTC",
+        "FBSCRN0.PTC",
+        "FBSCRN1.PTC",
+        "FBSPRCOL.PTC",
+        "FBSPRITE.PTC",
+        "FBTILES.PTC",
+        "FLAPBIRD.PTC"
+      ]
+    },
+    {
       "name": "SAMPLE1",
       "category": "sample",
       "folder": "smileboom/programs",
@@ -244,6 +271,14 @@
       "name": "COL0",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "COL0.PTC"
       ]
@@ -252,6 +287,14 @@
       "name": "COL1",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "COL1.PTC"
       ]
@@ -260,6 +303,14 @@
       "name": "COL2",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "COL2.PTC"
       ]
@@ -268,6 +319,14 @@
       "name": "FONT",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "FONT.PTC"
       ]
@@ -276,6 +335,14 @@
       "name": "SPS0",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "SPS0.PTC"
       ]
@@ -284,6 +351,14 @@
       "name": "SPU4",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "SPU4.PTC"
       ]
@@ -292,6 +367,14 @@
       "name": "SPU5",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "SPU5.PTC"
       ]
@@ -300,6 +383,14 @@
       "name": "SPU7",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "SPU7.PTC"
       ]
@@ -308,6 +399,14 @@
       "name": "BGU0",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "BGU0.PTC"
       ]
@@ -316,6 +415,14 @@
       "name": "BGF0",
       "category": "system",
       "folder": "system",
+      "credits": [
+        {
+          "name": "SmileBoom",
+          "roles": [
+            "System files"
+          ]
+        }
+      ],
       "files": [
         "BGF0.PTC"
       ]

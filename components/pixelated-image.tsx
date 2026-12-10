@@ -7,12 +7,14 @@ export function PixelatedImage({
   width,
   height,
   className,
+  pixelated = true,
 }: {
   src: string;
   alt: string;
   width: number;
   height: number;
   className?: string;
+  pixelated?: boolean;
 }) {
   return (
     <Image
@@ -21,7 +23,7 @@ export function PixelatedImage({
       width={width}
       height={height}
       unoptimized
-      className={cn("[image-rendering:pixelated]", className)}
+      className={cn(pixelated && "[image-rendering:pixelated]", className)}
     />
   );
 }

@@ -1,6 +1,14 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { samples, type UserProject } from "@/lib/projects";
-import { blankFileData, buildPtc, normalizeFileName, parsePtc, validateFileName, type PtcType } from "@/lib/ptc/file";
+import {
+  blankFileData,
+  buildPtc,
+  duplicateFileName,
+  normalizeFileName,
+  parsePtc,
+  validateFileName,
+  type PtcType,
+} from "@/lib/ptc/file";
 
 const DB_NAME = "petit-tools";
 const DB_VERSION = 2;
@@ -114,6 +122,10 @@ function fileId(projectId: string, name: string) {
   return `${projectId}/${name}`;
 }
 
+export async function countUserFiles(projectId: string) {
+  return (await getDb()).countFromIndex("files", FILES_BY_PROJECT, projectId);
+}
+
 export async function listUserFiles(projectId: string) {
   const files = await (await getDb()).getAllFromIndex("files", FILES_BY_PROJECT, projectId);
   return files.sort((a, b) => a.name.localeCompare(b.name));
@@ -140,6 +152,54 @@ export async function createUserFile(
   };
   await (await getDb()).put("files", file);
   return file;
+}
+
+export type ImportedFile = { name: string; type: PtcType; data: Uint8Array; replace: boolean };
+
+function userFileRecord(projectId: string, name: string, type: PtcType, data: Uint8Array): UserFile {
+  return { id: fileId(projectId, name), projectId, name, type, bytes: buildPtc({ name, type, data }) };
+}
+
+// Creates a project with its files in one transaction, so a failed import leaves nothing behind.
+export async function createUserProjectWithFiles(name: string, files: ImportedFile[]) {
+  await assertNameAvailable(name);
+  const now = new Date().toISOString();
+  const project: UserProject = { id: crypto.randomUUID(), name, kind: "user", createdAt: now, updatedAt: now };
+  const db = await getDb();
+  const tx = db.transaction(["projects", "files"], "readwrite");
+  await tx.objectStore("projects").put(project);
+  for (const file of files) {
+    await tx.objectStore("files").put(userFileRecord(project.id, file.name, file.type, file.data));
+  }
+  await tx.done;
+  return project;
+}
+
+// Adds files to a project in one transaction. Existing files are only overwritten when marked as replace.
+export async function writeUserFiles(projectId: string, files: ImportedFile[]) {
+  const db = await getDb();
+  const tx = db.transaction("files", "readwrite");
+  for (const file of files) {
+    if (!file.replace && (await tx.store.get(fileId(projectId, file.name)))) throw new DuplicateFileNameError();
+  }
+  for (const file of files) {
+    await tx.store.put(userFileRecord(projectId, file.name, file.type, file.data));
+  }
+  await tx.done;
+}
+
+// Copies a file under the next free name, such as FILE2 after FILE1 and FILE3. Returns the copy's name.
+export async function duplicateUserFile(projectId: string, name: string) {
+  const files = await listUserFiles(projectId);
+  const source = files.find((file) => file.name === name);
+  if (!source) throw new Error("This file no longer exists.");
+  const copy = duplicateFileName(
+    name,
+    files.map((file) => file.name),
+  );
+  const parsed = parsePtc(source.bytes);
+  await writeUserFiles(projectId, [{ name: copy, type: parsed.type, data: parsed.data, replace: false }]);
+  return copy;
 }
 
 export async function renameUserFile(projectId: string, oldName: string, rawName: string) {

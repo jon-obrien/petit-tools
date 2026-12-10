@@ -16,6 +16,9 @@ export function FileBrowser({
   selected,
   onSelectAction,
   onNewFileAction,
+  onImportAction,
+  onDownloadAction,
+  onDuplicateAction,
   onRenameAction,
   onDeleteAction,
   labelAction = (name: string) => name,
@@ -27,6 +30,9 @@ export function FileBrowser({
   selected: string | null;
   onSelectAction: (name: string) => void;
   onNewFileAction?: (type: PtcType) => void;
+  onImportAction?: () => void;
+  onDownloadAction: (id: string) => void;
+  onDuplicateAction?: (name: string) => void;
   onRenameAction?: (name: string) => void;
   onDeleteAction?: (name: string) => void;
   labelAction?: (name: string) => string;
@@ -51,6 +57,9 @@ export function FileBrowser({
         selected={selected}
         onSelectAction={onSelectAction}
         onNewFileAction={onNewFileAction}
+        onImportAction={onImportAction}
+        onDownloadAction={onDownloadAction}
+        onDuplicateAction={onDuplicateAction}
         onRenameAction={onRenameAction}
         onDeleteAction={onDeleteAction}
       />

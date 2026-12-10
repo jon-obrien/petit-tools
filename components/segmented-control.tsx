@@ -29,7 +29,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChangeAction(option.value)}
-            className={cn(controlItemClass(active), "flex-1 px-3 text-sm")}
+            className={cn(controlItemClass(active), "flex-1 px-3 text-sm whitespace-nowrap")}
           >
             {option.label}
           </button>

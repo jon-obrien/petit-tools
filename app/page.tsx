@@ -8,7 +8,8 @@ import { CollapsibleSection } from "@/components/collapsible-section";
 import { CreditList } from "@/components/credit-list";
 import { ItemCard } from "@/components/item-card";
 import { AppHeader } from "@/components/layout/app-header";
-import { PlaceholderMenuItem } from "@/components/placeholder";
+import { ImportDialog } from "@/components/import-dialog";
+import { ExportDialog, type ExportFile } from "@/components/export-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,16 +20,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { projectExportFiles } from "@/lib/export-files";
 import {
   MAX_PROJECT_NAME_LENGTH,
   communitySamples,
   programSamples,
   sampleCategoryLabels,
   systemSamples,
+  type Project,
   type SampleProject,
   type UserProject,
 } from "@/lib/projects";
 import {
+  countUserFiles,
   createUserProject,
   deleteUserProject,
   listUserProjects,
@@ -39,16 +43,25 @@ const SAMPLE_PREVIEW_COUNT = 6;
 
 function useUserProjects() {
   const [projects, setProjects] = useState<UserProject[] | null>(null);
+  const [fileCounts, setFileCounts] = useState<Record<string, number>>({});
 
   const refresh = useCallback(() => {
-    listUserProjects().then(setProjects);
+    listUserProjects().then(async (list) => {
+      setProjects(list);
+      const counts = await Promise.all(list.map(async (project) => [project.id, await countUserFiles(project.id)]));
+      setFileCounts(Object.fromEntries(counts));
+    });
   }, []);
 
   useEffect(() => {
     refresh();
   }, [refresh]);
 
-  return { projects, refresh };
+  return { projects, fileCounts, refresh };
+}
+
+function fileCountLabel(count: number) {
+  return count === 1 ? "1 file" : `${count} files`;
 }
 
 function SampleSection({
@@ -78,33 +91,44 @@ function SampleSection({
 }
 
 export default function ProjectsPage() {
-  const { projects, refresh } = useUserProjects();
+  const { projects, fileCounts, refresh } = useUserProjects();
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<UserProject | null>(null);
   const [deleting, setDeleting] = useState<UserProject | null>(null);
   const [creditsFor, setCreditsFor] = useState<SampleProject | null>(null);
+  const [exportProject, setExportProject] = useState<Project | null>(null);
+  const [exportFiles, setExportFiles] = useState<ExportFile[]>([]);
+  const [exportSession, setExportSession] = useState(0);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importSession, setImportSession] = useState(0);
+
+  async function openExport(project: Project) {
+    const files = await projectExportFiles(project);
+    setExportFiles(files);
+    setExportSession((session) => session + 1);
+    setExportProject(project);
+  }
 
   function sampleCard(sample: SampleProject) {
     return (
       <ItemCard
         key={sample.id}
         title={sample.name}
-        description={`${sample.files.length} file · Read-only`}
+        description={`${fileCountLabel(sample.files.length + (sample.systemFiles?.length ?? 0))} · Read-only`}
         badge={sampleCategoryLabels[sample.category]}
         href={`/project?id=${sample.id}`}
         actions={
-          sample.credits && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={<Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Sample options" />}
-              >
-                <EllipsisVertical />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setCreditsFor(sample)}>Credits</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Sample options" />}
+            >
+              <EllipsisVertical />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => void openExport(sample)}>Export</DropdownMenuItem>
+              {sample.credits && <DropdownMenuItem onClick={() => setCreditsFor(sample)}>Credits</DropdownMenuItem>}
+            </DropdownMenuContent>
+          </DropdownMenu>
         }
       />
     );
@@ -135,7 +159,14 @@ export default function ProjectsPage() {
                   <ChevronDown />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <PlaceholderMenuItem>Import project</PlaceholderMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setImportSession((session) => session + 1);
+                      setImportOpen(true);
+                    }}
+                  >
+                    Import project
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -156,7 +187,7 @@ export default function ProjectsPage() {
                   <ItemCard
                     key={project.id}
                     title={project.name}
-                    description={`0 files · Updated ${project.updatedAt.slice(0, 10)}`}
+                    description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
                     href={`/project?id=${project.id}`}
                     actions={
                       <DropdownMenu>
@@ -169,7 +200,7 @@ export default function ProjectsPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => setRenaming(project)}>Rename</DropdownMenuItem>
-                          <PlaceholderMenuItem>Export</PlaceholderMenuItem>
+                          <DropdownMenuItem onClick={() => void openExport(project)}>Export</DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem variant="destructive" onClick={() => setDeleting(project)}>
                             Delete
@@ -188,6 +219,24 @@ export default function ProjectsPage() {
         <SampleSection title="Community" samples={communitySamples} renderCard={sampleCard} />
         <SampleSection title="System" samples={systemSamples} renderCard={sampleCard} />
       </main>
+
+      <ImportDialog
+        key={`import-${importSession}`}
+        open={importOpen}
+        onOpenChangeAction={setImportOpen}
+        target={{ kind: "new" }}
+        onImportedAction={() => refresh()}
+      />
+
+      <ExportDialog
+        key={`export-${exportSession}`}
+        open={exportProject !== null}
+        onOpenChangeAction={(open) => {
+          if (!open) setExportProject(null);
+        }}
+        projectName={exportProject?.name ?? ""}
+        files={exportFiles}
+      />
 
       <AppDialog
         open={creditsFor !== null}

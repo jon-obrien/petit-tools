@@ -1,6 +1,6 @@
 import type { RgbaImage } from "@/lib/qr/image";
 import type { QrModules } from "@/lib/qr/encode";
-import { CAPTION_HEIGHT, MERGED_HEADER_HEIGHT, QUIET_MODULES, cellSize, type QrLayout } from "@/lib/qr/layout";
+import { CAPTION_LINE_HEIGHT, MERGED_HEADER_HEIGHT, QUIET_MODULES, cellSize, type QrLayout } from "@/lib/qr/layout";
 
 const CAPTION_FONT = 12;
 const HEADER_FONT = 14;
@@ -17,7 +17,8 @@ export function renderCell(modules: QrModules, layout: QrLayout, index: number, 
 export function renderMerged(sets: QrModules[], layout: QrLayout, perRow: number, name: string) {
   const cols = Math.min(sets.length, perRow);
   const rows = Math.ceil(sets.length / cols);
-  const { width, height } = cellSize(sets[0].size, layout);
+  const cellLayout = { ...layout, showName: false };
+  const { width, height } = cellSize(sets[0].size, cellLayout);
   const headerHeight = layout.showName ? MERGED_HEADER_HEIGHT : 0;
   const canvas = createCanvas(cols * width, headerHeight + rows * height);
   const ctx = canvas.getContext("2d")!;
@@ -29,14 +30,11 @@ export function renderMerged(sets: QrModules[], layout: QrLayout, perRow: number
     ctx.fillText(name, canvas.width / 2, MERGED_HEADER_HEIGHT / 2);
   }
   sets.forEach((modules, i) =>
-    drawCell(
-      canvas,
-      modules,
-      (i % cols) * width,
-      headerHeight + Math.floor(i / cols) * height,
-      layout,
-      { index: i, total: sets.length, name: null },
-    ),
+    drawCell(canvas, modules, (i % cols) * width, headerHeight + Math.floor(i / cols) * height, cellLayout, {
+      index: i,
+      total: sets.length,
+      name: null,
+    }),
   );
 
   return canvas;
@@ -112,13 +110,14 @@ function drawCell(
   ctx.fillStyle = "#000";
   ctx.font = `${CAPTION_FONT}px system-ui, sans-serif`;
   ctx.textBaseline = "middle";
-  const y = top + width + CAPTION_HEIGHT / 2;
+  const nameY = top + width + CAPTION_LINE_HEIGHT / 2;
+  const numberY = numbering && showName ? nameY + CAPTION_LINE_HEIGHT : nameY;
   if (showName && caption.name) {
     ctx.textAlign = "left";
-    ctx.fillText(caption.name, left + origin, y);
+    ctx.fillText(caption.name, left + origin, nameY);
   }
   if (numbering) {
     ctx.textAlign = "center";
-    ctx.fillText(`${caption.index + 1}/${caption.total}`, left + width / 2, y);
+    ctx.fillText(`${caption.index + 1}/${caption.total}`, left + width / 2, numberY);
   }
 }

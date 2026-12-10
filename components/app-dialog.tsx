@@ -20,6 +20,7 @@ export function AppDialog({
   children,
   confirmLabel = "Confirm",
   destructive = false,
+  confirmDisabled = false,
   onConfirmAction,
 }: {
   open: boolean;
@@ -30,6 +31,7 @@ export function AppDialog({
   children?: ReactNode;
   confirmLabel?: string;
   destructive?: boolean;
+  confirmDisabled?: boolean;
   onConfirmAction?: (data: FormData) => void | Promise<void>;
 }) {
   const [pending, setPending] = useState(false);
@@ -70,7 +72,11 @@ export function AppDialog({
               <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={pending}>
+              <Button
+                type="submit"
+                variant={destructive ? "destructive" : "default"}
+                disabled={pending || confirmDisabled}
+              >
                 {confirmLabel}
               </Button>
             </DialogFooter>

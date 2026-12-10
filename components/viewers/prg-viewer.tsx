@@ -10,7 +10,7 @@ export function PrgViewer({ file, font }: { file: PtcFile; font: PtcFile | null 
   const glyphPaths = useMemo(() => (font ? glyphPathsFor(font) : null), [font]);
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto border font-mono text-sm">
+    <div className="min-h-0 flex-1 overflow-auto border pr-3 font-mono text-sm">
       <table className="w-full border-collapse">
         <tbody>
           {lines.map((line, index) => (

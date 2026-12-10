@@ -11,8 +11,7 @@ import { cn } from "@/lib/utils";
 const PALETTE_COLUMNS = 16;
 const SWATCH_SIZE = "1.5rem";
 
-const toHex = (color: Rgb) =>
-  "#" + [color.r, color.g, color.b].map((n) => n.toString(16).padStart(2, "0")).join("");
+const toHex = (color: Rgb) => "#" + [color.r, color.g, color.b].map((n) => n.toString(16).padStart(2, "0")).join("");
 
 export function ColViewer({ file }: { file: PtcFile }) {
   const palette = decodePalette(file.data);
@@ -29,7 +28,7 @@ export function ColViewer({ file }: { file: PtcFile }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ViewerToolbar />
-      <div className="flex min-h-0 flex-1 overflow-auto">
+      <div className="flex min-h-0 flex-1 overflow-auto pr-3">
         <div className="m-auto flex flex-wrap gap-6">
           <div
             role="grid"
@@ -45,7 +44,10 @@ export function ColViewer({ file }: { file: PtcFile }) {
                 aria-pressed={index === selected}
                 onClick={() => setSelected(index)}
                 style={{ backgroundColor: toHex(swatch) }}
-                className={cn("size-6 outline-none focus-visible:ring-2", index === selected && "ring-2 ring-foreground")}
+                className={cn(
+                  "size-6 outline-none focus-visible:ring-2",
+                  index === selected && "ring-2 ring-foreground",
+                )}
               />
             ))}
           </div>

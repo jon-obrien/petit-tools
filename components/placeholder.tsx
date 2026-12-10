@@ -2,7 +2,6 @@
 
 import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNotify } from "@/components/notify-provider";
 import { cn } from "@/lib/utils";
@@ -33,25 +32,5 @@ export function PlaceholderButton({
         <TooltipContent>{reason}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
-  );
-}
-
-export function PlaceholderMenuItem({
-  reason = DEFAULT_REASON,
-  children,
-}: {
-  reason?: string;
-  children: React.ReactNode;
-}) {
-  const notify = useNotify();
-
-  return (
-    <DropdownMenuItem
-      aria-disabled="true"
-      className="aria-disabled:opacity-50"
-      onClick={() => notify(reason)}
-    >
-      {children}
-    </DropdownMenuItem>
   );
 }
