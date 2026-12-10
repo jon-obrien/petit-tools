@@ -3,8 +3,9 @@
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, Settings } from "lucide-react";
+import { BookOpen, ChevronLeft, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReferenceDialog } from "@/components/reference/reference-dialog";
 import { SettingsDialog } from "@/components/settings-dialog";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
@@ -21,6 +22,7 @@ export function AppHeader({
   backHref?: string;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [referenceOpen, setReferenceOpen] = useState(false);
   const logo = (
     <Image src="/icon.svg" alt="" width={LOGO_WIDTH} height={LOGO_HEIGHT} unoptimized className="shrink-0" />
   );
@@ -48,11 +50,15 @@ export function AppHeader({
       <div className="flex items-center gap-2">
         {actions}
         <ThemeToggle />
+        <Button variant="ghost" size="icon-sm" aria-label="Function guide" onClick={() => setReferenceOpen(true)}>
+          <BookOpen />
+        </Button>
         <Button variant="ghost" size="icon-sm" aria-label="Open settings" onClick={() => setSettingsOpen(true)}>
           <Settings />
         </Button>
       </div>
       <SettingsDialog open={settingsOpen} onOpenChangeAction={setSettingsOpen} />
+      <ReferenceDialog open={referenceOpen} onOpenChangeAction={setReferenceOpen} />
     </header>
   );
 }

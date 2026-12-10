@@ -1,0 +1,4861 @@
+{
+  "source": {
+    "name": "Petit Computer Function Guide",
+    "author": "Snailface",
+    "url": "http://12me21.github.io/PetitComputerFunctionGuide/"
+  },
+  "entries": [
+    {
+      "id": "ABS",
+      "ids": [
+        "ABS"
+      ],
+      "title": "ABS(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "This function accepts a number and returns the distance from zero."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "X=ABS(-5)\nY=ABS(5.1)\nPRINT X\nPRINT Y"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "5\n5.1"
+        }
+      ],
+      "qr": "qr/abs.png"
+    },
+    {
+      "id": "ACLS",
+      "ids": [
+        "ACLS"
+      ],
+      "title": "ACLS",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Clears the screen of all visual data. Like CLS and GCLS combined."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GFILL 0,0,150,100,5\nPRINT \"HELLO, GOODBYE\"\nWAIT 60\nACLS"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA blue box, some words... then nothing."
+        }
+      ],
+      "qr": "qr/acls.png"
+    },
+    {
+      "id": "AND",
+      "ids": [
+        "AND"
+      ],
+      "title": "number AND number",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Bitwise operator that compares two numbers and produces the \"and\" value. It's easier to understand visually:"
+        },
+        {
+          "kind": "code",
+          "text": "10011000\n10010001\n--------\n10010000"
+        },
+        {
+          "kind": "text",
+          "text": "The digits that are both 1 result in a 1 digit. 0&0 or 0&1 both translate to 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT 152 AND 145"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "144"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "APPEND",
+      "ids": [
+        "APPEND"
+      ],
+      "title": "APPEND \"filename\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "While in Run mode (not Edit mode), you can add another program's source code to the end of the program you are currently working on. They are fused together as one program.\nThis is not permanent until you save the file."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LOAD \"PACMAN\"\nAPPEND \"TETRIS\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nTwo game source codes back to back (Pac-tris?)."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "ASC",
+      "ids": [
+        "ASC"
+      ],
+      "title": "ASC(\"character\")",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Takes a single character and returns its corresponding ascii value."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT ASC(\"*\"),ASC(\"Q\")"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "42 81"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "ATAN",
+      "ids": [
+        "ATAN"
+      ],
+      "title": "ATAN(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Takes the tan value and returns its angle in radians. The inverse of TAN(number)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT ATAN(1)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "0.785"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "BEEP",
+      "ids": [
+        "BEEP"
+      ],
+      "title": "BEEP soundID 0-69 , pitch -8192->8192 , volume 0-127 , pan 0-127",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Plays a sound effect. If params left empty, it plays sound effect 0 -- a beep. Pitch is -2 to 2 octaves\n(0.25 to 4 times original pitch). Pan is centered at 64, left at 0, right at 127."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BEEP 69,0,127,64"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSound of a cat's meow."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "BGCHK",
+      "ids": [
+        "BGCHK"
+      ],
+      "title": "BGCHK layer 0-1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "While function BGOFS is moving a background layer, this function will return 1, otherwise it will report 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS:CLEAR\nBGFILL 0,0,0,12,6,33,9,0,0\nBGOFS 0,-100,-100,3*60\n\n@LOOP\nLOCATE 16,10\nPRINT BGCHK(0)\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nBackground image moves while 1 is displayed. It shows 0 when the background stops moving."
+        }
+      ],
+      "qr": "qr/bgchk.png"
+    },
+    {
+      "id": "BGCLIP",
+      "ids": [
+        "BGCLIP"
+      ],
+      "title": "BGCLIP 0-31, 0-23, 0-31, 0-23",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Think of this as a background 'cropper'. The first 2 parameters are the upper left corner (in 8x8 pixel tiles), the second 2 are the bottom left corner of the crop box. What extends past the box is cropped off"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGFILL 0,0,0,31,23,33,9,0,0\nWAIT 60\nBGCLIP 0,0,12,12"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA 32x24 tile background is drawn. One second later, it is cropped to 12x12 tiles."
+        }
+      ],
+      "qr": "qr/bgclip.png"
+    },
+    {
+      "id": "BGCLR",
+      "ids": [
+        "BGCLR"
+      ],
+      "title": "BGCLR layer0-1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Simply erases the background layer only. You can specify the layer or leave it blank (defaults to layer 0)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGFILL 0,0,0,31,23,33,9,0,0\nWAIT 60\nBGCLR 0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA 32x24 tile background is drawn then erased."
+        }
+      ],
+      "qr": "qr/bgclr.png"
+    },
+    {
+      "id": "BGCOPY",
+      "ids": [
+        "BGCOPY"
+      ],
+      "title": "BGCOPY layer0-1, x 0-31 , y 0-23 , x 0-31 , y 0-23 , x 0-31 , y 0-23",
+      "description": [
+        {
+          "kind": "text",
+          "text": "A background copy/paste function. The 2nd-5th parameters are the upper left and bottom right tile coordinates that bound the section to be copied. The 6th and 7th parameters are the destination (all coordinates are 8x8 tiles not pixels)"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGFILL 0,0,0,12,12,33,9,0,0\nWAIT 60\nBGCOPY 0,0,0,6,6,14,14"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA 12x12 tile background is drawn. Then, a 6x6 tile portion of it is copied to another part of the screen."
+        }
+      ],
+      "qr": "qr/bgcopy.png"
+    },
+    {
+      "id": "BGFILL",
+      "ids": [
+        "BGFILL"
+      ],
+      "title": "BGFILL layer0-1, xTile0-63, yTile0-63 , xTile0-63, yTile0-63 , bgTileId0-1023, palette0-16, rotate horizontal 0-1, rotate vertical 0-1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Draws a tiled background. You specify the upper left and bottom right tile coordinates in parameters 2-5. The 6th param is the specific image.\nPalette is 16 sets of sixteen colors each (just choose 0 for now). Rotate horizontal flips the tiles about the y-axis. Rotate left flips around the x-axis -- 0 is off, 1 is on\n(for rotation)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGFILL 0,0,0,12,12,33,0,0,0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA 12x12 tile background is drawn. It looks like grass."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "BGMCHK",
+      "ids": [
+        "BGMCHK"
+      ],
+      "title": "BGMCHK(track 0-7)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Checks to see whether a song is playing on a given track. Returns 0 is FALSE, 1 is TRUE.\nIf parameter left empty it defaults to track 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"PLAYING? \";BGMCHK(0)\nWAIT 60\nBGMPLAY 3\nPRINT \"PLAYING? \";BGMCHK(0)\nWAIT 180\nBGMSTOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "PLAYING? 0\nPLAYING? 1"
+        }
+      ],
+      "qr": "qr/bgmchk.png"
+    },
+    {
+      "id": "BGMCLEAR",
+      "ids": [
+        "BGMCLEAR"
+      ],
+      "title": "BGMCLEAR songID128-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Clears the mml song data from a user made song. Song #128-255 can be specified or left blank for all songs."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "C$=\":0@6T122O2\"\nM$=\"C2E2F2A2A4C4D4F4\"\n\nBGMSET 128,C$,M$\nBGMPLAY 128\n\nWAIT 120\n\nBGMCLEAR 128\nBGMPLAY 128"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe user song #128 plays for a couple of seconds then is silenced when its data is cleared by BGMCLEAR.\nIt cannot be restarted because its data is cleared."
+        }
+      ],
+      "qr": "qr/bgmclear.png"
+    },
+    {
+      "id": "BGMGETV",
+      "ids": [
+        "BGMGETV"
+      ],
+      "title": "BGMGETV(track0-7 , mml variableID 0-7)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "This function returns the value of the mml variable designated by the 2nd parmeter. In the below example, $0\n(the mml variable) is used to repeat a music loop ([AEAG]) 4 times.When the track containing the mml variable stops playing, BGMGETV returns -1. See BGMSETV for further information."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@SONG\nDATA \":0@7T160O2$0=4\"\nDATA \"[AEAG]$0\"\nDATA 0\n\nBGMSETD 128,@SONG\nBGMPLAY 128\n\n@LOOP\nVSYNC 1:CLS\nPRINT \"LOOP \";BGMGETV(0,0);\" TIMES\"\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nLoops the notes AEAG 4 times. BGMGETV shows the mml variable value 4 while the sound is looping.\nIt then shows -1 when the loops complete."
+        }
+      ],
+      "qr": "qr/bgmgetv.png"
+    },
+    {
+      "id": "BGMPLAY",
+      "ids": [
+        "BGMPLAY"
+      ],
+      "title": "BGMPLAY track0-7 , songID 0-29 or 128-255 , volume0-127",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Plays built-in song (0-29) or user-made song (128-255) if one parameter entered. You can also specify the track number and volume as shown above. If in Write Program mode, you will need to execute BGMSTOP to quit song or it will keep playing after the program ends or is interrupted by button Select."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGMPLAY 3\n\n@LOOP\nIF BUTTON() THEN BGMSTOP:END\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSong plays until you press a button."
+        }
+      ],
+      "qr": "qr/bgmplay.png"
+    },
+    {
+      "id": "BGMPRG",
+      "ids": [
+        "BGMPRG"
+      ],
+      "title": "BGMPRG soundID224-255 , attack0-127 , delay0-127, sustain0-127 , release0-127 , \"string128or256characters\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "This expert-level function allows you to create a unique instrument sound via directly manipulatiting the bytes within a sound effect sample. The data that makes up the waveform of the sound effect is 64 or 128 bytes long (two hex characters each per byte, hence the 128 or 256 character parameter string). NOTE: Avoid using 0 for the release parameter as the sound tends to sustain indefinitily even when returning to the Petit Computer home screen."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "W1$=\"DA236456FF45A45EFF45A45EFF45A45E\"\n\nWAVE$=W1$+W1$+W1$+W1$\n'WAVE$=WAVE$+WAVE$\n'uncomment the above line for 128 byte sample\n\nBGMPRG 224,127,127,127,64,WAVE$\n\nBGMPLAY \":0@224T120O1\",\"CAGECAGE\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA rather dissonant melody is played."
+        }
+      ],
+      "qr": "qr/bgmprg.png"
+    },
+    {
+      "id": "BGMSET",
+      "ids": [
+        "BGMSET"
+      ],
+      "title": "BGMSET song128-255 , \"song setup string\" , \"musical notes\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Allows the user to create custom melodies by putting strings of musical notes together. 8 tracks of music can be played simultaneously for fairly complex musical arrangements."
+        },
+        {
+          "kind": "text",
+          "text": "The \"song setup string\" format:\n: 0-7 (track)\n@ 0-255 (instrument)\nT 1-512 (tempo)\nO 0-8 (octave)"
+        },
+        {
+          "kind": "text",
+          "text": "These need to be placed back-to back with no spaces (see example)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SETUP$=\":0@42T240O2\"\nMELODY$=\"CAFEFACE\"\n\nBGMSET 128,SETUP$,MELODY$\nBGMPLAY 128"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA short song is played."
+        }
+      ],
+      "qr": "qr/bgmset.png"
+    },
+    {
+      "id": "BGMSETD",
+      "ids": [
+        "BGMSETD"
+      ],
+      "title": "BGMSETD song 128-255, @label",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Very similar to BGMSET directly above (read it first), but the data is entered differently. Song data string and melody string are grouped into a @label then fed into the function. Observe the example below to see how it is done."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@SONG\nDATA \":0@42T240O2\"\nDATA \"CAFEFACE\"\nDATA 0\n\nBGMSETD 128,@SONG\nBGMPLAY 128"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA brief melody is played."
+        }
+      ],
+      "qr": "qr/bgmsetd.png"
+    },
+    {
+      "id": "BGMSETV",
+      "ids": [
+        "BGMSETV"
+      ],
+      "title": "BGMSETV track0-7 , mmlVariableID0-7, mmlVariableValue0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Normally, is impossible to insert numeric variables into character strings. But there is one exception in SmileBasic -- the mml variable. You can insert this variable into an mml (Music Macro Language) string by using the $ symbol followed bey a numberID 0-7. You can then assign it a value of 0-255. One way of doing this is to use the BGMSETV function. You designate the track it appears in, the number ID 0-7 (no $ used here), and then finally assign its value 0-255."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@SONG\nDATA \":0@7T160O2\"\nDATA \"[AEAG]$0\"\nDATA 0\n\nBGMSETD 128,@SONG\nBGMPLAY 128\n\nBGMSETV 0,0,4"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA melody loops 4 times as designated by the $0 variable whos value was assigned by BGMSETV"
+        }
+      ],
+      "qr": "qr/bgmsetv.png"
+    },
+    {
+      "id": "BGMSTOP",
+      "ids": [
+        "BGMSTOP"
+      ],
+      "title": "BGMSTOP track0-7 , fadeOutSeconds",
+      "description": [
+        {
+          "kind": "text",
+          "text": "If left blank BGMSTOP will simply silence any playing music. You can, however, specify the track number and add the number of seconds to fade to silence for added polish."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGMPLAY 3\nWAIT 60\nBGMSTOP 0,5"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSong plays for a second then gradually goes silent within 5 seconds ."
+        }
+      ],
+      "qr": "qr/bgmstop.png"
+    },
+    {
+      "id": "BGMVOL",
+      "ids": [
+        "BGMVOL"
+      ],
+      "title": "BGMVOL track0-7 , volume0-127",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Chooses the track number and then adjusts the volume -- 0 being mute, 127 being max."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGMPLAY 3\nWAIT 120\n? \"SHHH!!\"\nBGMVOL 0,32"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSong plays at full volume for a couple of seconds then quiets down."
+        }
+      ],
+      "qr": "qr/bgmvol.png"
+    },
+    {
+      "id": "BGOFS",
+      "ids": [
+        "BGOFS"
+      ],
+      "title": "BGOFS layer0-1, xCoordinate , yCoordinate , movementTime(1/60th secs)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Moves background tiles from their current position to the x,y coordinates you set. Note that these have to be the opposite +/- sign than what you'd normally expect. For instance, -50,0 moves the image right. The movementTime is the amount of time the image takes to make the move. Expect a large move distance and short time to create fast bg movement and vice-versa."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS:CLEAR\nBGFILL 0,0,0,12,6,33,9,0,0\nBGOFS 0,-100,-100,3*60\n\n@LOOP\nLOCATE 16,10\nPRINT BGCHK(0)\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nBackground moves down and to the right ."
+        }
+      ],
+      "qr": "qr/bgofs.png"
+    },
+    {
+      "id": "BGPAGE",
+      "ids": [
+        "BGPAGE"
+      ],
+      "title": "BGPAGE screen0-1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Can be used to specify which screen background tiles will to drawn to. 0 is top screen, 1 is bottom screen.\nUse PNLTYPE \"OFF\" every frame to clear the bottom screen for drawing."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGPAGE 1\nBGPUT 0,16,12,32,0,0,0\n\n@LOOP\nPNLTYPE \"OFF\"\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nBottom screen is blacked out and a 8x8 tile is drawn on it."
+        }
+      ],
+      "qr": "qr/bgpage.png"
+    },
+    {
+      "id": "BGPUT",
+      "ids": [
+        "BGPUT"
+      ],
+      "title": "BGPUT layer0-1 , xTile0-63 , yTile0-63 , bgTileId0-1023 , palette0-15 ,verticleRotation0-1 , horizontalRotation0-1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Places a background tile at the x,y coordinate (tile coordinates, not pixel!) specified in parameters 2 and 3. Rotation params 6 and 7 flip the tile around the y and y axis respectively. 0 is rotation off, 1 is rotation on."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGPUT 0,16,12,32,0,0,0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nPlaces a background tile at the middle of the top screen ."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "BGREAD",
+      "ids": [
+        "BGREAD"
+      ],
+      "title": "BGREAD(layer0-1, xTile0-63 ,yTile0-63), userVariable , userVariable , userVariable , userVariable",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Simple:\nGets info from a tile and puts the data into 4 variables.\nDetailed:\nGive this function the layer and x,y tile coordinates of a bg tile in the parenthesis and it will write the bgID, palette number, and horizonal and vertical rotation to 4 variables you choose after the parenthesis."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BGPUT 0,16,12,33,2,0,1\n\nBGREAD(0,16,12),ID,PAL,RH,RV\n\nPRINT ID,PAL,RH,RV"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "33 2 0 1"
+        }
+      ],
+      "qr": "qr/bgread.png"
+    },
+    {
+      "id": "BREPEAT",
+      "ids": [
+        "BREPEAT"
+      ],
+      "title": "BREPEAT buttonID , initialTime , repeatIntervalTime",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Allows a held button to repeat in a timed manner. 2nd parameter is the 1/60th second ticks before the repeating starts.\n3rd parameter is the time in between repeats. Button ID codes are different values than the BUTTON() function:\n0=up, 1=down, 2=left, 3=right, 4=A, 5=B, 6=X, 7=Y, 8=L, 9=R, 10=Start"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BREPEAT 4,25,15\n\n@LOOP\nPRINT \"HOLD A PLEASE\"\nIF BUTTON(1)==16 THEN PRINT \"A IS PULSING\"\nVSYNC 1\nCLS\n\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "PLEASE HOLD A\nA IS PULSING\n'2ND LINE FLASHES AS KEY AUTO-REPEATS"
+        }
+      ],
+      "qr": "qr/brepeat.png"
+    },
+    {
+      "id": "BTRIG",
+      "ids": [
+        "BTRIG"
+      ],
+      "title": "BTRIG()",
+      "description": [
+        {
+          "kind": "text",
+          "text": "No parameters for this function. It simply returns the button code* the moment it is pressed.\nUse VSYNC 1 to register the value with the CPU.\n*Check the below function, BUTTON(), for button codes."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPRINT BTRIG()\nCLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nPrints the button code values instantly as they are pressed."
+        }
+      ],
+      "qr": "qr/btrig.png"
+    },
+    {
+      "id": "BUTTON",
+      "ids": [
+        "BUTTON"
+      ],
+      "title": "BUTTON(mode0-3)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the button code value in different ways depending on the mode:"
+        },
+        {
+          "kind": "text",
+          "text": "mode 0 or empty ( ) is Held (returns button code every frame) mode 1 is Repeat Mode (see BREPEAT) mode 2 is Instant Press (returns button code for 1 frame) mode 3 is Instant Release (returns button code for 1 frame)"
+        },
+        {
+          "kind": "text",
+          "text": "Button codes:\n1=up, 2=down, 4=left, 8=right, 16=A, 32=B, 64=X, 128=Y, 256=L, 512=R, 1024=Start"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nIF (BUTTON() AND 16) THEN PRINT \"A PRESSED\"\n'note: use the (button() and X) format above to allow multiple      buttons\n'to be read at the same time\nVSYNC 1\nCLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "A PRESSED"
+        }
+      ],
+      "qr": "qr/button.png"
+    },
+    {
+      "id": "CANCEL",
+      "ids": [
+        "CANCEL"
+      ],
+      "title": "CANCEL",
+      "description": [
+        {
+          "kind": "text",
+          "text": "A numeric constant that is always valued at -1."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SELECTION = -1\nIF SELECTION == CANCEL THEN PRINT \"CANCELED\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "CANCELED"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "CHKCHR",
+      "ids": [
+        "CHKCHR"
+      ],
+      "title": "CHKCHR(x0-32 , y0-23)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "When given the x,y text coordinate, the function will return the character code of the character located there."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LOCATE 20,15\nPRINT \"!\"\n\nPRINT \"CHAR VALUE IS \";CHKCHR(20,15)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "CHAR VALUE IS 33"
+        }
+      ],
+      "qr": "qr/chkchr.png"
+    },
+    {
+      "id": "CHR$",
+      "ids": [
+        "CHR$"
+      ],
+      "title": "CHR$(0-255)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the character that belongs to a given character code (0-255)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT CHR$(76);"
+        },
+        {
+          "kind": "code",
+          "text": "CHR$(79);"
+        },
+        {
+          "kind": "code",
+          "text": "CHR$(76);"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "LOL"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "CHRINIT",
+      "ids": [
+        "CHRINIT"
+      ],
+      "title": "CHRINIT \"BGU0-3 or SPU0-7\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Initializes the background tile memory banks or sprite memory banks for user customization.\nSee CHRSET for further instructions."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "CHRINIT \"BGU0\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nNothing. Needs CHRSET and a drawing function to be useful."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "CHRREAD",
+      "ids": [
+        "CHRREAD"
+      ],
+      "title": "CHRREAD(\"BGU0-3 or SPU0-7\" , tileOrSpriteNumber), userString$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Reads a user (or default) sprite/bg tile and writes the pixel data (8x8 or 64 total characters) to a string. Each character in the string represents a pixel's color that ranges from 0-16 (specifically represented by 0-F hexadecimal). Look at the example for an idea on how it works."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "CHRREAD(\"BGU0\",42),TILE$\n\nPRINT TILE$\n\nBGPUT 0,15,15,42,0,0,0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA long number string that takes up two rows (64 characters).\nThe tile the data represents is also displayed in the middle of the screen ."
+        }
+      ],
+      "qr": "qr/chrread.png"
+    },
+    {
+      "id": "CHRSET",
+      "ids": [
+        "CHRSET"
+      ],
+      "title": "CHRSET \"BGU0-3 or SPU0-7\" , tileOrSpriteNumber , \"exactly64characters0-F\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "After using the CHRINIT function, you can viually customize a background/sprite tile. Pick a BGU or SPU memory bank, assign a tile/sprite number, and finally create a 64 character long string that stores the tile's pixel colors. Each character represents the 0-F hexadecimal (0-16 value) color of the pixel. Although the tiles are shown on the screen as 8x8, the pixels are arranged 1x64 in the string. (The example shown, TILE$, appears to only use an 8 character string, but it is repeated 8 times by multiplication.)"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "CHRINIT \"BGU0\"\n\nTILE$=\"AA33DD22\"*8\n\nCHRSET \"BGU0\",42 ,TILE$\n\nBGPUT 0,15,15,42,0,0,0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA striped, 4 color custom tile in the middle of the top screen."
+        }
+      ],
+      "qr": "qr/chrset.png"
+    },
+    {
+      "id": "CLEAR",
+      "ids": [
+        "CLEAR"
+      ],
+      "title": "CLEAR",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Clears out variable and system memory. Good idea to use this at the beginning of a program."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "X=5:Y=25\nCLEAR\nPRINT X,Y"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "0  0"
+        }
+      ],
+      "qr": "qr/clear.png"
+    },
+    {
+      "id": "CLS",
+      "ids": [
+        "CLS"
+      ],
+      "title": "CLS",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Clears outs any text on the screen."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"YOU DON'T WANT TO SEE THIS\"\nWAIT 60:CLS"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nAfter one second, text disappears."
+        }
+      ],
+      "qr": "qr/cls.png"
+    },
+    {
+      "id": "COLINIT",
+      "ids": [
+        "COLINIT"
+      ],
+      "title": "COLINIT \"BGorSPorGRP\", colorNumber0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Restores a color's RGB values to default values. This function does not need to be called to use COLSET.\nBG=background SP=sprite GRP=graphics"
+        },
+        {
+          "kind": "text",
+          "text": "The example shows the sample color being changed to FF,00,FF (255,0,255) and changed back to default by\nCOLINIT."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "COLSET \"GRP\",1,\"FF00FF\"\nCOLINIT \"GRP\",1\nCOLREAD(\"GRP\",1),R,G,B\n\nPRINT R,G,B"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "58 57 58"
+        }
+      ],
+      "qr": "qr/colinit.png"
+    },
+    {
+      "id": "COLOR",
+      "ids": [
+        "COLOR"
+      ],
+      "title": "COLOR textColor0-16 , bgColor0-16",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Changes the text and background (not the whole screen) color. You can skip the background color and it will default to transparent value 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "COLOR 13,10\nPRINT \"COLORS ARE NICE\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nRed text with blue background."
+        }
+      ],
+      "qr": "qr/color.png"
+    },
+    {
+      "id": "COLREAD",
+      "ids": [
+        "COLREAD"
+      ],
+      "title": "COLREAD (\"BGorSPorGRP\", colorNumber0-255), userVariable, userVariable, userVariable",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Reads the color data from the color bank (BG,SP or GRP) and colorNumber specified and writes the Red, Green, and Blue value to the 3 userVariables respectively."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "COLREAD(\"GRP\",1),R,G,B\nPRINT R,G,B"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "58 57 58"
+        }
+      ],
+      "qr": "qr/colread.png"
+    },
+    {
+      "id": "COLSET",
+      "ids": [
+        "COLSET"
+      ],
+      "title": "COLSET \"BGorSPorGRP\", colorNumber0-255 , \"RRGGBB\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Choose a color bank (BG,SP or GRP) and colorNumber, then define its color in the format \"RRGGBB\". These are hexadecimal values, so each color (in order: red, green, blue) is 00-FF (translation: 0-255).\nColor Banks: BG=background SP=sprite GRP=graphics"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "COLSET \"GRP\",1,\"FF00FF\"\nGFILL 0,0,50,50,1"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA magenta box in the upper-left corner of the top screen."
+        }
+      ],
+      "qr": "qr/colset.png"
+    },
+    {
+      "id": "CONT",
+      "ids": [
+        "CONT"
+      ],
+      "title": "CONT",
+      "description": [
+        {
+          "kind": "text",
+          "text": "A Run-Mode only command that resumes a program after an interruption (such as pressing the Select button).\nDoes not work in Gallery mode or Edit mode (will error if you place it within a program) . Also will not work if program has ended even if in Run-Mode."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "CONT"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nProgram resumes."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "COS",
+      "ids": [
+        "COS"
+      ],
+      "title": "COS(radians)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Takes degrees in radians and returns the result."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT COS( PI() / 3 )"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "0.5"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "CSRX",
+      "ids": [
+        "CSRX"
+      ],
+      "title": "CSRX",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that returns the x position of the text cursor (in tile coordinates)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LOCATE 5,10"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT CSRX"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "5"
+        }
+      ],
+      "qr": "qr/csrx.png"
+    },
+    {
+      "id": "CSRY",
+      "ids": [
+        "CSRY"
+      ],
+      "title": "",
+      "description": [
+        {
+          "kind": "text",
+          "text": "CSRY\nSystem variable that returns the y position of the text cursor (in tile coordinates)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LOCATE 5,10"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT CSRY"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "10"
+        }
+      ],
+      "qr": "qr/csry.png"
+    },
+    {
+      "id": "DATA",
+      "ids": [
+        "DATA"
+      ],
+      "title": "DATA numberOrString ,numberOrString ,numberOrString , . . .",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Stores number or string data to be assigned to variables by the READ command."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "DIM ARRAY(10)\n\nDATA 9,0,0,0,1\nDATA 3,7,37,8,42\n\nFOR I=0 TO 9\nREAD ARRAY(I)\nNEXT I\n\nFOR I=0 TO 9\nPRINT ARRAY(I);\" \";\nNEXT I"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "9 0 0 0 1 3 7 37 8 42"
+        }
+      ],
+      "qr": "qr/data.png"
+    },
+    {
+      "id": "DATE$",
+      "ids": [
+        "DATE$"
+      ],
+      "title": "DATE$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "A system variable (of string type) that shows the current date in the format yyyy/mm/dd."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT DATE$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "2012/08/09"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "DEG",
+      "ids": [
+        "DEG"
+      ],
+      "title": "DEG(radians)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Takes the degrees in radians and converts it into conventional degrees (0-359). You can choose a radian larger than 2π, however, and it will return an angle larger than 360."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT DEG( PI()/2 )"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "89.986"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "DELETE",
+      "ids": [
+        "DELETE"
+      ],
+      "title": "DELETE \"filename\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Deletes the file specifed in the parameter. You cannot delete the sample files included with Petit Computer.\nCan be used in Edit Mode or Run Mode."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "DELETE \"EXAMPLE\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA confirmation screen asking if you wish to delete the file."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "DIM",
+      "ids": [
+        "DIM"
+      ],
+      "title": "DIM arrayName(maxElements , maxElements)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Declares an array (a group of data with a common name). Arrays in SmileBasic can be one or two dimensions and can be strings or numbers but not mixed. The parameters of the array are the max number of elements but you cannot use the max number. For example, in DIM array(10) you cannot assign array(10)=42. It can only be array(0-9)."
+        },
+        {
+          "kind": "text",
+          "text": "In short:\narray(0)=42 /good\narray(9)=42 /good\narray(10)=42 /bad!"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "DIM ARRAY(2,2)\n\nDATA 3,4,2,5\nREAD  ARRAY(0,0) ,"
+        },
+        {
+          "kind": "code",
+          "text": "ARRAY(0,1) ,"
+        },
+        {
+          "kind": "code",
+          "text": "ARRAY(1,0) ,"
+        },
+        {
+          "kind": "code",
+          "text": "ARRAY(1,1)"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT"
+        },
+        {
+          "kind": "code",
+          "text": "ARRAY(0,0) ,"
+        },
+        {
+          "kind": "code",
+          "text": "ARRAY(0,1) ,"
+        },
+        {
+          "kind": "code",
+          "text": "ARRAY(1,0) ,"
+        },
+        {
+          "kind": "code",
+          "text": "ARRAY(1,1)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "3  4  2  5"
+        }
+      ],
+      "qr": "qr/dim.png"
+    },
+    {
+      "id": "DTREAD",
+      "ids": [
+        "DTREAD"
+      ],
+      "title": "DTREAD(DATE$), userVariable, userVariable, userVariable",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Reads the DATE$ string and writes the year, month, and day to three variables of your choosing."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "DTREAD(DATE$),Y,M,D"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT Y,M,D"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "2012  8  9"
+        }
+      ],
+      "qr": "qr/dtread.png"
+    },
+    {
+      "id": "ELSE",
+      "ids": [
+        "ELSE"
+      ],
+      "title": "ELSE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Part of the IF THEN ELSE branch statement of SmileBasic. What comes after ELSE occurs if the IF condition is FALSE (or 0).\nMust be on the same line as IF and THEN."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ANSWER=42\nPRINT \"42? THE ANSWER?\"\nIF ANSWER != 42 THEN PRINT \"NO? HEARESAY!\" ELSE PRINT \"OF COURSE      IT IS :)\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "42? THE ANSWER?"
+        },
+        {
+          "kind": "code",
+          "text": "OF COURSE IT IS :)"
+        }
+      ],
+      "qr": "qr/else.png"
+    },
+    {
+      "id": "END",
+      "ids": [
+        "END"
+      ],
+      "title": "END",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Ends the program if called."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"PRESS A TO END\""
+        },
+        {
+          "kind": "code",
+          "text": "@LOOP\nIF BUTTON()==16 THEN END\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "PRESS A TO END"
+        },
+        {
+          "kind": "code",
+          "text": "OK"
+        }
+      ],
+      "qr": "qr/end.png"
+    },
+    {
+      "id": "ERL",
+      "ids": [
+        "ERL"
+      ],
+      "title": "ERL",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that holds the line number where the last known error occured.\nWill be 0 if no error record."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT ERL"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "4"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "ERR",
+      "ids": [
+        "ERR"
+      ],
+      "title": "ERR",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that holds the error number of the last known error.\nWill be 0 if no error record."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT ERR"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "1"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "EXEC",
+      "ids": [
+        "EXEC"
+      ],
+      "title": "EXEC \"filename\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Can start a different program from within a program."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "EXEC \"POKEMON\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nCannot locate file."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "EXP",
+      "ids": [
+        "EXP"
+      ],
+      "title": "EXP(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Takes the natural number e (about 2.718) to the requested power."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT EXP(2)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "7.389"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "FALSE",
+      "ids": [
+        "FALSE"
+      ],
+      "title": "FALSE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "A named constant that has a value of 0. The logical opposite of TRUE (which is 1).\nThe ! operator in the example means \"opposite of\"."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT TRUE,!TRUE,FALSE,!FALSE"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "1 0 0 1"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "FILES",
+      "ids": [
+        "FILES"
+      ],
+      "title": "FILES \"PRGorMEMorCOLorGRPorSCRorCHR\" (all optional)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Run Mode only. This command will produce a full list of programs and resource files if left blank. You can also specify a certain type of file as shown in the bolded type above."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "FILES"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA full list of all programs and resource files will be produced."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "FLOOR",
+      "ids": [
+        "FLOOR"
+      ],
+      "title": "FLOOR(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Rounds down to the nearest whole number."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT FLOOR(3.999)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "3"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "FOR",
+      "ids": [
+        "FOR"
+      ],
+      "title": "FOR",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Part of the FOR TO STEP NEXT loop structure which is used to repeat a section of code a certain number of times."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "FOR I=0 TO 10\nPRINT I;\nNEXT I"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "012345678910"
+        }
+      ],
+      "qr": "qr/for.png"
+    },
+    {
+      "id": "FREEMEM",
+      "ids": [
+        "FREEMEM"
+      ],
+      "title": "FREEMEM",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that shows how much disk space in KBytes you have left for your homebrew creations (in reserved space on the DSi--not SDcard). You have about 1024 KBytes to start with and will dwindle as your collection grows. You can offload games to the SD card to make more space, but they are not accessible there. The only way to load them back onto the DSi is to convert the .PTC files into QR codes and scan them back in."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT FREEMEM"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "1023"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "FREEVAR",
+      "ids": [
+        "FREEVAR"
+      ],
+      "title": "FREEVAR",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that shows how many variables you have left to use in your program. You have 2047 to begin with and arrays of any size only count as one variable."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT FREEVAR"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "2047"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "FUNCNO",
+      "ids": [
+        "FUNCNO"
+      ],
+      "title": "FUNCNO",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that shows which of the 5 function tabs are being pressed on the touch panel. The values are 0-5 with 0 meaning not pressed.\nThese 1-5 values only last for one frame before returning to 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"PRESS 1 OF THE FIVE TABS AT TOP OF TOUCH PANEL\"\n\n@LOOP\nIF FUNCNO > 0 THEN PRINT FUNCNO\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "PRESS 1 OF THE FIVE TABS AT TOP\nOF TOUCH PANEL"
+        },
+        {
+          "kind": "code",
+          "text": "3"
+        },
+        {
+          "kind": "code",
+          "text": "2"
+        }
+      ],
+      "qr": "qr/funcno.png"
+    },
+    {
+      "id": "GBOX",
+      "ids": [
+        "GBOX"
+      ],
+      "title": "GBOX",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Simply draws a rectangle based on top left and botton right corner coordinates. Defaults to GCOLOR if left blank."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GBOX 20,20,70,70,12"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA small yellow square ."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "GCIRCLE",
+      "ids": [
+        "GCIRCLE"
+      ],
+      "title": "GCIRCLE xCoordinate0-255 , yCoordinate0-191 , radius , color0-255 , startAngle0-360 , endAngle0-360",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Draws an un-filled circle."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GCIRCLE 128,96,95,6,0,360"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA large blue circle in the middle of the screen."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "GCLS",
+      "ids": [
+        "GCLS"
+      ],
+      "title": "GCLS color0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Clears the screen of drawing functions like GCIRCLE, GLINE and the like. You can optionally add a color number as a parameter and the screen's background will become that solid color. Try color 4 for a nice Commodore 64 look. :)"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GLINE 10,10,150,150,13"
+        },
+        {
+          "kind": "code",
+          "text": "WAIT 60"
+        },
+        {
+          "kind": "code",
+          "text": "GCLS 4"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nScreen is cleared of graphics then the background assumes a nostalgic shade of blue ."
+        }
+      ],
+      "qr": "qr/gcls.png"
+    },
+    {
+      "id": "GCOLOR",
+      "ids": [
+        "GCOLOR"
+      ],
+      "title": "GCOLOR color0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Designates a drawing color for graphics."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GCOLOR 4\nGFILL 10,10,150,150"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "A blue box."
+        }
+      ],
+      "qr": "qr/gcolor.png"
+    },
+    {
+      "id": "GCOPY",
+      "ids": [
+        "GCOPY"
+      ],
+      "title": "GCOPY page0-3, topLeftX0-255, topLeftY0-191 , bottomRightX0-255 , bottomRightY0-191 , destinationX0-255 , destinationY0-192 , copyTransparentTRUEorFALSE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Copys the drawing graphics (GFILL, GCIRLE, etc.) to a new destination."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\nGFILL 20,20,70,70,12\nWAIT 30\nGCOPY 0,20,20,70,70,100,0,TRUE"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nTwo small yellow squares side-by-side."
+        }
+      ],
+      "qr": "qr/gcopy.png"
+    },
+    {
+      "id": "GDRAWMD",
+      "ids": [
+        "GDRAWMD"
+      ],
+      "title": "GDRAWMD TRUEorFALSE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Called XOR drawing mode. When this is enabled, you can erase graphics by drawing over the image with the same image in the same location.\nThis is faster than other forms of erasure due to the magic of bitwise arithmatic."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\nGDRAWMD TRUE\nGFILL 20,20,70,70,12\nWAIT 30\nGFILL 20,20,70,70,12"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nYellow square, then disappears ."
+        }
+      ],
+      "qr": "qr/gdrawmd.png"
+    },
+    {
+      "id": "GFILL",
+      "ids": [
+        "GFILL"
+      ],
+      "title": "GFILL topLeftX0-255, topLeftY0-191 , bottomRightX0-255 , bottomRightY0-191 , color0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Simply draws a filled rectangle based on top left and botton right corner coordinates. Defaults to GCOLOR if left blank."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GFILL 20,20,70,70,12"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA small, solid yellow square ."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "GLINE",
+      "ids": [
+        "GLINE"
+      ],
+      "title": "GLINE startX0-255 , startY0-191 , endX0-255 , endY0-191 , color0255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Draws a line based on start and end point coordinates. Defaults to GCOLOR if left blank."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GLINE 20,20,150,150,12"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA yellow diagonal line."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "GOSUB",
+      "ids": [
+        "GOSUB"
+      ],
+      "title": "GOSUB @label or text variable",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Jumps the program to a subroutine (block of code) that is identified by the @label name. When finished with the subroutine, the program resumes where it left off."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GOSUB @HERE\n\nPRINT \"WORLD\"\n\nEND\n\n@HERE\nPRINT \"HELLO\"\nRETURN"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "HELLO\nWORLD"
+        }
+      ],
+      "qr": "qr/gosub.png"
+    },
+    {
+      "id": "GOTO",
+      "ids": [
+        "GOTO"
+      ],
+      "title": "GOTO @label",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Jumps to the part of a program that you specify with a label. ( @whatever )."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@HERE\nPRINT RND(42)\nGOTO @HERE"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nRandom numbers coming really fast at you . (Press Select to abort)"
+        }
+      ],
+      "qr": "qr/goto.png"
+    },
+    {
+      "id": "GPAGE",
+      "ids": [
+        "GPAGE"
+      ],
+      "title": "GPAGE screen0-1 , drawPage0-3 , displayPage0-3",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Unique images can be drawn to four different screen pages (screen buffers). You can then call them into view by changing the 2nd and 3rd parameter -- warning: keep them the same number to avoid poor results! See example."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "'draw to gpage\nFOR I=0 TO 3\nGPAGE 0,I,I\nGFILL I*10,I*10,100,100,I+5\nNEXT I\n\n'view pages\nFOR I=0 TO 3\nGPAGE 0,I,I\nWAIT 30\nNEXT I"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nFour different colored squares are displayed sequentially ."
+        }
+      ],
+      "qr": "qr/gpage.png"
+    },
+    {
+      "id": "GPAINT",
+      "ids": [
+        "GPAINT"
+      ],
+      "title": "GPAINT x0-255 , y0-191 , fillColor0-255 , borderColor0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Pick a point on the screen and this function will fill in the same color region. Works simiar to the \"bucket fill\" tool in image editors such as msPaint and GIMP. Cannot work with the GDRAWMD function (XOR mode)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GCIRCLE 128,96,75,13,0,360\nWAIT 30\nGPAINT 128,96,13"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nAn empty circle is drawn then it is filled in with a solid color."
+        }
+      ],
+      "qr": "qr/gpaint.png"
+    },
+    {
+      "id": "GPSET",
+      "ids": [
+        "GPSET"
+      ],
+      "title": "GPSET x0-255 , y0-191 , color0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Draws a colored dot."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GPSET 100,100,12"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA colored dot."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "GPRIO",
+      "ids": [
+        "GPRIO"
+      ],
+      "title": "GPRIO priority0-3",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Adjusts the order in which graphics (lines, circles, squares, etc.) are drawn in relation to other visual elements in the game. 0 is highest (in front of everything) 3 is lowest\n(behind everything)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\n\nGFILL 0,0,100,100,5\nBGFILL 0,0,0,20,20,56,0,0,0\nLOCATE 0,23:PRINT \"Graphics behind BG\"\n\nWAIT 120:ACLS\nGPRIO 0\n\nGFILL 0,0,100,100,5\nBGFILL 0,0,0,20,20,56,0,0,0\nLOCATE 0,23:PRINT \"Graphics in front of BG\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nFirst, background is drawn in front of graphics, then the graphics (solid square) gets drawn in front"
+        }
+      ],
+      "qr": "qr/gprio.png"
+    },
+    {
+      "id": "GPUTCHR",
+      "ids": [
+        "GPUTCHR"
+      ],
+      "title": "GPUTCHR x0-255 , y0-191 , \"BGU0-3 or SPU0-7\" , characterNumber , paletteNumber1-15, scale(1,2,4,8)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Takes a background or sprite (\"BGU0-3 or SPU0-7\") tile and writes over it with a solid color. Then you can place it on the screen at x,y coordinates."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GPUTCHR 100,100,\"BGU0\",1,5,1"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA small square tile."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "GSPOIT",
+      "ids": [
+        "GSPOIT"
+      ],
+      "title": "GSPOIT(x0-255 , y0-191)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Checks for the color at the x,y location. Returns the 0-255 color value."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "GPSET 32,32,34\nPRINT GSPOIT(32,32)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "34"
+        }
+      ],
+      "qr": "qr/gspoit.png"
+    },
+    {
+      "id": "HEX$",
+      "ids": [
+        "HEX$"
+      ],
+      "title": "HEX$(number, decimal(optional)1-5)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the hex value of a number in the form of a string."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT HEX$(255)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "FF"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "ICONCHK",
+      "ids": [
+        "ICONCHK"
+      ],
+      "title": "ICONCHK( )",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Checks if user has touched an icon on the bottom-right of the keyboard. These are numbered 0-3 and that same value will be returned the instant one is pressed for 1 frame only (none pressed is -1). To \"catch\" that return value, you must use a loop with vsync 1. The example below will demonstrate how this is done."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"PLEASE, JUST TAP AN ICON ON THE BOTTOM RIGHT CORNER.\"\n\nFOR X=0 TO 3\nICONSET X,X\nNEXT X"
+        },
+        {
+          "kind": "code",
+          "text": "@LOOP"
+        },
+        {
+          "kind": "code",
+          "text": "IF ICONCHK() > -1 THEN PRINT ICONCHK()\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe number of the icon 0-3 wil l be displayed every time an icon is touched."
+        }
+      ],
+      "qr": "qr/iconchk.png"
+    },
+    {
+      "id": "ICONCLR",
+      "ids": [
+        "ICONCLR"
+      ],
+      "title": "ICONCLR iconNumber0-3",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Clears the keyboard icon you specify."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"LOOK AT BOTTOM RIGHT CORNER OF TOUCH PANEL.\"\n\nFOR X=0 TO 3\nICONSET X,X\nNEXT X\n\nFOR X=0 TO 3\nWAIT 60\nICONCLR X\nNEXT X"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe keyboard icons slowly disappear one-by-one."
+        }
+      ],
+      "qr": "qr/iconclr.png"
+    },
+    {
+      "id": "ICONPAGE",
+      "ids": [
+        "ICONPAGE",
+        "ICONPMAX",
+        "ICONPUSE"
+      ],
+      "title": "ICONPAGE, ICONPMAX, ICONPUSE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Writable system variables. These variables are used to create extra sets (or pages -- 4 per page) of icons for use on the bottom-right of the touch panel. First, enable the page feature by setting ICONPUSE to TRUE. Secondly, set the max page number with ICONPMAX. Note that the total number of pages will be one more than this number (ex. 0-3 pages would be 4 total). Third, set the initial page value with ICONPAGE. It will default to 0 if ignored. This ICONPAGE value is also changed with the user pressing the up/down buttons on the touchpad and can usually just be left alone."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ICONPUSE=TRUE\nICONPMAX=15\nICONPAGE=0\n\n@LOOP\nFOR I=0 TO 3\nP=ICONPAGE\nICONSET I,P*4+I\nNEXT\n\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSixteen sets of icons can be scrolled through with the arrow buttons to the left of the icons."
+        }
+      ],
+      "qr": "qr/iconpage.png"
+    },
+    {
+      "id": "ICONSET",
+      "ids": [
+        "ICONSET"
+      ],
+      "title": "ICONSET iconID0-3 , iconImage0-63",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Sets alternate touch input icons for the bottom-right of touch panel. There are four icons available and have an ID of 0-3.\nUse ICONCHK and a loop to check for when they are pressed."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"PLEASE, JUST TAP AN ICON ON THE BOTTOM RIGHT CORNER.\"\n\nFOR X=0 TO 3\nICONSET X,X\nNEXT X"
+        },
+        {
+          "kind": "code",
+          "text": "@LOOP"
+        },
+        {
+          "kind": "code",
+          "text": "IF ICONCHK() > -1 THEN PRINT ICONCHK()\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nTouch icons appear in the bottom-right of touch panel. Shows icon ID 0-3 when tapped."
+        }
+      ],
+      "qr": "qr/iconset.png"
+    },
+    {
+      "id": "IF",
+      "ids": [
+        "IF"
+      ],
+      "title": "IF",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Part of the IF THEN branch statement of SmileBasic. What comes after THEN is executed if the IF condition is met. If the IF condition is not met, then nothing happens. (the != in the example means \"not equal to\")."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ANSWER=9000\nPRINT \"42? THE ANSWER?\"\nIF ANSWER != 42 THEN PRINT \"NO? HEARESAY!\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "42? THE ANSWER?"
+        },
+        {
+          "kind": "code",
+          "text": "NO? HEARESAY!"
+        }
+      ],
+      "qr": "qr/if.png"
+    },
+    {
+      "id": "INKEY$",
+      "ids": [
+        "INKEY$"
+      ],
+      "title": "INKEY$( )",
+      "description": [
+        {
+          "kind": "text",
+          "text": "A function that returns the single character that the user is pressing on the touch keyboard. Outputs \"\" when no key touched.\nNeeds a loop and vsync to function properly."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nIF TCHTIME==1 THEN PRINT INKEY$()\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe keys you press appear as you type them."
+        }
+      ],
+      "qr": "qr/inkey.png"
+    },
+    {
+      "id": "INPUT",
+      "ids": [
+        "INPUT"
+      ],
+      "title": "INPUT \"string\" ; numberOrString$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Use the first parameter to query the user for input. Then their input is stored in the second parameter for you to use in the program."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "INPUT \"ENTER A NUMBER\";G\nPRINT \"YOU ENTERED\",G\nINPUT \"ENTER SOME TEXT\";S$\nPRINT \"YOU ENTERED\",S$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "ENTER A NUMBER?\n67\nYOU ENTERED 67"
+        },
+        {
+          "kind": "code",
+          "text": "ENTER SOME TEXT?\nCOME AGAIN?\nYOU ENTERED COME AGAIN?"
+        }
+      ],
+      "qr": "qr/input.png"
+    },
+    {
+      "id": "INSTR",
+      "ids": [
+        "INSTR"
+      ],
+      "title": "INSTR(\"largerString\",\"smallString\")",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Checks inside the larger first string for the start position of the smaller second string. Returns the position value.\n-1 is returned if nothing found."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "P=INSTR(\"YOU CANT FIND ME\",\"FIND\")\nPRINT P"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "9"
+        }
+      ],
+      "qr": "qr/instr.png"
+    },
+    {
+      "id": "KEY",
+      "ids": [
+        "KEY"
+      ],
+      "title": "KEY number1-5 , \"stringUpTo256characters\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Changes one of the function keys at the top of the touch panel. The 1st 4 characters of the string you enter will be displayed on the key, but the entire string will be entered when pressed. Useful for creating convenient hot-keys."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "KEY 1,\"ACLS:CLEAR:BGMSTOP\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nChanges 1st function key to ACLS. Will print"
+        },
+        {
+          "kind": "code",
+          "text": "ACLS:CLEAR:BGMSTOP"
+        },
+        {
+          "kind": "text",
+          "text": "when pressed."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "KEYBOARD",
+      "ids": [
+        "KEYBOARD"
+      ],
+      "title": "KEYBOARD",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that shows the current character value of the key pressed. 0 is reported when nothing is pressed."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nIF KEYBOARD THEN PRINT KEYBOARD\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nPrints the character number of the keys you press as you type."
+        }
+      ],
+      "qr": "qr/keyboard.png"
+    },
+    {
+      "id": "LEFT$",
+      "ids": [
+        "LEFT$"
+      ],
+      "title": "LEFT$(\"string\", number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Extracts the number of characters in the 2nd parameter from the left side of the string and returns the string."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "S$=LEFT$(\"PWNIFICATION\",3)\nPRINT S$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "PWN"
+        }
+      ],
+      "qr": "qr/left.png"
+    },
+    {
+      "id": "LEN",
+      "ids": [
+        "LEN"
+      ],
+      "title": "LEN(\"string\")",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the length in characters of the string."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT LEN(\"THIS IS A CLOWN FUNCTION BRO\")"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "28"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "LINPUT",
+      "ids": [
+        "LINPUT"
+      ],
+      "title": "LINPUT \"string\"; string$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Stores user-entered text in a string variable. Much like INPUT except it can only accept strings -- although a greater variety of characters like \",\" can be used."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LINPUT \"ENTER SOME TEXT\";S$\nPRINT \"YOU ENTERED\",S$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "ENTER SOME TEXT\nLOL\nYOU ENTERED LOL"
+        }
+      ],
+      "qr": "qr/linput.png"
+    },
+    {
+      "id": "LIST",
+      "ids": [
+        "LIST"
+      ],
+      "title": "LIST lineNumberOr@label",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Run mode only. You can jump to the line number or label inside a program with this command."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LIST 45"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nJumps to line 45 in your program (can't do this in edit mode)."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "LOAD",
+      "ids": [
+        "LOAD"
+      ],
+      "title": "LOAD \"resource:filename\" , TRUEorFALSE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Loads a resource or program (\"resource:filename\"). Optionally enter FALSE as a 2nd parameter if you don't want the confirmation dialog box to appear."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LOAD \"MEM:MYSAVE\",FALSE"
+        },
+        {
+          "kind": "code",
+          "text": "LOAD \"MYGAME\",FALSE"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe files are loaded without a dialog box prompt."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "LOCATE",
+      "ids": [
+        "LOCATE"
+      ],
+      "title": "LOCATE x0-31 , y0-23",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Moves curser to the tile position specified to enter text at that location."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LOCATE 12,12"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT \"THE CENTER\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "THE CENTER"
+        }
+      ],
+      "qr": "qr/locate.png"
+    },
+    {
+      "id": "LOG",
+      "ids": [
+        "LOG"
+      ],
+      "title": "LOG(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the natural logarithm of the number."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT LOG(100)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "4.605"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "MAINCNTL",
+      "ids": [
+        "MAINCNTL"
+      ],
+      "title": "MAINCNTL",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that shows the amount of frames (1/60th of second) elapsed since the program started. At about 145 minutes this variable becomes too large (> 524287) for the integer max and has to reset to 0. This is an important thing to take into account if you have game logic that relies on this variable. See MAINCNTH for a workaround."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPRINT MAINCNTL\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nNumber rapidly counts up."
+        }
+      ],
+      "qr": "qr/maincntl.png"
+    },
+    {
+      "id": "MAINCNTH",
+      "ids": [
+        "MAINCNTH"
+      ],
+      "title": "MAINCNTH",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that counts the number of times MAINCNTL wraps-around after it maxes out at 524287."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPRINT MAINCNTH\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nStarts at 0 then increases by 1 about every 145 minutes. Should wrap around to 0 in about 145 years."
+        }
+      ],
+      "qr": "qr/maincnth.png"
+    },
+    {
+      "id": "MEM$",
+      "ids": [
+        "MEM$"
+      ],
+      "title": "MEM$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Writable system variable (limit 256 characters). When the command SAVE \"MEM:filename\" is used the string written to MEM$ is saved with it. Afterwards, when\nLOAD \"MEM:filename\" is used, the MEM$ variable will contain the saved string for you to use."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"RUN THIS PROGRAM TWICE FOR MEM$ SAVE DEMO\"\nSYSBEEP=0\nLOAD \"MEM:SAVE1\",0\nPRINT MEM$\nMEM$=\"THIS IS YOUR SAVED TEXT. PLEASE, JUST RELAX AND ENJOY IT.\"\nSAVE \"MEM:SAVE1\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nFirst time run:"
+        },
+        {
+          "kind": "code",
+          "text": "RUN THIS PROGRAM TWICE FOR MEM$ SAVE DEMO"
+        },
+        {
+          "kind": "text",
+          "text": "Second time run:"
+        },
+        {
+          "kind": "code",
+          "text": "RUN THIS PROGRAM TWICE FOR MEM$ SAVE DEMO"
+        },
+        {
+          "kind": "code",
+          "text": "THIS IS YOUR SAVED TEXT. PLEASE, JUST RELAX AND ENJOY IT."
+        }
+      ],
+      "qr": "qr/mem.png"
+    },
+    {
+      "id": "MID$",
+      "ids": [
+        "MID$"
+      ],
+      "title": "MID$(\"string\", startingPositionNumber , numberCharacters)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Beginning at the startingPositionNumber of the \"string\", returns the numberCharacters to the right of the the startingPositionNumber as a new string."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "S$=\"IN THE MIDDLE OF THE ACTION\"\nPRINT MID$(S$,7,6)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "MIDDLE"
+        }
+      ],
+      "qr": "qr/mid.png"
+    },
+    {
+      "id": "NEW",
+      "ids": [
+        "NEW"
+      ],
+      "title": "NEW",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Run Mode usage only. Deletes the program code from the Edit Mode view though it does not delete the file the code came from. However, if the code was not previously saved, it is lost permanently."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "NEW"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nNothing."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "NEXT",
+      "ids": [
+        "NEXT"
+      ],
+      "title": "NEXT",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Part of the FOR TO STEP NEXT loop structure which is used to repeat a section of code a certain number of times."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "FOR I=0 TO 10\nPRINT I;\nNEXT I"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "012345678910"
+        }
+      ],
+      "qr": "qr/next.png"
+    },
+    {
+      "id": "NOT",
+      "ids": [
+        "NOT"
+      ],
+      "title": "NOT number",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Operator that produces the bitwise NOT of a number. Flips all the bits of a numerical variable to the opposite bits.\nNumerals after the decimal point (floating point digits) are ignored."
+        },
+        {
+          "kind": "text",
+          "text": "Visual example:"
+        },
+        {
+          "kind": "code",
+          "text": "00101010 becomes\n11010101"
+        },
+        {
+          "kind": "text",
+          "text": "As you can see, all of the bits become the opposite in the 2nd line."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT NOT 42"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "-43"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "ON",
+      "ids": [
+        "ON"
+      ],
+      "title": "ON number GOSUB @0 , @1 , @2 etc...",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Part of a multiple branching statement (similar to switch/case in the C language). The value of the variable after ON determines which GOSUB is executed (0 would be first GOSUB, 2 would be third GOSUB and so on). Can also use GOTO in place of GOSUB."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "BRANCH=RND(4)\nON BRANCH GOSUB @FIRST,@SECOND,@THIRD,@FOURTH\nEND\n\n@FIRST\nPRINT \"1ST FUNCTION\"\nRETURN\n@SECOND\nPRINT \"2ND FUNCTION\"\nRETURN\n@THIRD\nPRINT \"3RD FUNCTION\"\nRETURN\n@FOURTH\nPRINT \"4TH FUNCTION\"\nRETURN"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "2ND FUNCTION"
+        }
+      ],
+      "qr": "qr/on.png"
+    },
+    {
+      "id": "OR",
+      "ids": [
+        "OR"
+      ],
+      "title": "number OR number",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Bitwise operator that compares two numbers and produces the bitwise \"OR\" value. If either bit in each bit comparison is 1 then the result bit is 1. If both bits are 0, the result bit is 0."
+        },
+        {
+          "kind": "text",
+          "text": "Visual example:"
+        },
+        {
+          "kind": "code",
+          "text": "01100100\n01000111\n--------\n01100111"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT 100 OR 71"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "103"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "PACKAGE$",
+      "ids": [
+        "PACKAGE$"
+      ],
+      "title": "PACKAGE$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that stores the last package string used for a successful package build."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT PACKAGE$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "E342A"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "PI",
+      "ids": [
+        "PI"
+      ],
+      "title": "PI( )",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Function that returns the constant value π (3.141)"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT 2*PI()"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "6.283"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "PNLSTR",
+      "ids": [
+        "PNLSTR"
+      ],
+      "title": "PNLSTR x0-31 , y0-23 ,\"string\" , palette0-15",
+      "description": [
+        {
+          "kind": "text",
+          "text": "In conjunction with PNLTYPE \"OFF\", this will allow printing text on the bottom screen."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PNLSTR 5,10,\"A LITTLE STRING\",3\n\n@LOOP\nPNLTYPE \"OFF\"\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "A LITTLE STRING"
+        }
+      ],
+      "qr": "qr/pnlstr.png"
+    },
+    {
+      "id": "PNLTYPE",
+      "ids": [
+        "PNLTYPE"
+      ],
+      "title": "PNLTYPE \"OFForPNLorKYAorKYMorKYK\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Put this function in a loop with one of the above strings for different touch panel modes."
+        },
+        {
+          "kind": "text",
+          "text": "OFF no panel\nPNL no keyboard\nKYA english keyboard\nKYM symbol keyboard\nKYK kana keyboaed"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPNLTYPE \"PNL\"\nVSYNC 1\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nTouch panel without keyboard."
+        }
+      ],
+      "qr": "qr/pnltype.png"
+    },
+    {
+      "id": "POW",
+      "ids": [
+        "POW"
+      ],
+      "title": "POW(number , power)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Raises a number to an exponential power. Can't use negative or non-integer values as powers."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT POW(2,8)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "256"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "PRGNAME$",
+      "ids": [
+        "PRGNAME$"
+      ],
+      "title": "PRGNAME$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable string that holds the last filename used with LOAD, EXEC, or RECVFILE."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT PRGNAME$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "TETRIS"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "PRINT",
+      "ids": [
+        "PRINT"
+      ],
+      "title": "PRINT \"string\" or variable or string$ etc.",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Will output text of almost every conceivable data type in almost every conceivable way.\n? is shorthand for PRINT."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"HELLO WORLD\",PI()"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT \"HELLO WORLD\";PI()"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT STR$( PI() ) * 2\n? \"HELLO WORLD\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "HELLO WORLD 3.141\nHELLO WORLD3.141\n3.1413.141\nHELLO WORLD"
+        }
+      ],
+      "qr": "qr/print.png"
+    },
+    {
+      "id": "RAD",
+      "ids": [
+        "RAD"
+      ],
+      "title": "RAD(degrees0-360)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns radians given the degress."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT RAD(180)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "3.141"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "READ",
+      "ids": [
+        "READ"
+      ],
+      "title": "READ numberVariableOrString$ , numberVariableOrString$ , . . . etc.",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Assigns previos DATA values or strings into the corresponding READ variables. See DATA for a more advanced example on how to read data from an array."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "DATA 42,34,77,11,89\nREAD A,B,C,D,E\n\nPRINT A,B,C,D,E"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "42 34 77 11 89"
+        }
+      ],
+      "qr": "qr/read.png"
+    },
+    {
+      "id": "REBOOT",
+      "ids": [
+        "REBOOT"
+      ],
+      "title": "REBOOT",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Run-mode only. Returns to the Petit Computer home menu."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "REBOOT"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nHome menu."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "RECVFILE",
+      "ids": [
+        "RECVFILE"
+      ],
+      "title": "RECVFILE \"filename\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Run or Edit mode. Sets up transfer of a file to user's system from another system."
+        },
+        {
+          "kind": "text",
+          "text": "Requirments:\nBoth systems have Petit Computer. One system uses RECVFILE \"filename\" the other, SENDFILE \"filename\". Both systems have wireless turned on. Both systems within wireless range. Both users agree to all the prompts."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "RECVFILE \"PACMAN\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nVarious dialog boxes guiding the user through the process."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "REM",
+      "ids": [
+        "REM"
+      ],
+      "title": "REM(or ' ) comment",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Programmer comments for source code explanation. Does not output text. Unlike a compiled language such as C, in the interpreted SmileBASIC, these have a performance impact on your program. So use them -- but judiciously (especially in loops)."
+        },
+        {
+          "kind": "text",
+          "text": "Note: an apostrophe ' is the more commnly used shorthand for REM."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "REM THIS IS A COMMENT\n'THIS IS THE EASIER WAY TO COMMENT"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nNone."
+        }
+      ],
+      "qr": "qr/rem.png"
+    },
+    {
+      "id": "RENAME",
+      "ids": [
+        "RENAME"
+      ],
+      "title": "RENAME \"oldFilename\" , \"newFilename\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Renames a file."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "RENAME \"BUBSY3D\",\"MARIO64\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nDialog box to confirm renaming BUBSY3D to MARIO64."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "RESTORE",
+      "ids": [
+        "RESTORE"
+      ],
+      "title": "RESTORE @label",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Moves the READ position to the location of the label. In the example below, the READ position is restored to the beginning of the DATA in the middle of assigning variables A-F. This is why the printed data repeats 3,4,5,3,4,5 instead of showing all data 3,4,5,6,7,8"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@RE\nDATA 3,4,5,6,7,8\n\nREAD A,B,C\nRESTORE @RE\nREAD D,E,F\n\nPRINT A,B,C,D,E,F"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "3 4 5 3 4 5"
+        }
+      ],
+      "qr": "qr/restore.png"
+    },
+    {
+      "id": "RESULT",
+      "ids": [
+        "RESULT"
+      ],
+      "title": "RESULT",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that shows the outcome of the last file-related action. If a successful action, RESULT will be 1. If a failed action,\nRESULT will be 0. The example below shows first a successful file load, then a failed file load. and \"failed\" doesn't."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "LOAD \"EXAMPLE\"\nPRINT RESULT"
+        },
+        {
+          "kind": "code",
+          "text": "LOAD \"FAILED\"\nPRINT RESULT"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "1\n0"
+        }
+      ],
+      "qr": "qr/result.png"
+    },
+    {
+      "id": "RETURN",
+      "ids": [
+        "RETURN"
+      ],
+      "title": "RETURN",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Completes a GOSUB subroutine and returns the program to where the GOSUB was originally called."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nGOSUB @TI\nGOTO @LOOP\n\n@TI\nPRINT TIME$\nVSYNC 1:CLS\nRETURN"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe current time."
+        }
+      ],
+      "qr": "qr/return.png"
+    },
+    {
+      "id": "RIGHT$",
+      "ids": [
+        "RIGHT$"
+      ],
+      "title": "RIGHT$(\"string\", number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Extracts the number of characters in the 2nd parameter from the right side of the string and returns the new string."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "S$=RIGHT$(\"THE FAR SIDE\",4)\nPRINT S$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "SIDE"
+        }
+      ],
+      "qr": "qr/right.png"
+    },
+    {
+      "id": "RND",
+      "ids": [
+        "RND"
+      ],
+      "title": "RND(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns an automatically seeded random number from 0 to one less than the parameter. (ex. RND(10) would be 0-9)"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPRINT RND(10),\nWAIT 30\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "3 0 2 6 3 5 6 9 ..."
+        }
+      ],
+      "qr": "qr/rnd.png"
+    },
+    {
+      "id": "RSORT",
+      "ids": [
+        "RSORT"
+      ],
+      "title": "RSORT startNumber , numberElements , arrayName (more arrays can be added)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Sorts the values in a 1-dimensional array in decending order. The first parameter is the array index to start with and the 2nd is the number of elements to sort from that starting position. The array name is without any ()'s or \"\"s. Extra arrays can be sorted by adding their names as extra parameters."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS:CLEAR:DIM AR(10)\n\nFOR X=0 TO 9\nAR(X)=RND(10)\nPRINT AR(X);\nNEXT\n\nLOCATE 0,2\nRSORT 0,10,AR\n\nFOR X=0 TO 9\nPRINT AR(X);\nNEXT"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "5802083009\n\n9885320000"
+        }
+      ],
+      "qr": "qr/rsort.png"
+    },
+    {
+      "id": "RUN",
+      "ids": [
+        "RUN"
+      ],
+      "title": "RUN",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Run Mode only. Runs the currently loaded program."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "RUN"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nVaries."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "SAVE",
+      "ids": [
+        "SAVE"
+      ],
+      "title": "SAVE \"filename\"",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Saves the current program to \"filename\". You can save different types of files using the \"resource:filename\" format."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SAVE \"AGAME\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nConfirmation dialog box."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "SENDFILE",
+      "ids": [
+        "SENDFILE"
+      ],
+      "title": "SENDFILE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Run or Edit mode. Sets up transfer of a file to another system from the user's system."
+        },
+        {
+          "kind": "text",
+          "text": "Requirments:\nBoth systems have Petit Computer. One system uses RECVFILE \"filename\" the other, SENDFILE \"filename\". Both systems have wireless turned on. Both systems within wireless range. Both users agree to all the prompts."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SENDFILE \"PACMAN\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nVarious dialog boxes guiding the user through the process."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "SGN",
+      "ids": [
+        "SGN"
+      ],
+      "title": "SGN(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns a code based on the sign of the parameter. 1 for positive, -1 for negative, 0 for 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT SGN(-25)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "-1"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "SIN",
+      "ids": [
+        "SIN"
+      ],
+      "title": "SIN(radians)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the sin value of the given radians."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT SIN( PI()/6 )"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "0.5"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "SORT",
+      "ids": [
+        "SORT"
+      ],
+      "title": "SORT startNumber , numberElements , arrayName (more arrays can be added)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Sorts the values in a 1-dimensional array in ascending order. The first parameter is the array index to start with and the 2nd is the number of elements to sort from that starting position. The array name is without any ()'s or \"\"s. Extra arrays can be sorted by adding their names as extra parameters."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS:CLEAR:DIM AR(10)\n\nFOR X=0 TO 9\nAR(X)=RND(10)\nPRINT AR(X);\nNEXT\n\nLOCATE 0,2\nSORT 0,10,AR\n\nFOR X=0 TO 9\nPRINT AR(X);\nNEXT"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "5802083009\n\n0000235889"
+        }
+      ],
+      "qr": "qr/sort.png"
+    },
+    {
+      "id": "SPANGLE",
+      "ids": [
+        "SPANGLE"
+      ],
+      "title": "SPANGLE IDnumber0-99 , degrees0-360 , movementTime(1/60th sec) , clockwise 1 Or counterClockwise -1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Can change the angle of a sprite. The optional 3nd parameter can define a gradual angle change in 1/60ths sec increments and the 4th parameter can adjust the direction of the rotation. 1 clkwise, -1 counterclkwise"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,96,0,0,0,0\nSPHOME 0,8,8\nSPOFS 0,100,100\nSPANGLE 0,359,120,1"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA wizard sprite appears mid-screen and rotates 360 degrees clockwise."
+        }
+      ],
+      "qr": "qr/spangle.png"
+    },
+    {
+      "id": "SPANIM",
+      "ids": [
+        "SPANIM"
+      ],
+      "title": "SPANIM IDnumber0-99 , numberOfFrames , timeBetweenFrames , numberLoops",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Animates a sprite through a given number of frames. The numberOfFrames (2nd param) is the number of images from the original image number defined in the 2nd parameter of SPSET. For instance, the example below animates sprite images 96-99 (a total of 4). The 3rd parameter is the ticks (1/60th sec) between frames. The fourth param is the number of times the frame sequence is repeated. 0 is infinite loops."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\nSPSET 0,96,0,0,0,0\nSPANIM 0,4,15,0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA walking wizard."
+        }
+      ],
+      "qr": "qr/spanim.png"
+    },
+    {
+      "id": "SPCHK",
+      "ids": [
+        "SPCHK"
+      ],
+      "title": "SPCHK(IDnumber0-99)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Checks 4 ways a sprite can be moving and returns a 0-15 bitwise value to represent the info.\nBelow is the number 9 in binary form. It represents the 4 different movement types as shown below it in brackets."
+        },
+        {
+          "kind": "code",
+          "text": "1001"
+        },
+        {
+          "kind": "text",
+          "text": "[ 1 --animation on] [ 0 - scaling off] [ 0 - rotating off] [ 1 - x,y movement on]"
+        },
+        {
+          "kind": "text",
+          "text": "As you can see, this make believe sprite with a SPCHK() of 9 would be currently animating and moving across the screen, but not rotating or scaling."
+        },
+        {
+          "kind": "text",
+          "text": "Now how do you separate these values from the single number that SPCHK() returns? Use SPCHK() AND 8,4,2, or 1 to get the 4 separate values!"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\nSPSET 0,96,0,0,0,0\nSPOFS 0,100,100,120\nSPANIM 0,4,15,0\n\n@LOOP\nLOCATE 0,3\nPRINT SPCHK(0):?\nIF SPCHK(0) AND 8 THEN ? \"ANIMATING\"\nIF SPCHK(0) AND 4 THEN ? \"SCALING\"\nIF SPCHK(0) AND 2 THEN ? \"ROTATING\"\nIF SPCHK(0) AND 1 THEN ? \"MOVING\"\n\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA wizard moving across the screen and a small table of debug text."
+        }
+      ],
+      "qr": "qr/spchk.png"
+    },
+    {
+      "id": "SPCHR",
+      "ids": [
+        "SPCHR"
+      ],
+      "title": "SPCHR spriteIDnumber0-99, imageNumber0-511 , palette0-15 , horizontalRotation0-1 , verticalRotation0-1 , imagePriority0-3",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Changes the image parameters of a sprite. Parameters 3-6 are optional. Horizontal rotation is flipping the image symmetrically about the y-axis. Vertical rotation is the same but around the x-axis. This function has very similar parameters to SPSET, which is the all-important sprite creation function. The advantage with SPCHR is that you can leave off the all but two parameters for convenience as seen in the example."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\nSPSET 0,96,0,0,0,0\nWAIT 60\nSPCHR 0,64\nWAIT 120"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nWizard turns into generic blue-haired RPG hero."
+        }
+      ],
+      "qr": "qr/spchr.png"
+    },
+    {
+      "id": "SPCLR",
+      "ids": [
+        "SPCLR"
+      ],
+      "title": "SPCLR spriteIDnumber0-99",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Erases a sprite. If left blank, it will erase all sprites."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\nSPSET 0,96,0,0,0,0\nWAIT 60\nSPCLR 0"
+        },
+        {
+          "kind": "code",
+          "text": "WAIT 60"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe wizard disappears."
+        }
+      ],
+      "qr": "qr/spclr.png"
+    },
+    {
+      "id": "SPCOL",
+      "ids": [
+        "SPCOL"
+      ],
+      "title": "SPCOL spriteIDnumber0-99 , xUpperLeftCorner , yUpperLeftCorner , boxWidth , boxHeight , scalingAdjustTRUEorFALSE , group0-255",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Builds a collision box around the sprite. Start the box with the upper left corner coordinates' x,y to the width and height in pixels. Scaling adjustment will scale the collision box with the sprite itself. Group is an 8bit variable with each bit representing a group (optional)."
+        },
+        {
+          "kind": "text",
+          "text": "The example builds an oversized collision box for the wizard sprite that will trip a collision early as the boy sprite approaches.\nNotice the SPCOL is 0,0 and size 32,16. The 32 pix width is twice the size if the sprite leading to the early collision."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS\nSPSET 0,96,0,0,0,0\nSPCOL 0,0,0,32,16,TRUE\nSPSET 1,64,0,0,0,0\n\n@LOOP\nX=X-1\nIF X<-16 THEN X=50\nSPOFS 1,X,0\nLOCATE 0,3:PRINT SPHIT(0)\nVSYNC 2\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe boy sprite approaches the wide collision box of the wizard and trips it."
+        }
+      ],
+      "qr": "qr/spcol.png"
+    },
+    {
+      "id": "SPCOLVEC",
+      "ids": [
+        "SPCOLVEC"
+      ],
+      "title": "SPCOLVEC spriteIDnumber0-99 , xSize , ySize",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Forms a collision box outside the sprite that is used to detect speed and direction (the vector) of an approaching sprite.\nThis function will fill the SPHITX , SPHITY ,and SPHITT system variables with collision data. The SPHITX and SPHITY will start at the sSize and ySize and reduce to 0 as the approaching sprite comes into contact with the SPCOLVEC sprite.\nThe SPHITT system variable seems to be the percentage of the collision box the approaching sprite has left to go to get to the end."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS:CLEAR:Y=50\nSPSET 0,96,0,0,0,0\nSPOFS 0,10,10\nSPSET 1,64,0,0,0,0\nSPCOLVEC 0,16,16\n\n@LOOP\nY=Y-1\nIF Y<-16 THEN Y=50\nSPOFS 1,Y,Y\nLOCATE 0,6\n?\"SPHIT(0) \"SPHIT(0):?\n?\"SPHITNO \"SPHITNO\n?\"SPHITX  \"SPHITX\n?\"SPHITY  \"SPHITY\n?\"SPHITT  \"SPHITT\nVSYNC 4:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nBoy sprite approaches stationary wizard sprite diagonally and debug text is displayed."
+        }
+      ],
+      "qr": "qr/spcolvec.png"
+    },
+    {
+      "id": "SPGETV",
+      "ids": [
+        "SPGETV"
+      ],
+      "title": "SPGETV(spriteIDnumber0-99 , variable0-7)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "After SPSETV is used to set the sprite variable0-7, this function may be used to check its value."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,0,1,1,0\nSPSETV 0,0,34\nPRINT SPGETV(0,0)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "34"
+        }
+      ],
+      "qr": "qr/spgetv.png"
+    },
+    {
+      "id": "SPHIT",
+      "ids": [
+        "SPHIT"
+      ],
+      "title": "SPHIT(spriteIDnumber0-99 , initialIDofOtherSprite(optional))",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns 1 (or TRUE--same thing) when two sprites collide, otherwise returns 0. The 2nd parameter is the first ID number of the other sprite you want to check for up to the max of spriteIDnumber 99. If you set SPHIT(0,95), for instance, SPHIT would return 1 if sprite 95-99 collided with sprite ID 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "X=100\nSPSET 0,64,0,0,0,0\nSPSET 1,96,0,0,0,0\n\n@LOOP\nX=X-1\nIF X==-16 THEN X=50\nSPOFS 1,X,0\nLOCATE 0,3:PRINT SPHIT(0)\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nWizard sprite collides with boy sprite causing 1 to appear below it."
+        }
+      ],
+      "qr": "qr/sphit.png"
+    },
+    {
+      "id": "SPHITNO",
+      "ids": [
+        "SPHITNO"
+      ],
+      "title": "SPHITNO.",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that reports the spriteID number of the other colliding sprite from what was defined in SPHIT( ) type functions.\nIf no hit yet, -1 will be reported. This variable seems to be persistant even when CLEAR is called to reset memory.\nOnly returning to Petit's main menu will reset it to -1."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "CLEAR:X=100\nSPSET 0,64,0,0,0,0\nSPSET 1,96,0,0,0,0\n\n@LOOP\nX=X-1\nIF X==-16 THEN X=50\nSPOFS 1,X,0\nC=SPHIT(0)\n\nLOCATE 0,3:PRINT SPHITNO\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nBefore collision:"
+        },
+        {
+          "kind": "code",
+          "text": "-1"
+        },
+        {
+          "kind": "text",
+          "text": "After collision:"
+        },
+        {
+          "kind": "code",
+          "text": "1"
+        }
+      ],
+      "qr": "qr/sphitno.png"
+    },
+    {
+      "id": "SPHITRC",
+      "ids": [
+        "SPHITRC"
+      ],
+      "title": "SPHITRC(spriteIDnumber0-99 , collisionBoxX , collisionBoxY , collisionBoxWidth , collisionBoxHeight , displacementX(opt) , displacementY(opt))",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns 1 if the spriteID named hits a created collision box defined in parameters 2-5. Otherwise returns 0. Optional parameters 6-7 can modify the box to return displacement data to be used to determine speed and direction of sprite (SPHITT)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,0,0,0,0\nSPOFS 0,150,150,120\n\n@LOOP\nPRINT SPHITRC(0,150,150,10,10)\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\n1 is displayed when boy sprite reaches collision box at 150,150."
+        }
+      ],
+      "qr": "qr/sphitrc.png"
+    },
+    {
+      "id": "SPHITSP",
+      "ids": [
+        "SPHITSP"
+      ],
+      "title": "SPHITSP(spriteIDnumber0-99 , spriteIDnumber0-99)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns 1 if the two sprites listed in the parameters are colliding, otherwise 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "X=100\nSPSET 0,64,0,0,0,0\nSPSET 1,96,0,0,0,0\n\n@LOOP\nX=X-1\nIF X==-16 THEN X=50\nSPOFS 1,X,0\nLOCATE 0,3:PRINT SPHITSP(0,1)\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "1 is displayed while sprites are colliding otherwise 0."
+        }
+      ],
+      "qr": "qr/sphitsp.png"
+    },
+    {
+      "id": "SPHITT",
+      "ids": [
+        "SPHITT"
+      ],
+      "title": "SPHITT",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that records the percentage of the collision box that a sprite has traveled through."
+        }
+      ],
+      "example": [
+        {
+          "kind": "text",
+          "text": "See SPCOLVEC"
+        }
+      ],
+      "output": [],
+      "qr": null
+    },
+    {
+      "id": "SPHITX",
+      "ids": [
+        "SPHITX"
+      ],
+      "title": "SPHITX",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that records the X coordinate when sprites collide. It is filled with data when a SPHIT type function is used."
+        }
+      ],
+      "example": [
+        {
+          "kind": "text",
+          "text": "See SPCOLVEC"
+        }
+      ],
+      "output": [],
+      "qr": null
+    },
+    {
+      "id": "SPHITY",
+      "ids": [
+        "SPHITY"
+      ],
+      "title": "SPHITY",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that records the Y coordinate when sprites collide. It is filled with data when a SPHIT type function is used."
+        }
+      ],
+      "example": [
+        {
+          "kind": "text",
+          "text": "See SPCOLVEC"
+        }
+      ],
+      "output": [],
+      "qr": null
+    },
+    {
+      "id": "SPHOME",
+      "ids": [
+        "SPHOME"
+      ],
+      "title": "SPHOME spriteIDnumber0-99 , x , -y",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Sets the default x,y coordinate at which a sprite will first appear. Subsequent sprite coordinates will be in reference to this offset (think of it as a new cartisian coordinate origin). Note that the y coordinate is the opposite sign from normal coordinates for some reason."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,0,0,0,0\nSPHOME 0,128,-96"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSprite is set in the middle of the screen."
+        }
+      ],
+      "qr": "qr/sphome.png"
+    },
+    {
+      "id": "SPOFS",
+      "ids": [
+        "SPOFS"
+      ],
+      "title": "SPOFS spriteIDnumber0-99 , x , y , movementTime(optional)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Moves the choosen sprite to a new x,y location. The optional movementTime is the time in 1/60ths of a second to complete its movement."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,0,0,0,0\nSPOFS 0,128,96,120"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nMoves sprite to the center of the screen in 2 seconds."
+        }
+      ],
+      "qr": "qr/spofs.png"
+    },
+    {
+      "id": "SPPAGE",
+      "ids": [
+        "SPPAGE"
+      ],
+      "title": "SPPAGE screen0-1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Selects the sceen that sprites are displayed on. 0 is top screen, 1 is bottom. Note that default sprite tiles on bottom screen are different than the top screen and are only numbered 0-117 -- not 0-511 like the top screen."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPPAGE 1\nSPSET 0,0,0,0,0,0\n\n@LOOP\nPNLTYPE \"OFF\"\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nA slash sprite icon is displayed on the bottom screen."
+        }
+      ],
+      "qr": "qr/sppage.png"
+    },
+    {
+      "id": "SPREAD",
+      "ids": [
+        "SPREAD"
+      ],
+      "title": "SPREAD(spriteIDnumber0-99) , userVariableX , userVariableY , userVariableANGLE , userVariableSCALE , userVariableIMAGE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Reads the sprite's debug data into 2 to 5 user chosen variables. The last 3 are optional."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,0,0,1,0\nSPOFS 0,240,170,120\n\n@LOOP\nSPREAD(0),X,Y,ANGLE,SCALE,IMAGENUM\nPRINT X,Y,ANGLE,SCALE,IMAGENUM\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSprite moves across screen and debug text is shown ."
+        }
+      ],
+      "qr": "qr/spread.png"
+    },
+    {
+      "id": "SPSCALE",
+      "ids": [
+        "SPSCALE"
+      ],
+      "title": "SPSCALE spriteIDnumber0-31 , scale0-200 , scaleTime",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Scales the sprite in percentage. This can be 0-200 with 100 percent being the original size. Optionally, the scale time in 1/60ths per second can be added as the 3rd parameter, otherwise the scaling is instant."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,0,0,0,0\nSPSCALE 0,200,120"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe sprite scales to 200 percent in the span of 2 seconds."
+        }
+      ],
+      "qr": "qr/spscale.png"
+    },
+    {
+      "id": "SPSET",
+      "ids": [
+        "SPSET"
+      ],
+      "title": "SPSET spriteIDnumber0-99 , imageNumber0-511 , paletteNumber0-15 , horizontalFlip0-1 , verticalFlip0-1, imagePriority0-3",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Initializes and displays a sprite. SpriteIDnumber is the value used to identify the sprite so it can be distinguished from other sprites. ImageNumber is the ID of the particular image tile the sprite uses. Petit Computer has 0-511 default tiles for the top screen and 0-117 for the bottom screen. PaletteNumber is a 16 sets of 16 colors each. The sets are identified 0-15. HorizontalFlip symmetrically flips the tile about the sprite's x-axis, verticalFlip does the same about the y-axis. ImagePriority is the order (0 highest, 3 lowest) the sprite is shown if it overlaps with any other visual element (other elements can have their imagePriority set as well)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,2,1,1,0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nAn upside-down, backwards sprite with an unusual color pallete is shown on the upper left of the top screen."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "SPSETV",
+      "ids": [
+        "SPSETV"
+      ],
+      "title": "SPSETV spriteIDnumber0-99 , variableID0-7 , variable'sValue",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Sets a sprite variable's value for any given sprite. These can be used for any sprite data needed to be stored like health, money, powerups, etc.\nUse SPGETV to check on any of these variables if desired."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SPSET 0,64,0,1,1,0\nSPSETV 0,0,34\nPRINT SPGETV(0,0)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "34"
+        }
+      ],
+      "qr": "qr/spsetv.png"
+    },
+    {
+      "id": "SQR",
+      "ids": [
+        "SQR"
+      ],
+      "title": "SQR(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the square root of a number. Can't square a negative number."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT SQR(4.5)"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "2.121"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "STEP",
+      "ids": [
+        "STEP"
+      ],
+      "title": "STEP number",
+      "description": [
+        {
+          "kind": "text",
+          "text": "An optional part of a FOR loop. The number sets the amount the loop increases/decreases each time (iteration).\nIf STEP is not present, the loop increments 1 each time (iteration)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "FOR I=0 TO 10 STEP 2\nPRINT I,\nNEXT I"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "0 2 4 6 8 10"
+        }
+      ],
+      "qr": "qr/step.png"
+    },
+    {
+      "id": "STOP",
+      "ids": [
+        "STOP"
+      ],
+      "title": "STOP",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Interrupts a running program and returns to the OS. If in Write Program mode, the program can be resumed with CONT."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "STOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "BREAK in 1"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "STR$",
+      "ids": [
+        "STR$"
+      ],
+      "title": "STR$(number)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Converts a number to a string."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "S=1234"
+        },
+        {
+          "kind": "code",
+          "text": "S$=STR$(S)"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT S+S,S$+S$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "2468 12341234"
+        }
+      ],
+      "qr": "qr/str.png"
+    },
+    {
+      "id": "SUBST$",
+      "ids": [
+        "SUBST$"
+      ],
+      "title": "SUBST$(\"string1\", positionNumber , numberOfCharsToReplace , \"string2\")",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Places a string within a string. String2 goes into string1 at positionNumber with numberOfCharactersToReplace overwriting the desired number of chars in string1."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "S$=\"I LOVE YOU\"\nSC$=SUBST$(S$,2,0,\"DON'T \")\nPRINT SC$"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "I DON'T LOVE YOU"
+        }
+      ],
+      "qr": "qr/subst.png"
+    },
+    {
+      "id": "SWAP",
+      "ids": [
+        "SWAP"
+      ],
+      "title": "SWAP numberOrStringVar , numberOrStringVar",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Swaps the values or contents of the two variables."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "A=1:B=100\nSWAP A,B\nPRINT A,B"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "100 1"
+        }
+      ],
+      "qr": "qr/swap.png"
+    },
+    {
+      "id": "SYSBEEP",
+      "ids": [
+        "SYSBEEP"
+      ],
+      "title": "SYSBEEP",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Writable system varible that controls whether system sound effects can be heard (like the loading noise and keystrokes).\nGame sounds like BEEP 3 can still be heard. FALSE (or 0) is off, TRUE (or 1) is on."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "SYSBEEP=0"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nSilence ."
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "TABSTEP",
+      "ids": [
+        "TABSTEP"
+      ],
+      "title": "TABSTEP",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Writable system variable that sets the number of spaces the TAB key moves the text curser to the right. Also applies to the comma ( , ) in PRINT statements. Value can be 0-16. Default is 5."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "TABSTEP=16\nPRINT \"TAB\",\"STEP\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "TAB                     STEP"
+        }
+      ],
+      "qr": "qr/tabstep.png"
+    },
+    {
+      "id": "TAN",
+      "ids": [
+        "TAN"
+      ],
+      "title": "TAN(radians)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Returns the tan value of the given radians."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT TAN( PI()/2 )"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "0.999"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "TCHST",
+      "ids": [
+        "TCHST",
+        "TCHTIME",
+        "TCHX",
+        "TCHY"
+      ],
+      "title": "TCHST, TCHTIME, TCHX, TCHY",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variables that report the state of touchscreen input."
+        },
+        {
+          "kind": "text",
+          "text": "TCHST -- 1 if screen is being touched, 0 if not\nTCHTIME -- amount of time in 1/60ths per second touchscreen has been continually pressed\nTCHX -- x coordinate of touch location\nTCHY -- y coordinate of touch location"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPRINT \"TCHST   \";TCHST\nPRINT \"TCHTIME \";TCHTIME\nPRINT \"TCHX    \";TCHX\nPRINT \"TCHY    \";TCHY\nPNLTYPE\"OFF\"\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nThe four touchscreen variables are labeled and their current values shown to the right."
+        }
+      ],
+      "qr": "qr/tchst.png"
+    },
+    {
+      "id": "THEN",
+      "ids": [
+        "THEN"
+      ],
+      "title": "THEN",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Part of the IF THEN branch statement of SmileBasic. What comes after THEN is executed if the IF condition is met. If the IF condition is not met, then nothing happens. (the != in the example means \"not equal to\")."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ANSWER=9000\nPRINT \"42? THE ANSWER?\"\nIF ANSWER != 42 THEN PRINT \"NO? HEARESAY!\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "42? THE ANSWER?"
+        },
+        {
+          "kind": "code",
+          "text": "NO? HEARESAY!"
+        }
+      ],
+      "qr": "qr/then.png"
+    },
+    {
+      "id": "TIME$",
+      "ids": [
+        "TIME$"
+      ],
+      "title": "TIME$",
+      "description": [
+        {
+          "kind": "text",
+          "text": "System variable that reports the time in HH:MM:SS format."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPRINT TIME$\nVSYNC 1:CLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "08:23:34"
+        }
+      ],
+      "qr": "qr/time.png"
+    },
+    {
+      "id": "TMREAD",
+      "ids": [
+        "TMREAD"
+      ],
+      "title": "TMREAD(TIME$), userVariable, userVariable, userVariable",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Reads the TIME$ string and writes the hours, minutes, and seconds to three variables of your choosing."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "TMREAD(TIME$),H,M,S"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT H,M,S"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "8 23 34"
+        }
+      ],
+      "qr": "qr/tmread.png"
+    },
+    {
+      "id": "TO",
+      "ids": [
+        "TO"
+      ],
+      "title": "TO",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Part of the FOR TO STEP NEXT loop structure which is used to repeat a section of code a certain number of times.\nWhat comes after TO is the number the initial variable (right after FOR) is progressing toward."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "FOR I=0 TO 10\nPRINT I;\nNEXT I"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "012345678910"
+        }
+      ],
+      "qr": "qr/to.png"
+    },
+    {
+      "id": "TRUE",
+      "ids": [
+        "TRUE"
+      ],
+      "title": "TRUE",
+      "description": [
+        {
+          "kind": "text",
+          "text": "A named constant that has a value of 1. The logical opposite of FALSE (which is 0).\nThe ! operator in the example means \"opposite of\"."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT TRUE,!TRUE,FALSE,!FALSE"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "1 0 0 1"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "VAL",
+      "ids": [
+        "VAL"
+      ],
+      "title": "VAL(string)",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Converts a string into a number (if a number character is contained in the string)."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT \"ENTER A NUMBER\""
+        },
+        {
+          "kind": "code",
+          "text": "LINPUT S$\nPRINT VAL(S$)*2"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "ENTER A NUMBER"
+        },
+        {
+          "kind": "code",
+          "text": "4200"
+        },
+        {
+          "kind": "text",
+          "text": "(enter)"
+        },
+        {
+          "kind": "code",
+          "text": "8400"
+        }
+      ],
+      "qr": "qr/val.png"
+    },
+    {
+      "id": "VERSION",
+      "ids": [
+        "VERSION"
+      ],
+      "title": "VERSION",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Stores the version number of Petit Computer. The higher the number the more recent the version. This is important to check as earlier versions (or different regions) may not support the same features as newer versions and could produce errors if made to run the same code."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT VERSION"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "8224"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "VISIBLE",
+      "ids": [
+        "VISIBLE"
+      ],
+      "title": "VISIBLE text0-1 , keyboard0-1 , backgroundLayer0 0-1 , backgroundLayer1 0-1 , sprites0-1 , graphics0-1",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Turns the above listed visual elements on/off with 1 or 0 respectively."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "ACLS:CLEAR\nVISIBLE 0,0,0,0,0,0\n\nPRINT\"     SOMETEXT\"\nBGFILL 0,3,3,11,11,57,0,0,0\nBGFILL 1,7,7,15,15,58,0,0,0\nSPSET 0,64,0,0,0,0\nGCIRCLE 200,96,30,5\n\nWAIT 60\nVISIBLE 1,0,0,0,0,0:WAIT 60\nVISIBLE 1,1,0,0,0,0:WAIT 60\nVISIBLE 1,1,1,0,0,0:WAIT 60\nVISIBLE 1,1,1,1,0,0:WAIT 60\nVISIBLE 1,1,1,1,1,0:WAIT 60\nVISIBLE 1,1,1,1,1,1"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nEach of 6 different visual elements are revealed by gradually changing the parameters of VISIBLE from 0 to 1."
+        }
+      ],
+      "qr": "qr/visible.png"
+    },
+    {
+      "id": "VSYNC",
+      "ids": [
+        "VSYNC"
+      ],
+      "title": "VSYNC number0-?",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Slows down the CPU so it doesn't try to draw the next frame before it finishes the current one (which causes flickering).\nAlways use this when drawing moving images. The number is the time in 1/60ths of second between frames and you may have to increase this number in graphically intense games to avoid flickering. 0 skips the command while negative numbers are illegal."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "@LOOP\nPRINT \"PRESS ANY BUTTON TO ENGAGE VSYNC\"\nIF BUTTON() THEN VSYNC 1\nCLS\nGOTO @LOOP"
+        }
+      ],
+      "output": [
+        {
+          "kind": "text",
+          "text": "\nFlickering text until button is pressed."
+        }
+      ],
+      "qr": "qr/vsync.png"
+    },
+    {
+      "id": "WAIT",
+      "ids": [
+        "WAIT"
+      ],
+      "title": "WAIT number0-?",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Pauses the game for the specified amount of time. The number is the amount of wait time in 1/60ths of a second.\nRumor has it this command is the same thing as VSYNC : ^)"
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "?\"HELLO\":WAIT 60:?\" WORLD\""
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "HELLO WORLD"
+        }
+      ],
+      "qr": null
+    },
+    {
+      "id": "XOR",
+      "ids": [
+        "XOR"
+      ],
+      "title": "number XOR number",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Bitwise operator that compares two numbers and produces the \"eXclusive OR\" value. It's easier to understand visually:"
+        },
+        {
+          "kind": "code",
+          "text": "10011010\n10010001\n--------\n00001011"
+        },
+        {
+          "kind": "text",
+          "text": "The digits that are both different result in a 1 digit. Digits that are the same translate to 0."
+        }
+      ],
+      "example": [
+        {
+          "kind": "code",
+          "text": "PRINT 154 XOR 154"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT 154 XOR 145"
+        },
+        {
+          "kind": "code",
+          "text": "PRINT 11 XOR 145"
+        }
+      ],
+      "output": [
+        {
+          "kind": "code",
+          "text": "0"
+        },
+        {
+          "kind": "code",
+          "text": "11"
+        },
+        {
+          "kind": "code",
+          "text": "154"
+        }
+      ],
+      "qr": "qr/xor.png"
+    }
+  ]
+}

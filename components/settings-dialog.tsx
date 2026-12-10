@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import { AcknowledgementList } from "@/components/acknowledgement-list";
 import { AppDialog } from "@/components/app-dialog";
 import { Button } from "@/components/ui/button";
-import { BUNDLED_FILES, LIBRARIES } from "@/lib/acknowledgements";
+import { BUNDLED_FILES, LIBRARIES, REFERENCE_SOURCES } from "@/lib/acknowledgements";
 import { cn } from "@/lib/utils";
 
 type SettingsTab = "general" | "about";
@@ -107,6 +107,7 @@ function AboutSettings() {
       </div>
 
       <AcknowledgementList title="Petit Computer files" items={BUNDLED_FILES} />
+      <AcknowledgementList title="Reference" items={REFERENCE_SOURCES} />
       <AcknowledgementList title="Libraries" items={LIBRARIES} />
     </div>
   );
