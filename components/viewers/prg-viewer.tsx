@@ -3,7 +3,18 @@
 import { useMemo } from "react";
 import type { PtcFile } from "@/lib/ptc/file";
 import { CHR_TILE_COUNT, TILE_PIXELS, TILE_SIZE, decodeChr } from "@/lib/viewers/chr";
+import { prgLineRuns, type PrgTokenKind } from "@/lib/viewers/prg-highlight";
 import { decodePrgLines } from "@/lib/viewers/prg";
+
+const KIND_CLASS: Record<PrgTokenKind, string | undefined> = {
+  plain: undefined,
+  keyword: "font-semibold text-sky-700 dark:text-sky-400",
+  string: "text-emerald-700 dark:text-emerald-400",
+  comment: "italic text-muted-foreground",
+  label: "text-amber-700 dark:text-amber-400",
+  number: "text-violet-700 dark:text-violet-400",
+  variable: undefined,
+};
 
 export function PrgViewer({ file, font }: { file: PtcFile; font: PtcFile | null }) {
   const lines = useMemo(() => decodePrgLines(file.data), [file]);
@@ -19,13 +30,15 @@ export function PrgViewer({ file, font }: { file: PtcFile; font: PtcFile | null 
               <td className="whitespace-pre px-3">
                 {line.length === 0
                   ? " "
-                  : line.map((piece, i) =>
-                      piece.glyph !== null && glyphPaths ? (
-                        <Glyph key={i} text={piece.text} path={glyphPaths[piece.glyph]} />
-                      ) : (
-                        piece.text
-                      ),
-                    )}
+                  : prgLineRuns(line).map((run, i) => (
+                      <span key={i} className={KIND_CLASS[run.kind]}>
+                        {run.glyph !== null && glyphPaths ? (
+                          <Glyph text={run.text} path={glyphPaths[run.glyph]} />
+                        ) : (
+                          run.text
+                        )}
+                      </span>
+                    ))}
               </td>
             </tr>
           ))}
