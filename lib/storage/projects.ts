@@ -107,15 +107,20 @@ export async function renameUserProject(id: string, name: string) {
   return updated;
 }
 
-export async function deleteUserProject(id: string) {
+export async function deleteUserProjects(ids: string[]) {
   const db = await getDb();
   const tx = db.transaction(["projects", "files"], "readwrite");
-  const keys = await tx.objectStore("files").index(FILES_BY_PROJECT).getAllKeys(id);
+  const files = tx.objectStore("files");
+  const keys = (await Promise.all(ids.map((id) => files.index(FILES_BY_PROJECT).getAllKeys(id)))).flat();
   await Promise.all([
-    tx.objectStore("projects").delete(id),
-    ...keys.map((key) => tx.objectStore("files").delete(key)),
+    ...ids.map((id) => tx.objectStore("projects").delete(id)),
+    ...keys.map((key) => files.delete(key)),
     tx.done,
   ]);
+}
+
+export async function deleteUserProject(id: string) {
+  await deleteUserProjects([id]);
 }
 
 function fileId(projectId: string, name: string) {

@@ -39,7 +39,7 @@ export function SettingsDialog({
       description="Settings for Petit Tools, and information about it."
       className="sm:max-w-2xl"
     >
-      <div className="flex flex-col gap-4 md:flex-row">
+      <div className="flex min-w-0 flex-col gap-4 md:flex-row">
         <nav aria-label="Settings sections" className="flex shrink-0 gap-1 overflow-x-auto md:w-40 md:flex-col">
           {TABS.map((item) => (
             <button

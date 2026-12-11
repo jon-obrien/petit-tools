@@ -12,7 +12,7 @@ export function AcknowledgementList({ items }: { items: Acknowledgement[] }) {
           </div>
           {item.note && <p className="text-muted-foreground">{item.note}</p>}
           {item.url && (
-            <a href={item.url} target="_blank" rel="noreferrer" className="text-muted-foreground underline">
+            <a href={item.url} target="_blank" rel="noreferrer" className="break-all text-muted-foreground underline">
               {item.url}
             </a>
           )}

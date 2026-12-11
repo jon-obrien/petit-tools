@@ -115,6 +115,18 @@
       ]
     },
     {
+      "name": "Klondike (Solitaire)",
+      "category": "community",
+      "folder": "community/klondike",
+      "credits": [
+        {
+          "name": "Randomouscrap98",
+          "roles": ["Programmer"]
+        }
+      ],
+      "files": ["KLNDKE.PTC"]
+    },
+    {
       "name": "Sample programs",
       "category": "sample",
       "folder": "smileboom/programs",

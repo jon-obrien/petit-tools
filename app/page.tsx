@@ -38,6 +38,7 @@ import {
   createUserProject,
   createUserProjectWithFiles,
   deleteUserProject,
+  deleteUserProjects,
   flushPendingSaves,
   listUserProjects,
   renameUserProject,
@@ -101,6 +102,9 @@ export default function ProjectsPage() {
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<UserProject | null>(null);
   const [deleting, setDeleting] = useState<UserProject | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [deletingSelected, setDeletingSelected] = useState(false);
   const [creditsFor, setCreditsFor] = useState<SampleProject | null>(null);
   const [exportProject, setExportProject] = useState<Project | null>(null);
   const [exportFiles, setExportFiles] = useState<ExportFile[]>([]);
@@ -109,6 +113,20 @@ export default function ProjectsPage() {
   const [importSession, setImportSession] = useState(0);
   const [copyingFrom, setCopyingFrom] = useState<Project | null>(null);
   const [copyName, setCopyName] = useState("");
+
+  function toggleSelected(id: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function stopSelecting() {
+    setSelecting(false);
+    setSelectedIds(new Set());
+  }
 
   async function openExport(project: Project) {
     await flushPendingSaves();
@@ -198,37 +216,84 @@ export default function ProjectsPage() {
           ) : projects.length === 0 ? (
             <p className="text-sm text-muted-foreground">No projects yet.</p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => (
-                <ItemCard
-                  key={project.id}
-                  title={project.name}
-                  description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
-                  href={`/project?id=${project.id}`}
-                  actions={
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={
-                          <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Project options" />
-                        }
-                      >
-                        <EllipsisVertical />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-max">
-                        <DropdownMenuItem onClick={() => setRenaming(project)}>Rename</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => void openExport(project)}>Export</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => void openCreateFrom(project)}>
-                          Copy to new project
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" onClick={() => setDeleting(project)}>
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  }
-                />
-              ))}
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {selecting ? (
+                  <>
+                    <span className="mr-auto text-sm text-muted-foreground">{selectedIds.size} selected</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setSelectedIds(
+                          selectedIds.size === projects.length ? new Set() : new Set(projects.map((p) => p.id)),
+                        )
+                      }
+                    >
+                      {selectedIds.size === projects.length ? "Clear selection" : "Select all"}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={selectedIds.size === 0}
+                      onClick={() => setDeletingSelected(true)}
+                    >
+                      Delete selected
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={stopSelecting}>
+                      Done
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="outline" size="sm" className="ml-auto" onClick={() => setSelecting(true)}>
+                    Select
+                  </Button>
+                )}
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {projects.map((project) =>
+                  selecting ? (
+                    <ItemCard
+                      key={project.id}
+                      title={project.name}
+                      description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
+                      selection={{
+                        checked: selectedIds.has(project.id),
+                        onToggleAction: () => toggleSelected(project.id),
+                      }}
+                    />
+                  ) : (
+                    <ItemCard
+                      key={project.id}
+                      title={project.name}
+                      description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
+                      href={`/project?id=${project.id}`}
+                      actions={
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            render={
+                              <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Project options" />
+                            }
+                          >
+                            <EllipsisVertical />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-max">
+                            <DropdownMenuItem onClick={() => setRenaming(project)}>Rename</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => void openExport(project)}>Export</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => void openCreateFrom(project)}>
+                              Copy to new project
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem variant="destructive" onClick={() => setDeleting(project)}>
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      }
+                    />
+                  ),
+                )}
+              </div>
             </div>
           )}
         </CollapsibleSection>
@@ -357,6 +422,20 @@ export default function ProjectsPage() {
         onConfirmAction={async () => {
           if (!deleting) return;
           await deleteUserProject(deleting.id);
+          refresh();
+        }}
+      />
+
+      <AppDialog
+        open={deletingSelected}
+        onOpenChangeAction={setDeletingSelected}
+        title={`Delete ${selectedIds.size} ${selectedIds.size === 1 ? "project" : "projects"}?`}
+        description="The selected projects will be removed from this browser. This cannot be undone."
+        confirmLabel="Delete"
+        destructive
+        onConfirmAction={async () => {
+          await deleteUserProjects([...selectedIds]);
+          stopSelecting();
           refresh();
         }}
       />

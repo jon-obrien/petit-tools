@@ -12,13 +12,36 @@ export function ItemCard({
   badge,
   href,
   actions,
+  selection,
 }: {
   title: string;
   description?: string;
   badge?: string;
   href?: string;
   actions?: ReactNode;
+  selection?: { checked: boolean; onToggleAction: () => void };
 }) {
+  if (selection) {
+    return (
+      <label className="block cursor-pointer">
+        <Card className={selection.checked ? "ring-2 ring-primary" : undefined}>
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                aria-label={`Select ${title}`}
+                checked={selection.checked}
+                onChange={selection.onToggleAction}
+                className="size-4 shrink-0 accent-primary"
+              />
+              <CardTitle className="min-w-0 truncate">{title}</CardTitle>
+            </div>
+            {description && <CardDescription>{description}</CardDescription>}
+          </CardHeader>
+        </Card>
+      </label>
+    );
+  }
   return (
     <Card>
       <CardHeader>

@@ -24,9 +24,14 @@ export const BUNDLED_FILES: Acknowledgement[] = [
     licence: "Community project",
     note: "Rebuilt from a QR code. Credits are shown on the project's card.",
   },
+  {
+    name: "Klondike (Solitaire)",
+    licence: "Community project",
+    note: "Rebuilt from a QR code. Credits are shown on the project's card.",
+  },
 ];
 
-// Reference material the function guide is built from.
+// Reference material the site is built from.
 export const REFERENCE_SOURCES: Acknowledgement[] = [
   {
     name: GUIDE_SOURCE.name,
@@ -43,6 +48,12 @@ export const REFERENCE_SOURCES: Acknowledgement[] = [
     licence: "By micono",
     note: "The whole program was referenced when building the tools on this site.",
     url: "http://micutil.com/ptcutilities/top_e.html",
+  },
+  {
+    name: "PTC QRs",
+    licence: "By ajc2",
+    note: "The QR set format (frame headers, data stream and checksums) used by the QR tools follows this document.",
+    url: "https://gist.github.com/ajc2/25258be3296847bc55cec9e27d13f053",
   },
 ];
 
