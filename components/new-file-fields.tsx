@@ -1,10 +1,10 @@
 "use client";
 
+import { NameField } from "@/components/name-field";
+import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { Checkbox } from "@/components/checkbox";
 import { ItemList } from "@/components/item-list";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { PTC_NAME_LENGTH } from "@/lib/ptc/file";
 
 // The form fields of the new file dialog. Templates are the system files of the chosen type.
@@ -27,18 +27,7 @@ export function NewFileFields({ templates }: { templates: string[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="file-name">Name</Label>
-        <Input
-          id="file-name"
-          name="name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          autoFocus
-          maxLength={PTC_NAME_LENGTH}
-          className="font-mono"
-        />
-      </div>
+      <NameField id="file-name" value={name} onChangeAction={setName} autoFocus maxLength={PTC_NAME_LENGTH} mono />
       <div className="flex items-center gap-3">
         <Checkbox id="from-template" checked={fromTemplate} disabled={!hasTemplates} onChangeAction={setTemplateMode} />
         <Label htmlFor="from-template" className="text-sm font-normal">

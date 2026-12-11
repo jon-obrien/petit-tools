@@ -29,6 +29,11 @@ export const BUNDLED_FILES: Acknowledgement[] = [
     licence: "Community project",
     note: "Rebuilt from a QR code. Credits are shown on the project's card.",
   },
+  {
+    name: "Pokemon on Petit Computer",
+    licence: "Community project",
+    note: "Rebuilt from a QR code. Credits are shown on the project's card.",
+  },
 ];
 
 // Reference material the site is built from.
@@ -50,10 +55,21 @@ export const REFERENCE_SOURCES: Acknowledgement[] = [
     url: "http://micutil.com/ptcutilities/top_e.html",
   },
   {
+    name: "PTC File Formats",
+    url: "https://petitcomputer.fandom.com/wiki/PTC_File_Formats",
+    note: "The .PTC file layout (header, checksums and type codes) follows this page.",
+  },
+  {
     name: "PTC QRs",
     licence: "By ajc2",
     note: "The QR set format (frame headers, data stream and checksums) used by the QR tools follows this document.",
     url: "https://gist.github.com/ajc2/25258be3296847bc55cec9e27d13f053",
+  },
+  {
+    name: "PTCTools",
+    licence: "By Minxrod",
+    note: "A terminal tool for PTC and QR conversion. The QR sets this site makes were checked against its output.",
+    url: "https://github.com/Minxrod/PTCTools",
   },
 ];
 
@@ -78,4 +94,6 @@ export const DEPENDENCIES: Acknowledgement[] = [
   { name: "clsx", licence: "MIT" },
   { name: "tailwind-merge", licence: "MIT" },
   { name: "tw-animate-css", licence: "MIT" },
+  { name: "Tailwind CSS", licence: "MIT" },
+  { name: "shadcn/ui", licence: "MIT", note: "The components in components/ui are copied from shadcn/ui." },
 ];

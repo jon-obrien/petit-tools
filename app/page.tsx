@@ -1,12 +1,15 @@
 "use client";
 
+import { NameField } from "@/components/name-field";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, EllipsisVertical } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { AppDialog } from "@/components/app-dialog";
 import { CollapsibleSection } from "@/components/collapsible-section";
 import { CreditList } from "@/components/credit-list";
 import { ItemCard } from "@/components/item-card";
+import { ContextMenu, OptionsMenu, type OptionItem } from "@/components/options-menu";
 import { AppHeader } from "@/components/layout/app-header";
 import { ImportDialog } from "@/components/import-dialog";
 import { ExportDialog, type ExportFile } from "@/components/export-dialog";
@@ -15,11 +18,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { projectExportFiles } from "@/lib/export-files";
 import {
   MAX_PROJECT_NAME_LENGTH,
@@ -74,17 +74,19 @@ function SampleSection({
   samples,
   renderCard,
   defaultOpen,
+  storageKey,
 }: {
   title: string;
   samples: SampleProject[];
   renderCard: (sample: SampleProject) => ReactNode;
   defaultOpen?: boolean;
+  storageKey: string;
 }) {
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? samples : samples.slice(0, SAMPLE_PREVIEW_COUNT);
 
   return (
-    <CollapsibleSection title={title} count={samples.length} defaultOpen={defaultOpen}>
+    <CollapsibleSection title={title} count={samples.length} defaultOpen={defaultOpen} storageKey={storageKey}>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visible.map(renderCard)}</div>
         {samples.length > SAMPLE_PREVIEW_COUNT && (
@@ -98,6 +100,7 @@ function SampleSection({
 }
 
 export default function ProjectsPage() {
+  const router = useRouter();
   const { projects, fileCounts, refresh } = useUserProjects();
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<UserProject | null>(null);
@@ -123,6 +126,11 @@ export default function ProjectsPage() {
     });
   }
 
+  function startSelecting(id?: string) {
+    setSelecting(true);
+    setSelectedIds(new Set(id ? [id] : []));
+  }
+
   function stopSelecting() {
     setSelecting(false);
     setSelectedIds(new Set());
@@ -141,29 +149,43 @@ export default function ProjectsPage() {
     setCopyingFrom(project);
   }
 
+  function projectMenuItems(project: UserProject): OptionItem[] {
+    return [
+      { label: "Open", onSelectAction: () => router.push(`/project?id=${project.id}`) },
+      { label: "Select", onSelectAction: () => startSelecting(project.id) },
+      { label: "Rename", onSelectAction: () => setRenaming(project) },
+      { label: "Export", onSelectAction: () => void openExport(project) },
+      { label: "Copy to new project", onSelectAction: () => void openCreateFrom(project) },
+      {
+        label: "Delete",
+        destructive: true,
+        separatorBefore: true,
+        onSelectAction: () => setDeleting(project),
+      },
+    ];
+  }
+
+  function sampleMenuItems(sample: SampleProject): (OptionItem | false | undefined)[] {
+    return [
+      { label: "Export", onSelectAction: () => void openExport(sample) },
+      { label: "Copy to new project", onSelectAction: () => void openCreateFrom(sample) },
+      sample.credits && { label: "Credits", onSelectAction: () => setCreditsFor(sample) },
+    ];
+  }
+
   function sampleCard(sample: SampleProject) {
     return (
-      <ItemCard
-        key={sample.id}
-        title={sample.name}
-        description={`${fileCountLabel(sample.files.length + (sample.systemFiles?.length ?? 0))} · Read-only`}
-        badge={sampleCategoryLabels[sample.category]}
-        href={`/project?id=${sample.id}`}
-        actions={
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Sample options" />}
-            >
-              <EllipsisVertical />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-max">
-              <DropdownMenuItem onClick={() => void openExport(sample)}>Export</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => void openCreateFrom(sample)}>Copy to new project</DropdownMenuItem>
-              {sample.credits && <DropdownMenuItem onClick={() => setCreditsFor(sample)}>Credits</DropdownMenuItem>}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        }
-      />
+      <ContextMenu key={sample.id} items={sampleMenuItems(sample)}>
+        <ItemCard
+          title={sample.name}
+          description={`${fileCountLabel(sample.files.length + (sample.systemFiles?.length ?? 0))} · Read-only`}
+          badge={sampleCategoryLabels[sample.category]}
+          href={`/project?id=${sample.id}`}
+          actions={
+            <OptionsMenu label={sample.name} size="icon-sm" className="ml-auto" items={sampleMenuItems(sample)} />
+          }
+        />
+      </ContextMenu>
     );
   }
 
@@ -210,7 +232,7 @@ export default function ProjectsPage() {
       </AppHeader>
 
       <main className="flex-1 space-y-8 p-6">
-        <CollapsibleSection title="Your projects" count={projects?.length}>
+        <CollapsibleSection title="Your projects" count={projects?.length} storageKey="petit-tools:section:projects">
           {!projects ? (
             <p className="text-sm text-muted-foreground">Loading…</p>
           ) : projects.length === 0 ? (
@@ -263,34 +285,21 @@ export default function ProjectsPage() {
                       }}
                     />
                   ) : (
-                    <ItemCard
-                      key={project.id}
-                      title={project.name}
-                      description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
-                      href={`/project?id=${project.id}`}
-                      actions={
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            render={
-                              <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Project options" />
-                            }
-                          >
-                            <EllipsisVertical />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-max">
-                            <DropdownMenuItem onClick={() => setRenaming(project)}>Rename</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => void openExport(project)}>Export</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => void openCreateFrom(project)}>
-                              Copy to new project
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem variant="destructive" onClick={() => setDeleting(project)}>
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      }
-                    />
+                    <ContextMenu key={project.id} items={projectMenuItems(project)}>
+                      <ItemCard
+                        title={project.name}
+                        description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
+                        href={`/project?id=${project.id}`}
+                        actions={
+                          <OptionsMenu
+                            label={project.name}
+                            size="icon-sm"
+                            className="ml-auto"
+                            items={projectMenuItems(project)}
+                          />
+                        }
+                      />
+                    </ContextMenu>
                   ),
                 )}
               </div>
@@ -298,9 +307,26 @@ export default function ProjectsPage() {
           )}
         </CollapsibleSection>
 
-        <SampleSection title="Community" samples={communitySamples} renderCard={sampleCard} />
-        <SampleSection title="Samples" samples={programSamples} renderCard={sampleCard} defaultOpen={false} />
-        <SampleSection title="System" samples={systemSamples} renderCard={sampleCard} defaultOpen={false} />
+        <SampleSection
+          title="Community"
+          samples={communitySamples}
+          renderCard={sampleCard}
+          storageKey="petit-tools:section:community"
+        />
+        <SampleSection
+          title="Samples"
+          samples={programSamples}
+          renderCard={sampleCard}
+          defaultOpen={false}
+          storageKey="petit-tools:section:samples"
+        />
+        <SampleSection
+          title="System"
+          samples={systemSamples}
+          renderCard={sampleCard}
+          defaultOpen={false}
+          storageKey="petit-tools:section:system"
+        />
       </main>
 
       <ImportDialog
@@ -343,10 +369,7 @@ export default function ProjectsPage() {
           refresh();
         }}
       >
-        <div className="space-y-2">
-          <Label htmlFor="project-name">Name</Label>
-          <Input id="project-name" name="name" autoFocus maxLength={MAX_PROJECT_NAME_LENGTH} />
-        </div>
+        <NameField id="project-name" autoFocus maxLength={MAX_PROJECT_NAME_LENGTH} />
       </AppDialog>
 
       <AppDialog
@@ -369,17 +392,13 @@ export default function ProjectsPage() {
           refresh();
         }}
       >
-        <div className="space-y-2">
-          <Label htmlFor="copy-project-name">Name</Label>
-          <Input
-            key={copyName}
-            id="copy-project-name"
-            name="name"
-            defaultValue={copyName}
-            autoFocus
-            maxLength={MAX_PROJECT_NAME_LENGTH}
-          />
-        </div>
+        <NameField
+          key={copyName}
+          id="copy-project-name"
+          defaultValue={copyName}
+          autoFocus
+          maxLength={MAX_PROJECT_NAME_LENGTH}
+        />
       </AppDialog>
 
       <AppDialog
@@ -398,16 +417,7 @@ export default function ProjectsPage() {
           refresh();
         }}
       >
-        <div className="space-y-2">
-          <Label htmlFor="project-name">Name</Label>
-          <Input
-            id="project-name"
-            name="name"
-            defaultValue={renaming?.name}
-            autoFocus
-            maxLength={MAX_PROJECT_NAME_LENGTH}
-          />
-        </div>
+        <NameField id="project-name" defaultValue={renaming?.name} autoFocus maxLength={MAX_PROJECT_NAME_LENGTH} />
       </AppDialog>
 
       <AppDialog

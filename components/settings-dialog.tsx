@@ -107,13 +107,26 @@ function AboutSettings() {
         </p>
       </div>
 
-      <CollapsibleSection title="Petit Computer files" count={BUNDLED_FILES.length}>
+      <CollapsibleSection
+        title="Petit Computer files"
+        count={BUNDLED_FILES.length}
+        storageKey="petit-tools:section:about-files"
+      >
         <AcknowledgementList items={BUNDLED_FILES} />
       </CollapsibleSection>
-      <CollapsibleSection title="Reference" count={REFERENCE_SOURCES.length}>
+      <CollapsibleSection
+        title="Reference"
+        count={REFERENCE_SOURCES.length}
+        storageKey="petit-tools:section:about-reference"
+      >
         <AcknowledgementList items={REFERENCE_SOURCES} />
       </CollapsibleSection>
-      <CollapsibleSection title="Dependencies" count={DEPENDENCIES.length} defaultOpen={false}>
+      <CollapsibleSection
+        title="Dependencies"
+        count={DEPENDENCIES.length}
+        defaultOpen={false}
+        storageKey="petit-tools:section:about-dependencies"
+      >
         <AcknowledgementList items={DEPENDENCIES} />
       </CollapsibleSection>
     </div>

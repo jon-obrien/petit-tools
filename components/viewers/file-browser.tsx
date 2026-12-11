@@ -74,7 +74,7 @@ export function FileBrowser({
         onDeleteAction={onDeleteAction}
         onCopyAction={onCopyAction}
       />
-      <section className="flex min-h-0 min-w-0 flex-1 overflow-y-auto p-6 md:overflow-hidden">
+      <section data-editor-area className="flex min-h-0 min-w-0 flex-1 overflow-y-auto p-6 md:overflow-hidden">
         {!selected && <Message>No files yet.</Message>}
         {selected && entry === undefined && <Message>Loading…</Message>}
         {selected && entry instanceof Error && <Message>This file can&apos;t be shown yet.</Message>}
@@ -88,6 +88,7 @@ export function FileBrowser({
             scrFiles={scrFiles}
             onSaveAction={onSaveFileAction && selected && !key ? (data) => onSaveFileAction(selected, data) : undefined}
             onSaveFileAction={onSaveFileAction && !key ? onSaveFileAction : undefined}
+            onRenameAction={onRenameAction && selected && !key ? () => onRenameAction(selected) : undefined}
           />
         )}
       </section>

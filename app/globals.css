@@ -135,6 +135,17 @@
   scrollbar-gutter: stable;
 }
 
+/* For panels whose scrollbar would leave an empty column beside the border. They still scroll by wheel
+   and by tabbing, but no track is drawn, as with Firefox's overlay scrollbars. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Styling the scrollbar makes Chromium draw classic scrollbars that take their own space, instead of overlay scrollbars that cover content. */
 ::-webkit-scrollbar {
   width: 10px;

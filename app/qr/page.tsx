@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState, type DragEvent, type RefObject } from "react";
-import { ChevronLeft, ChevronRight, Download, EllipsisVertical, LayoutGrid, StepForward } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, LayoutGrid, StepForward } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ItemList } from "@/components/item-list";
+import { OptionsMenu } from "@/components/options-menu";
 import { IconToggleGroup, type IconToggleOption } from "@/components/icon-toggle-group";
 import { ProgressBar } from "@/components/progress-bar";
 import { PanelField, PanelSection, PanelSlider } from "@/components/panel-section";
@@ -14,12 +15,6 @@ import { SwitchField } from "@/components/switch-field";
 import { TabBar, type TabOption } from "@/components/tab-bar";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ImportDialog } from "@/components/import-dialog";
 import { FileViewer } from "@/components/viewers/file-viewer";
 import { ViewerToolbar } from "@/components/viewers/viewer-toolbar";
@@ -56,8 +51,8 @@ import {
   type QrLayout,
 } from "@/lib/qr/layout";
 import { useSystemFiles, useViewerSources } from "@/lib/system/use-system";
+import { useArrowStep } from "@/lib/use-arrow-step";
 import { useWheelStep } from "@/lib/use-wheel-step";
-import { cn } from "@/lib/utils";
 
 type Tab = "make" | "read";
 type Preview = "merged" | "singles";
@@ -362,7 +357,7 @@ export default function QrPage() {
       </AppHeader>
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <aside className="flex max-h-[45dvh] w-full shrink-0 flex-col overflow-y-auto pr-3 border-b md:max-h-none md:w-72 md:border-r md:border-b-0">
+        <aside className="flex max-h-[45dvh] w-full shrink-0 flex-col overflow-y-auto border-b scrollbar-none md:max-h-none md:w-72 md:border-r md:border-b-0">
           <TabBar label="QR mode" options={TABS} value={tab} onChangeAction={setTab} className="px-5 pt-3" />
           {tab === "make" ? (
             <MakeSidebar
@@ -663,6 +658,8 @@ function MakePreview({
   useWheelStep(stepperRef, count > 1 && view === "navigate", (direction) =>
     onIndexAction(Math.min(Math.max(current + direction, 0), count - 1)),
   );
+  const stepBy = (direction: number) => onIndexAction(Math.min(Math.max(current + direction, 0), count - 1));
+  useArrowStep(count > 1 && view === "navigate", stepBy);
   const mergedPreview = useMemo(
     () => (set ? renderMerged(set, layout, perRow, name).toDataURL("image/png") : null),
     [set, layout, perRow, name],
@@ -935,33 +932,14 @@ function FileMenu({
   selected: boolean;
   onDownloadAction: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const visible = selected || open;
-
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Options for ${label}`}
-            className={cn(
-              "mr-1 transition-opacity focus-visible:opacity-100 group-hover:opacity-100",
-              visible ? "opacity-100" : "opacity-0",
-            )}
-          />
-        }
-      >
-        <EllipsisVertical />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-max">
-        <DropdownMenuItem onClick={onDownloadAction}>
-          <Download />
-          {downloadLabel}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <OptionsMenu
+      label={label}
+      selected={selected}
+      revealOnHover
+      className="mr-1"
+      items={[{ label: downloadLabel, icon: <Download />, onSelectAction: onDownloadAction }]}
+    />
   );
 }
 

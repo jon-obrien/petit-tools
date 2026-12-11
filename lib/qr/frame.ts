@@ -11,7 +11,6 @@ export const FRAME_HEADER_SIZE = 36;
 export const INDEX_MODULUS = 256;
 
 // The stream starts with the PTC name and type, then the lengths, then zlib data.
-export const STREAM_NAME_LENGTH = 8;
 export const STREAM_TYPE_OFFSET = 8;
 export const STREAM_TYPE_LENGTH = 4;
 export const STREAM_COMPRESSED_OFFSET = 12;

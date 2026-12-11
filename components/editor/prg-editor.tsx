@@ -6,6 +6,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { Redo2, Undo2 } from "lucide-react";
 import { GlyphKeyboard } from "@/components/editor/glyph-keyboard";
+import { PrgMinimap } from "@/components/editor/prg-minimap";
 import { glyphPathsFacet, prgEditorExtensions } from "@/components/editor/prg-codemirror";
 import { Button } from "@/components/ui/button";
 import { registerSaveFlush } from "@/lib/storage/projects";
@@ -55,6 +56,8 @@ export function PrgEditor({
   const [canRedo, setCanRedo] = useState(false);
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [view, setView] = useState<EditorView | null>(null);
+  const [docVersion, setDocVersion] = useState(0);
   const viewRef = useRef<EditorView | null>(null);
   const onSaveRef = useRef(onSaveAction);
 
@@ -100,6 +103,7 @@ export function PrgEditor({
             PRG_MAX_CHARS,
             () => {
               setCounts({ chars: view.state.doc.length, lines: view.state.doc.lines });
+              setDocVersion((version) => version + 1);
               setStatus("saving");
               clearTimeout(timer);
               timer = setTimeout(() => save(view.state.doc.toString()), SAVE_DELAY_MS);
@@ -116,6 +120,8 @@ export function PrgEditor({
       }),
     });
     viewRef.current = view;
+    // The minimap needs the view, which only exists once the effect has created it.
+    setView(view);
     const unregister = registerSaveFlush(() => {
       clearTimeout(timer);
       save(view.state.doc.toString());
@@ -128,6 +134,7 @@ export function PrgEditor({
       save(view.state.doc.toString());
       view.destroy();
       viewRef.current = null;
+      setView(null);
     };
   }, [initialData, glyphPaths]);
 
@@ -186,7 +193,10 @@ export function PrgEditor({
           </Button>
         </div>
       </ViewerToolbar>
-      <div ref={hostRef} className="flex min-h-0 flex-1 flex-col overflow-hidden border font-mono text-sm" />
+      <div className="flex min-h-0 flex-1 overflow-hidden border font-mono text-sm">
+        <div ref={hostRef} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" />
+        <PrgMinimap view={view} version={docVersion} />
+      </div>
       {keyboardOpen && <GlyphKeyboard glyphPaths={glyphPaths} onInsertAction={insertCode} />}
       <div className="flex min-h-7 items-center justify-between gap-2 border-t pt-2 font-mono text-xs text-muted-foreground">
         <span className="tabular-nums">

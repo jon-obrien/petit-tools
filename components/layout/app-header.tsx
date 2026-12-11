@@ -47,7 +47,7 @@ export function AppHeader({
         )}
         {children}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {actions}
         <ThemeToggle />
         <Button variant="ghost" size="icon-sm" aria-label="Function guide" onClick={() => setReferenceOpen(true)}>

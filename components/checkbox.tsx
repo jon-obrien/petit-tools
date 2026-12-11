@@ -17,11 +17,14 @@ export function CheckboxMark({ checked }: { checked: boolean }) {
 
 export function Checkbox({
   id,
+  label,
   checked,
   disabled,
   onChangeAction,
 }: {
   id?: string;
+  // Names the box for screen readers when no visible label points at it.
+  label?: string;
   checked: boolean;
   disabled?: boolean;
   onChangeAction: (checked: boolean) => void;
@@ -31,6 +34,7 @@ export function Checkbox({
       type="button"
       id={id}
       role="checkbox"
+      aria-label={label}
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChangeAction(!checked)}

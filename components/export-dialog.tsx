@@ -13,6 +13,7 @@ import { SwitchField } from "@/components/switch-field";
 import { Button } from "@/components/ui/button";
 import { ARCHIVE_FORMATS, archiveExtension, createArchive, type ArchiveFormat } from "@/lib/archive/archive";
 import { downloadBlob } from "@/lib/download";
+import { useArrowStep } from "@/lib/use-arrow-step";
 import { useWheelStep } from "@/lib/use-wheel-step";
 import { IMAGE_FORMATS, type ImageFormat } from "@/lib/qr/canvas";
 import { qrImagesFor, qrPreviewsFor, type QrExportView, type QrPreviewImage } from "@/lib/qr/export";
@@ -145,6 +146,9 @@ export function ExportDialog({
   const previewRef = useRef<HTMLDivElement>(null);
   const lastIndex = previews.length - 1;
   useWheelStep(previewRef, previews.length > 1 && !showGrid, (direction) =>
+    setStep((value) => Math.min(Math.max(value + direction, 0), lastIndex)),
+  );
+  useArrowStep(previews.length > 1 && !showGrid, (direction) =>
     setStep((value) => Math.min(Math.max(value + direction, 0), lastIndex)),
   );
 

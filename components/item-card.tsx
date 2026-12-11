@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Checkbox } from "@/components/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,12 +28,10 @@ export function ItemCard({
         <Card className={selection.checked ? "ring-2 ring-primary" : undefined}>
           <CardHeader>
             <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                aria-label={`Select ${title}`}
+              <Checkbox
+                label={`Select ${title}`}
                 checked={selection.checked}
-                onChange={selection.onToggleAction}
-                className="size-4 shrink-0 accent-primary"
+                onChangeAction={selection.onToggleAction}
               />
               <CardTitle className="min-w-0 truncate">{title}</CardTitle>
             </div>

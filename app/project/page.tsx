@@ -1,5 +1,6 @@
 "use client";
 
+import { NameField } from "@/components/name-field";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -13,8 +14,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ExportDialog } from "@/components/export-dialog";
 import { ImportDialog } from "@/components/import-dialog";
 import { NewFileFields } from "@/components/new-file-fields";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { downloadBlob } from "@/lib/download";
 import {
@@ -233,7 +232,7 @@ function ProjectWorkspace() {
               }}
             >
               <Download />
-              Download
+              Export
             </Button>
             {project.kind === "user" && (
               <Button size="sm" variant="destructive" onClick={() => setDeleteOpen(true)}>
@@ -363,17 +362,13 @@ function ProjectWorkspace() {
               setPicked(renamed);
             }}
           >
-            <div className="space-y-2">
-              <Label htmlFor="file-name">Name</Label>
-              <Input
-                id="file-name"
-                name="name"
-                defaultValue={fileAction?.kind === "rename" ? fileAction.name : ""}
-                autoFocus
-                maxLength={PTC_NAME_LENGTH}
-                className="font-mono"
-              />
-            </div>
+            <NameField
+              id="file-name"
+              defaultValue={fileAction?.kind === "rename" ? fileAction.name : ""}
+              autoFocus
+              maxLength={PTC_NAME_LENGTH}
+              mono
+            />
           </AppDialog>
           <AppDialog
             open={fileAction?.kind === "delete"}
@@ -403,16 +398,7 @@ function ProjectWorkspace() {
               setUserProject(await renameUserProject(project.id, name));
             }}
           >
-            <div className="space-y-2">
-              <Label htmlFor="project-name">Name</Label>
-              <Input
-                id="project-name"
-                name="name"
-                defaultValue={project.name}
-                autoFocus
-                maxLength={MAX_PROJECT_NAME_LENGTH}
-              />
-            </div>
+            <NameField id="project-name" defaultValue={project.name} autoFocus maxLength={MAX_PROJECT_NAME_LENGTH} />
           </AppDialog>
           <AppDialog
             open={deleteOpen}

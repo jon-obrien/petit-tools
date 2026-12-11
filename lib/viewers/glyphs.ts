@@ -16,7 +16,3 @@ export function glyphPathsFor(font: PtcFile): string[] {
 }
 
 export const GLYPH_VIEWBOX = `0 0 ${TILE_SIZE} ${TILE_SIZE}`;
-
-export function glyphSvgMarkup(path: string) {
-  return `<svg viewBox="${GLYPH_VIEWBOX}" aria-hidden="true" shape-rendering="crispEdges" class="size-full"><path d="${path}" fill="currentColor"/></svg>`;
-}

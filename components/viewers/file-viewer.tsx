@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Pencil } from "lucide-react";
 
 import { ChrEditor } from "@/components/editor/chr-editor";
 import { ColEditor } from "@/components/editor/col-editor";
@@ -28,6 +29,7 @@ export function FileViewer({
   scrFiles = [],
   onSaveAction,
   onSaveFileAction,
+  onRenameAction,
 }: {
   name: string;
   fileKey?: string;
@@ -36,6 +38,7 @@ export function FileViewer({
   scrFiles?: FileSource[];
   onSaveAction?: (data: Uint8Array) => Promise<void>;
   onSaveFileAction?: (key: string, data: Uint8Array) => Promise<void>;
+  onRenameAction?: () => void;
 }) {
   const key = fileKey ?? name;
   const scr = {
@@ -50,7 +53,19 @@ export function FileViewer({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
       <div className="flex min-w-0 shrink-0 flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="truncate font-mono font-medium">{name}</h2>
+          {onRenameAction ? (
+            <button
+              type="button"
+              title="Rename file"
+              onClick={onRenameAction}
+              className="group -mx-2 flex max-w-full items-center gap-2 px-2 py-1 text-left hover:bg-accent"
+            >
+              <span className="truncate font-mono font-medium">{name}</span>
+              <Pencil className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+            </button>
+          ) : (
+            <h2 className="truncate font-mono font-medium">{name}</h2>
+          )}
           <p className="text-xs text-muted-foreground">
             {file.type} · {file.data.length} bytes
             <span ref={setStatus} className="ml-3" />

@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
 import {
   Copy,
   Download,
-  EllipsisVertical,
   FolderPlus,
   PanelRightClose,
   PanelRightOpen,
@@ -14,6 +13,7 @@ import {
   Upload,
 } from "lucide-react";
 import { CollapsibleSection } from "@/components/collapsible-section";
+import { OptionsMenu, type OptionItem } from "@/components/options-menu";
 import { ItemList, type ListItem } from "@/components/item-list";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PTC_TYPES, type PtcType } from "@/lib/ptc/file";
+import { useStoredValue } from "@/lib/use-stored-value";
 import { cn } from "@/lib/utils";
 import {
   FILE_BROWSER_DEFAULT_WIDTH,
@@ -33,81 +34,13 @@ import {
 
 // Below this width the files panel starts collapsed, so the viewer has the room.
 const NARROW_VIEWPORT_PX = 768;
+const WIDTH_STORAGE_KEY = "petit-tools:file-browser-width";
+const SYSTEM_SECTION_KEY = "petit-tools:section:file-system";
 
-// Shown on hover, and kept visible for the selected file or while the menu is open.
-// Rename and delete are only listed when their handlers are given.
-function FileMenu({
-  label,
-  selected,
-  onDownloadAction,
-  onCopyAction,
-  onDuplicateAction,
-  onRenameAction,
-  onDeleteAction,
-}: {
-  label: string;
-  selected: boolean;
-  onDownloadAction: () => void;
-  onCopyAction?: () => void;
-  onDuplicateAction?: () => void;
-  onRenameAction?: () => void;
-  onDeleteAction?: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const visible = selected || open;
-
-  return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Options for ${label}`}
-            className={cn(
-              "transition-opacity focus-visible:opacity-100 group-hover:opacity-100",
-              visible ? "opacity-100" : "opacity-0",
-            )}
-          />
-        }
-      >
-        <EllipsisVertical />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-max">
-        <DropdownMenuItem onClick={onDownloadAction}>
-          <Download />
-          Download .PTC
-        </DropdownMenuItem>
-        {onCopyAction && (
-          <DropdownMenuItem onClick={onCopyAction}>
-            <FolderPlus />
-            Copy to my project
-          </DropdownMenuItem>
-        )}
-        {onDuplicateAction && (
-          <DropdownMenuItem onClick={onDuplicateAction}>
-            <Copy />
-            Duplicate
-          </DropdownMenuItem>
-        )}
-        {onRenameAction && (
-          <DropdownMenuItem onClick={onRenameAction}>
-            <Pencil />
-            Rename
-          </DropdownMenuItem>
-        )}
-        {onDeleteAction && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={onDeleteAction}>
-              <Trash2 />
-              Delete
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+// The width is only capped by the viewport, which can be narrower than the minimum.
+function parseWidth(raw: string) {
+  const width = Number(raw);
+  return Number.isFinite(width) && width > 0 ? width : undefined;
 }
 
 function NewFileMenu({
@@ -143,6 +76,7 @@ function NewFileMenu({
 }
 
 // Rename and delete are only offered when the handlers are given, so sample files stay read-only.
+// The same items open from the "..." button and from a right-click on the file.
 export function FileSidebar({
   files,
   system,
@@ -168,22 +102,38 @@ export function FileSidebar({
   onRenameAction?: (file: string) => void;
   onDeleteAction?: (file: string) => void;
 }) {
-  const [width, setWidth] = useState(FILE_BROWSER_DEFAULT_WIDTH);
+  const [width, setWidth] = useStoredValue(WIDTH_STORAGE_KEY, FILE_BROWSER_DEFAULT_WIDTH, parseWidth);
   const [collapsed, setCollapsed] = useState(false);
+  const [peeking, setPeeking] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
-    const clampToViewport = () =>
-      setWidth((current) => Math.min(current, window.innerWidth * FILE_BROWSER_MAX_VIEWPORT_FRACTION));
+    const clampToViewport = () => {
+      const max = window.innerWidth * FILE_BROWSER_MAX_VIEWPORT_FRACTION;
+      if (width > max) setWidth(max);
+    };
+    clampToViewport();
     window.addEventListener("resize", clampToViewport);
     return () => window.removeEventListener("resize", clampToViewport);
-  }, []);
+  }, [width, setWidth]);
 
   useEffect(() => {
     // The viewport is only known in the browser, so this reads it once on mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (window.matchMedia(`(max-width: ${NARROW_VIEWPORT_PX - 1}px)`).matches) setCollapsed(true);
   }, []);
+
+  useEffect(() => {
+    if (collapsed) return;
+    function onPointerDown(event: globalThis.PointerEvent) {
+      if (window.innerWidth >= NARROW_VIEWPORT_PX) return;
+      const target = event.target as Element | null;
+      // The viewer area is marked with data-editor-area.
+      if (target?.closest("[data-editor-area]")) setCollapsed(true);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [collapsed]);
 
   function startResize(event: PointerEvent) {
     event.preventDefault();
@@ -206,84 +156,130 @@ export function FileSidebar({
     window.addEventListener("pointerup", stop);
   }
 
-  if (collapsed) {
+  function menuFor(id: string, isSystem: boolean): (OptionItem | false | undefined)[] {
+    return [
+      { label: "Download .PTC", icon: <Download />, onSelectAction: () => onDownloadAction(id) },
+      onCopyAction && { label: "Copy to my project", icon: <FolderPlus />, onSelectAction: () => onCopyAction(id) },
+      !isSystem &&
+        onDuplicateAction && { label: "Duplicate", icon: <Copy />, onSelectAction: () => onDuplicateAction(id) },
+      !isSystem && onRenameAction && { label: "Rename", icon: <Pencil />, onSelectAction: () => onRenameAction(id) },
+      !isSystem &&
+        onDeleteAction && {
+          label: "Delete",
+          icon: <Trash2 />,
+          onSelectAction: () => onDeleteAction(id),
+          destructive: true,
+          separatorBefore: true,
+        },
+    ];
+  }
+
+  // `peeking` is the panel shown on hover while collapsed: its toggle pins it open instead of closing it.
+  function panel({ className, peeking = false }: { className?: string; peeking?: boolean } = {}): ReactNode {
     return (
-      <aside className="flex w-10 shrink-0 justify-center border-r pt-3">
-        <Button variant="ghost" size="icon-sm" aria-label="Show files" onClick={() => setCollapsed(false)}>
-          <PanelRightOpen />
-        </Button>
+      <aside
+        style={{ width }}
+        className={cn(
+          "relative flex shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r scrollbar-none",
+          dragging && "select-none",
+          className,
+        )}
+      >
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize files panel"
+          onPointerDown={startResize}
+          onDoubleClick={() => setWidth(FILE_BROWSER_DEFAULT_WIDTH)}
+          className={cn(
+            "absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize hover:bg-ring/30",
+            dragging && "bg-ring/30",
+          )}
+        />
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <h2 className="text-sm font-medium">Files</h2>
+          <div className="flex items-center">
+            {onNewFileAction && <NewFileMenu onNewFileAction={onNewFileAction} onImportAction={onImportAction} />}
+            {peeking ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Pin files open"
+                onClick={() => {
+                  setPeeking(false);
+                  setCollapsed(false);
+                }}
+              >
+                <PanelRightOpen />
+              </Button>
+            ) : (
+              <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={() => setCollapsed(true)}>
+                <PanelRightClose />
+              </Button>
+            )}
+          </div>
+        </div>
+        {files.length === 0 ? (
+          <div className="p-4 text-sm text-muted-foreground">No files yet.</div>
+        ) : (
+          <ItemList
+            items={files}
+            selected={selected}
+            onSelectAction={onSelectAction}
+            className="p-2 font-mono text-sm"
+            renderActionsAction={(item) => (
+              <OptionsMenu
+                label={item.label}
+                selected={item.id === selected}
+                revealOnHover
+                items={menuFor(item.id, false)}
+              />
+            )}
+            contextMenuItemsAction={(item) => menuFor(item.id, false)}
+          />
+        )}
+        {system.length > 0 && (
+          <div className="p-2 font-mono text-sm">
+            <CollapsibleSection title="System" count={system.length} storageKey={SYSTEM_SECTION_KEY}>
+              <ItemList
+                items={system}
+                selected={selected}
+                onSelectAction={onSelectAction}
+                renderActionsAction={(item) => (
+                  <OptionsMenu
+                    label={item.label}
+                    selected={item.id === selected}
+                    revealOnHover
+                    items={menuFor(item.id, true)}
+                  />
+                )}
+                contextMenuItemsAction={(item) => menuFor(item.id, true)}
+              />
+            </CollapsibleSection>
+          </div>
+        )}
       </aside>
     );
   }
 
-  return (
-    <aside
-      style={{ width }}
-      className={cn(
-        "relative flex shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r pr-3",
-        dragging && "select-none",
-      )}
-    >
+  if (collapsed) {
+    return (
       <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize files panel"
-        onPointerDown={startResize}
-        onDoubleClick={() => setWidth(FILE_BROWSER_DEFAULT_WIDTH)}
-        className={cn(
-          "absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize hover:bg-ring/30",
-          dragging && "bg-ring/30",
-        )}
-      />
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-medium">Files</h2>
-        <div className="flex items-center">
-          {onNewFileAction && <NewFileMenu onNewFileAction={onNewFileAction} onImportAction={onImportAction} />}
-          <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={() => setCollapsed(true)}>
-            <PanelRightClose />
+        className="relative flex w-10 shrink-0"
+        onMouseEnter={() => {
+          if (window.innerWidth >= NARROW_VIEWPORT_PX) setPeeking(true);
+        }}
+        onMouseLeave={() => setPeeking(false)}
+      >
+        <aside className="flex w-full justify-center border-r pt-3">
+          <Button variant="ghost" size="icon-sm" aria-label="Show files" onClick={() => setCollapsed(false)}>
+            <PanelRightOpen />
           </Button>
-        </div>
+        </aside>
+        {peeking && panel({ className: "absolute inset-y-0 left-0 z-30 bg-background shadow-lg", peeking: true })}
       </div>
-      {files.length === 0 ? (
-        <div className="p-4 text-sm text-muted-foreground">No files yet.</div>
-      ) : (
-        <ItemList
-          items={files}
-          selected={selected}
-          onSelectAction={onSelectAction}
-          className="p-2 font-mono text-sm"
-          renderActionsAction={(item) => (
-            <FileMenu
-              label={item.label}
-              selected={item.id === selected}
-              onDownloadAction={() => onDownloadAction(item.id)}
-              onCopyAction={onCopyAction && (() => onCopyAction(item.id))}
-              onDuplicateAction={onDuplicateAction && (() => onDuplicateAction(item.id))}
-              onRenameAction={onRenameAction && (() => onRenameAction(item.id))}
-              onDeleteAction={onDeleteAction && (() => onDeleteAction(item.id))}
-            />
-          )}
-        />
-      )}
-      {system.length > 0 && (
-        <div className="p-2 font-mono text-sm">
-          <CollapsibleSection title="System" count={system.length}>
-            <ItemList
-              items={system}
-              selected={selected}
-              onSelectAction={onSelectAction}
-              renderActionsAction={(item) => (
-                <FileMenu
-                  label={item.label}
-                  selected={item.id === selected}
-                  onDownloadAction={() => onDownloadAction(item.id)}
-                  onCopyAction={onCopyAction && (() => onCopyAction(item.id))}
-                />
-              )}
-            />
-          </CollapsibleSection>
-        </div>
-      )}
-    </aside>
-  );
+    );
+  }
+
+  return panel();
 }

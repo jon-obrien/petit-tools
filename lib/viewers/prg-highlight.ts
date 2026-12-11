@@ -1,4 +1,3 @@
-import type { PrgPiece } from "@/lib/viewers/prg";
 import { GUIDE_ENTRIES } from "@/lib/reference/guide";
 
 export type PrgTokenKind = "plain" | "keyword" | "string" | "comment" | "label" | "number" | "variable";
@@ -32,37 +31,6 @@ export function highlightPrgLine(line: string): PrgToken[] {
     index += length;
   }
   return tokens;
-}
-
-export type PrgRun = { text: string; kind: PrgTokenKind; glyph: number | null };
-
-// Keeps the glyph pieces from prg.ts whole, and gives each one the colour of its position in the text.
-export function prgLineRuns(line: PrgPiece[]): PrgRun[] {
-  const kinds = charKinds(line.map((piece) => piece.text).join(""));
-  const runs: PrgRun[] = [];
-  let offset = 0;
-  for (const piece of line) {
-    if (piece.glyph !== null) {
-      runs.push({ text: piece.text, kind: kinds[offset], glyph: piece.glyph });
-      offset += piece.text.length;
-      continue;
-    }
-    for (let i = 0; i < piece.text.length; i++) {
-      const kind = kinds[offset + i];
-      const last = runs[runs.length - 1];
-      if (last && last.glyph === null && last.kind === kind) {
-        last.text += piece.text[i];
-      } else {
-        runs.push({ text: piece.text[i], kind, glyph: null });
-      }
-    }
-    offset += piece.text.length;
-  }
-  return runs;
-}
-
-function charKinds(text: string): PrgTokenKind[] {
-  return highlightPrgLine(text).flatMap((token) => Array<PrgTokenKind>(token.text.length).fill(token.kind));
 }
 
 function classify(rest: string): [PrgTokenKind, number] {

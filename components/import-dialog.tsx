@@ -1,5 +1,6 @@
 "use client";
 
+import { NameField } from "@/components/name-field";
 import { useEffect, useState } from "react";
 import { AppDialog } from "@/components/app-dialog";
 import { FileTypeBadge } from "@/components/file-type-badge";
@@ -194,16 +195,13 @@ export function ImportDialog({
           )}
 
           {creating && (
-            <div className="space-y-2">
-              <Label htmlFor="import-project-name">Project name</Label>
-              <Input
-                id="import-project-name"
-                name="name"
-                value={projectName}
-                onChange={(event) => setProjectName(event.target.value)}
-                maxLength={MAX_PROJECT_NAME_LENGTH}
-              />
-            </div>
+            <NameField
+              id="import-project-name"
+              label="Project name"
+              value={projectName}
+              onChangeAction={setProjectName}
+              maxLength={MAX_PROJECT_NAME_LENGTH}
+            />
           )}
 
           <div className="flex items-center justify-between gap-2 text-sm">

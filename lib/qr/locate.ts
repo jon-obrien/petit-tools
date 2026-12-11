@@ -158,10 +158,6 @@ export function cropScaled(image: RgbaImage, box: CodeBox, scale: number): RgbaI
   return { data, width: size, height: size };
 }
 
-export function containsPoint(box: CodeBox, x: number, y: number) {
-  return x >= box.left && x < box.left + box.size && y >= box.top && y < box.top + box.size;
-}
-
 function findFinders(image: RgbaImage): Finder[] {
   const width = image.width * FINDER_SCALE;
   const height = image.height * FINDER_SCALE;

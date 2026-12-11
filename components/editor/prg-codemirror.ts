@@ -116,7 +116,7 @@ class PrgCharWidget extends WidgetType {
 }
 
 // Each character's colour, from the same tokenizer the viewer uses. Characters are
-// matched by their display text, so placeholders like {0C} count as one token.
+// matched by their display text, so placeholders like ⟦0C⟧ count as one token.
 function charKinds(text: string): PrgTokenKind[] {
   const displays = Array.from(text, (char) => prgDisplayOf(char));
   const kinds = highlightPrgLine(displays.join("")).flatMap((token) =>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ContextMenu, type OptionItem } from "@/components/options-menu";
 import { cn } from "@/lib/utils";
 
 export type ListItem = { id: string; label: string; badge?: ReactNode };
@@ -9,19 +10,22 @@ export function ItemList({
   onSelectAction,
   className,
   renderActionsAction,
+  contextMenuItemsAction,
 }: {
   items: ListItem[];
   selected: string | null;
   onSelectAction: (id: string) => void;
   className?: string;
   renderActionsAction?: (item: ListItem) => ReactNode;
+  // Right-clicking an item opens these options.
+  contextMenuItemsAction?: (item: ListItem) => (OptionItem | false | undefined)[];
 }) {
   return (
     <ul className={className}>
       {items.map((item) => {
         const active = selected === item.id;
-        return (
-          <li key={item.id} className="group flex items-center">
+        const row = (
+          <>
             <button
               type="button"
               aria-current={active ? "true" : undefined}
@@ -35,6 +39,17 @@ export function ItemList({
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
             </button>
             {renderActionsAction?.(item)}
+          </>
+        );
+        return (
+          <li key={item.id}>
+            {contextMenuItemsAction ? (
+              <ContextMenu items={contextMenuItemsAction(item)} className="group flex items-center">
+                {row}
+              </ContextMenu>
+            ) : (
+              <div className="group flex items-center">{row}</div>
+            )}
           </li>
         );
       })}
