@@ -25,10 +25,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PTC_TYPES, type PtcType } from "@/lib/ptc/file";
 import { cn } from "@/lib/utils";
+import {
+  FILE_BROWSER_DEFAULT_WIDTH,
+  FILE_BROWSER_MAX_VIEWPORT_FRACTION,
+  FILE_BROWSER_MIN_WIDTH,
+} from "@/components/layout/workspace-sizes";
 
-const MIN_WIDTH = 180;
-const DEFAULT_WIDTH = 256;
-const MAX_VIEWPORT_FRACTION = 1 / 3;
 // Below this width the files panel starts collapsed, so the viewer has the room.
 const NARROW_VIEWPORT_PX = 768;
 
@@ -166,12 +168,13 @@ export function FileSidebar({
   onRenameAction?: (file: string) => void;
   onDeleteAction?: (file: string) => void;
 }) {
-  const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const [width, setWidth] = useState(FILE_BROWSER_DEFAULT_WIDTH);
   const [collapsed, setCollapsed] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
-    const clampToViewport = () => setWidth((current) => Math.min(current, window.innerWidth * MAX_VIEWPORT_FRACTION));
+    const clampToViewport = () =>
+      setWidth((current) => Math.min(current, window.innerWidth * FILE_BROWSER_MAX_VIEWPORT_FRACTION));
     window.addEventListener("resize", clampToViewport);
     return () => window.removeEventListener("resize", clampToViewport);
   }, []);
@@ -189,9 +192,9 @@ export function FileSidebar({
     setDragging(true);
 
     const move = (moveEvent: globalThis.PointerEvent) => {
-      const max = window.innerWidth * MAX_VIEWPORT_FRACTION;
+      const max = window.innerWidth * FILE_BROWSER_MAX_VIEWPORT_FRACTION;
       const next = startWidth + (moveEvent.clientX - startX);
-      setWidth(Math.min(max, Math.max(MIN_WIDTH, next)));
+      setWidth(Math.min(max, Math.max(FILE_BROWSER_MIN_WIDTH, next)));
     };
     const stop = () => {
       setDragging(false);
@@ -226,7 +229,7 @@ export function FileSidebar({
         aria-orientation="vertical"
         aria-label="Resize files panel"
         onPointerDown={startResize}
-        onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
+        onDoubleClick={() => setWidth(FILE_BROWSER_DEFAULT_WIDTH)}
         className={cn(
           "absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize hover:bg-ring/30",
           dragging && "bg-ring/30",

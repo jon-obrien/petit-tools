@@ -52,6 +52,12 @@ export function FileBrowser({
   const key = selected ? systemKeyOf(selected) : null;
   const entry = key ? system[key] : selected ? loaded[selected] : undefined;
   const name = key ? `${key}.PTC` : selected ? labelAction(selected) : null;
+  const scrFiles = names.flatMap((fileName) => {
+    const candidate = loaded[fileName];
+    return candidate && !(candidate instanceof Error) && candidate.file.type === "SCR"
+      ? [{ key: fileName, label: labelAction(fileName), file: candidate.file }]
+      : [];
+  });
 
   return (
     <div className="flex min-h-0 flex-1">
@@ -68,7 +74,7 @@ export function FileBrowser({
         onDeleteAction={onDeleteAction}
         onCopyAction={onCopyAction}
       />
-      <section className="flex min-h-0 min-w-0 flex-1 overflow-hidden p-6">
+      <section className="flex min-h-0 min-w-0 flex-1 overflow-y-auto p-6 md:overflow-hidden">
         {!selected && <Message>No files yet.</Message>}
         {selected && entry === undefined && <Message>Loading…</Message>}
         {selected && entry instanceof Error && <Message>This file can&apos;t be shown yet.</Message>}
@@ -76,9 +82,12 @@ export function FileBrowser({
           <FileViewer
             key={selected}
             name={name}
+            fileKey={selected ?? undefined}
             file={entry.file}
             sources={sources}
+            scrFiles={scrFiles}
             onSaveAction={onSaveFileAction && selected && !key ? (data) => onSaveFileAction(selected, data) : undefined}
+            onSaveFileAction={onSaveFileAction && !key ? onSaveFileAction : undefined}
           />
         )}
       </section>

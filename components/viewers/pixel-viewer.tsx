@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { DetailList, type DetailRow } from "@/components/detail-list";
+import { SplitView } from "@/components/split-view";
 import { PixelCanvas, type PixelRect } from "@/components/pixel-canvas";
 import { ZoomControls } from "@/components/zoom-controls";
 import { SourceSelect } from "@/components/viewers/source-select";
@@ -20,6 +21,7 @@ export function PixelViewer({
   details,
   highlight,
   onPixelClickAction,
+  sideTop,
   children,
 }: {
   palettes: FileSource[];
@@ -29,6 +31,8 @@ export function PixelViewer({
   details?: DetailRow[];
   highlight?: PixelRect;
   onPixelClickAction?: (x: number, y: number) => void;
+  // Shown above the readout in the options column.
+  sideTop?: ReactNode;
   children?: ReactNode;
 }) {
   const [paletteKey, setPaletteKey] = useState(palettes[0]?.key ?? "");
@@ -46,6 +50,7 @@ export function PixelViewer({
           {children}
           <SourceSelect
             id="palette-source"
+            swatches
             label="Palette"
             sources={palettes}
             value={source?.key ?? ""}
@@ -55,12 +60,15 @@ export function PixelViewer({
         {image && <ZoomControls zoom={zoom} onChangeAction={setZoom} />}
       </ViewerToolbar>
       {image ? (
-        <div className="flex min-h-0 flex-1 overflow-auto pr-3">
-          <div className="m-auto flex items-start gap-6">
-            <PixelCanvas {...image} scale={zoom} highlight={highlight} onPixelClickAction={onPixelClickAction} />
-            {details && <DetailList rows={details} />}
-          </div>
-        </div>
+        <SplitView
+          main={<PixelCanvas {...image} scale={zoom} highlight={highlight} onPixelClickAction={onPixelClickAction} />}
+          side={
+            <>
+              {sideTop}
+              {details && <DetailList rows={details} />}
+            </>
+          }
+        />
       ) : emptyMessage ? (
         <p className="text-sm text-muted-foreground">{emptyMessage}</p>
       ) : null}

@@ -28,7 +28,7 @@ export function ColViewer({ file }: { file: PtcFile }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ViewerToolbar />
-      <div className="flex min-h-0 flex-1 overflow-auto pr-3">
+      <div className="flex min-h-0 flex-1 overflow-auto pr-3 [scrollbar-gutter:stable]">
         <div className="m-auto flex flex-wrap gap-6">
           <div
             role="grid"

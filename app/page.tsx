@@ -72,16 +72,18 @@ function SampleSection({
   title,
   samples,
   renderCard,
+  defaultOpen,
 }: {
   title: string;
   samples: SampleProject[];
   renderCard: (sample: SampleProject) => ReactNode;
+  defaultOpen?: boolean;
 }) {
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? samples : samples.slice(0, SAMPLE_PREVIEW_COUNT);
 
   return (
-    <CollapsibleSection title={title} count={samples.length}>
+    <CollapsibleSection title={title} count={samples.length} defaultOpen={defaultOpen}>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visible.map(renderCard)}</div>
         {samples.length > SAMPLE_PREVIEW_COUNT && (
@@ -138,7 +140,7 @@ export default function ProjectsPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-max">
               <DropdownMenuItem onClick={() => void openExport(sample)}>Export</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => void openCreateFrom(sample)}>Create from project</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => void openCreateFrom(sample)}>Copy to new project</DropdownMenuItem>
               {sample.credits && <DropdownMenuItem onClick={() => setCreditsFor(sample)}>Credits</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -190,50 +192,50 @@ export default function ProjectsPage() {
       </AppHeader>
 
       <main className="flex-1 space-y-8 p-6">
-        {projects && (
-          <CollapsibleSection title="Your projects" count={projects.length}>
-            {projects.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No projects yet.</p>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {projects.map((project) => (
-                  <ItemCard
-                    key={project.id}
-                    title={project.name}
-                    description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
-                    href={`/project?id=${project.id}`}
-                    actions={
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Project options" />
-                          }
-                        >
-                          <EllipsisVertical />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-max">
-                          <DropdownMenuItem onClick={() => setRenaming(project)}>Rename</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => void openExport(project)}>Export</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => void openCreateFrom(project)}>
-                            Create from project
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem variant="destructive" onClick={() => setDeleting(project)}>
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          </CollapsibleSection>
-        )}
+        <CollapsibleSection title="Your projects" count={projects?.length}>
+          {!projects ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : projects.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No projects yet.</p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((project) => (
+                <ItemCard
+                  key={project.id}
+                  title={project.name}
+                  description={`${fileCountLabel(fileCounts[project.id] ?? 0)} · Updated ${project.updatedAt.slice(0, 10)}`}
+                  href={`/project?id=${project.id}`}
+                  actions={
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Project options" />
+                        }
+                      >
+                        <EllipsisVertical />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-max">
+                        <DropdownMenuItem onClick={() => setRenaming(project)}>Rename</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => void openExport(project)}>Export</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => void openCreateFrom(project)}>
+                          Copy to new project
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setDeleting(project)}>
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </CollapsibleSection>
 
-        <SampleSection title="Samples" samples={programSamples} renderCard={sampleCard} />
         <SampleSection title="Community" samples={communitySamples} renderCard={sampleCard} />
-        <SampleSection title="System" samples={systemSamples} renderCard={sampleCard} />
+        <SampleSection title="Samples" samples={programSamples} renderCard={sampleCard} defaultOpen={false} />
+        <SampleSection title="System" samples={systemSamples} renderCard={sampleCard} defaultOpen={false} />
       </main>
 
       <ImportDialog
@@ -287,7 +289,7 @@ export default function ProjectsPage() {
         onOpenChangeAction={(open) => {
           if (!open) setCopyingFrom(null);
         }}
-        title="Create from project"
+        title="Copy to new project"
         description={`Copies every file from "${copyingFrom?.name ?? ""}" into a new project.`}
         confirmLabel="Create"
         onConfirmAction={async (data) => {

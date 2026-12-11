@@ -1,8 +1,44 @@
 import type { PtcSource } from "@/lib/ptc/load";
 
-// The bundled system resources, in the order they're listed. Only files a sample program uses are included.
-export const SYSTEM_FILE_KEYS = ["COL0", "COL1", "COL2", "FONT", "SPS0", "SPU4", "SPU5", "SPU7", "BGU0", "BGF0"];
+// The bundled system resources, in the order they're listed. These are the files the sample programs use, plus
+// the other tile banks from the device that can be used in a screen map.
+export const SYSTEM_FILE_KEYS = [
+  "COL0",
+  "COL1",
+  "COL2",
+  "FONT",
+  "SPS0",
+  "SPS1",
+  "SPU0",
+  "SPU1",
+  "SPU2",
+  "SPU3",
+  "SPU4",
+  "SPU5",
+  "SPU6",
+  "SPU7",
+  "SPD0",
+  "SPD1",
+  "SPD2",
+  "SPD3",
+  "SPD4",
+  "SPD5",
+  "SPD6",
+  "SPD7",
+  "BGU0",
+  "BGU1",
+  "BGU2",
+  "BGU3",
+  "BGF0",
+  "BGF1",
+  "BGD0",
+  "BGD1",
+  "BGD2",
+  "BGD3",
+];
 export const SYSTEM_FONT_KEY = "FONT";
+// The tile graphics for banks 0 to 3 of a screen map, in bank order.
+export const SCR_BANK_KEYS = ["BGU0", "BGU1", "BGU2", "BGU3"];
 
 const SYSTEM_ID_PREFIX = "system:";
 

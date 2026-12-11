@@ -7,21 +7,15 @@
       "credits": [
         {
           "name": "Berneyvonbean",
-          "roles": [
-            "Main programmer"
-          ]
+          "roles": ["Main programmer"]
         },
         {
           "name": "Petit Computer stuff",
-          "roles": [
-            "Minor help: Music"
-          ]
+          "roles": ["Minor help: Music"]
         },
         {
           "name": "NintendoFanFever",
-          "roles": [
-            "Minor help: Animation"
-          ]
+          "roles": ["Minor help: Animation"]
         }
       ],
       "files": [
@@ -54,9 +48,7 @@
       "credits": [
         {
           "name": "Bluerobin2",
-          "roles": [
-            "Contribution"
-          ]
+          "roles": ["Contribution"]
         }
       ],
       "files": [
@@ -65,6 +57,7 @@
         "FBGRPCOL.PTC",
         "FBGUI.PTC",
         "FBGUICOL.PTC",
+        "FBHIGH.PTC",
         "FBLOGO.PTC",
         "FBSCRN0.PTC",
         "FBSCRN1.PTC",
@@ -75,203 +68,75 @@
       ]
     },
     {
-      "name": "SAMPLE1",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE1.PRG"
-      ],
+      "name": "Pokemon on Petit Computer",
+      "category": "community",
+      "folder": "community/pokemon",
       "credits": [
         {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
+          "name": "Jamieyello",
+          "roles": ["Programmer"]
+        },
+        {
+          "name": "TriforceOfKirby",
+          "roles": ["Contributor"]
+        },
+        {
+          "name": "numberelven000",
+          "roles": ["Contributor"]
+        },
+        {
+          "name": "zeldamario24",
+          "roles": ["Contributor"]
+        },
+        {
+          "name": "Smellyhand137",
+          "roles": ["Contributor"]
+        },
+        {
+          "name": "LeviCelJir",
+          "roles": ["Contributor"]
+        },
+        {
+          "name": "misterchef102",
+          "roles": ["QR download"]
         }
+      ],
+      "files": [
+        "BGU0E.PTC",
+        "BGU1E.PTC",
+        "BGU2E.PTC",
+        "BRENDF.PTC",
+        "PKBGCO.PTC",
+        "PKBGCOBA.PTC",
+        "POKE0.PTC",
+        "POKEMON.PTC",
+        "POKESONG.PTC",
+        "TILES_PN.PTC"
       ]
     },
     {
-      "name": "SAMPLE2",
+      "name": "Sample programs",
       "category": "sample",
       "folder": "smileboom/programs",
       "files": [
-        "SAMPLE2.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE3",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE3.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE4",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE4.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE5",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE5.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE6",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE6.PRG"
-      ],
-      "systemFiles": [
-        "BGU0"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE7",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE7.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE8",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE8.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE9",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE9.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE10",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE10.PRG"
-      ],
-      "systemFiles": [
-        "BGF0"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE11",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
-        "SAMPLE11.PRG"
-      ],
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE12",
-      "category": "sample",
-      "folder": "smileboom/programs",
-      "files": [
+        "SAMPLE1.PRG",
+        "SAMPLE2.PRG",
+        "SAMPLE3.PRG",
+        "SAMPLE4.PRG",
+        "SAMPLE5.PRG",
+        "SAMPLE6.PRG",
+        "SAMPLE7.PRG",
+        "SAMPLE8.PRG",
+        "SAMPLE9.PRG",
+        "SAMPLE10.PRG",
+        "SAMPLE11.PRG",
         "SAMPLE12.PRG"
       ],
-      "systemFiles": [
-        "BGU0"
-      ],
+      "systemFiles": ["BGU0", "BGF0"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Sample program"
-          ]
+          "roles": ["Sample programs"]
         }
       ]
     },
@@ -279,15 +144,11 @@
       "name": "GAME1",
       "category": "game",
       "folder": "smileboom/programs",
-      "files": [
-        "GAME1.PRG"
-      ],
+      "files": ["GAME1.PRG"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Game program"
-          ]
+          "roles": ["Game program"]
         }
       ]
     },
@@ -295,15 +156,11 @@
       "name": "GAME2",
       "category": "game",
       "folder": "smileboom/programs",
-      "files": [
-        "GAME2.PRG"
-      ],
+      "files": ["GAME2.PRG"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Game program"
-          ]
+          "roles": ["Game program"]
         }
       ]
     },
@@ -311,15 +168,11 @@
       "name": "GAME3",
       "category": "game",
       "folder": "smileboom/programs",
-      "files": [
-        "GAME3.PRG"
-      ],
+      "files": ["GAME3.PRG"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Game program"
-          ]
+          "roles": ["Game program"]
         }
       ]
     },
@@ -327,20 +180,12 @@
       "name": "GAME4",
       "category": "game",
       "folder": "smileboom/programs",
-      "files": [
-        "GAME4.PRG"
-      ],
-      "systemFiles": [
-        "SPU4",
-        "SPU5",
-        "SPU7"
-      ],
+      "files": ["GAME4.PRG"],
+      "systemFiles": ["SPU4", "SPU5", "SPU7"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Game program"
-          ]
+          "roles": ["Game program"]
         }
       ]
     },
@@ -348,18 +193,12 @@
       "name": "GAME5",
       "category": "game",
       "folder": "smileboom/programs",
-      "files": [
-        "GAME5.PRG"
-      ],
-      "systemFiles": [
-        "SPU5"
-      ],
+      "files": ["GAME5.PRG"],
+      "systemFiles": ["SPU5"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Game program"
-          ]
+          "roles": ["Game program"]
         }
       ]
     },
@@ -367,15 +206,11 @@
       "name": "CHRED",
       "category": "editor",
       "folder": "smileboom/programs",
-      "files": [
-        "CHRED.PRG"
-      ],
+      "files": ["CHRED.PRG"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Editor program"
-          ]
+          "roles": ["Editor program"]
         }
       ]
     },
@@ -383,19 +218,12 @@
       "name": "DRWED",
       "category": "editor",
       "folder": "smileboom/programs",
-      "files": [
-        "DRWED.PRG"
-      ],
-      "systemFiles": [
-        "SPS0",
-        "BGU0"
-      ],
+      "files": ["DRWED.PRG"],
+      "systemFiles": ["SPS0", "BGU0"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Editor program"
-          ]
+          "roles": ["Editor program"]
         }
       ]
     },
@@ -403,15 +231,11 @@
       "name": "GRPED",
       "category": "editor",
       "folder": "smileboom/programs",
-      "files": [
-        "GRPED.PRG"
-      ],
+      "files": ["GRPED.PRG"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Editor program"
-          ]
+          "roles": ["Editor program"]
         }
       ]
     },
@@ -419,180 +243,58 @@
       "name": "SCRED",
       "category": "editor",
       "folder": "smileboom/programs",
-      "files": [
-        "SCRED.PRG"
-      ],
-      "systemFiles": [
-        "SPS0",
-        "BGU0"
-      ],
+      "files": ["SCRED.PRG"],
+      "systemFiles": ["SPS0", "BGU0"],
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "Editor program"
-          ]
+          "roles": ["Editor program"]
         }
       ]
     },
     {
-      "name": "COL0",
+      "name": "System files",
       "category": "system",
       "folder": "system",
       "credits": [
         {
           "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
+          "roles": ["System files"]
         }
       ],
       "files": [
-        "COL0.PTC"
-      ]
-    },
-    {
-      "name": "COL1",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "COL1.PTC"
-      ]
-    },
-    {
-      "name": "COL2",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "COL2.PTC"
-      ]
-    },
-    {
-      "name": "FONT",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "FONT.PTC"
-      ]
-    },
-    {
-      "name": "SPS0",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "SPS0.PTC"
-      ]
-    },
-    {
-      "name": "SPU4",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "SPU4.PTC"
-      ]
-    },
-    {
-      "name": "SPU5",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "SPU5.PTC"
-      ]
-    },
-    {
-      "name": "SPU7",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "SPU7.PTC"
-      ]
-    },
-    {
-      "name": "BGU0",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "BGU0.PTC"
-      ]
-    },
-    {
-      "name": "BGF0",
-      "category": "system",
-      "folder": "system",
-      "credits": [
-        {
-          "name": "SmileBoom",
-          "roles": [
-            "System files"
-          ]
-        }
-      ],
-      "files": [
-        "BGF0.PTC"
+        "COL0.PTC",
+        "COL1.PTC",
+        "COL2.PTC",
+        "FONT.PTC",
+        "SPS0.PTC",
+        "SPU4.PTC",
+        "SPU5.PTC",
+        "SPU7.PTC",
+        "BGU0.PTC",
+        "BGF0.PTC",
+        "BGU1.PTC",
+        "BGU2.PTC",
+        "BGU3.PTC",
+        "SPS1.PTC",
+        "SPU0.PTC",
+        "SPU1.PTC",
+        "SPU2.PTC",
+        "SPU3.PTC",
+        "SPU6.PTC",
+        "SPD0.PTC",
+        "SPD1.PTC",
+        "SPD2.PTC",
+        "SPD3.PTC",
+        "SPD4.PTC",
+        "SPD5.PTC",
+        "SPD6.PTC",
+        "SPD7.PTC",
+        "BGF1.PTC",
+        "BGD0.PTC",
+        "BGD1.PTC",
+        "BGD2.PTC",
+        "BGD3.PTC"
       ]
     }
   ]

@@ -1,5 +1,5 @@
 import { PRG_CHARSET } from "@/lib/ptc/charset";
-import { PRG_COUNT_OFFSET, PRG_MAX_CHARS, PRG_TEXT_OFFSET } from "@/lib/ptc/file";
+import { PRG_COUNT_OFFSET, PRG_MAX_CHARS, PRG_TEXT_OFFSET, alignedProgramLength } from "@/lib/ptc/file";
 
 const LINE_BREAK = 0x0d;
 // Code 0x00 draws as an empty tile and has no key, so the editor never adds it. Blanks are spaces (0x20).
@@ -138,13 +138,20 @@ export function withTrailingLineBreak(doc: string) {
   return `${doc}\n`;
 }
 
-// Keeps the data after the text (if any), and writes the new text and its count.
+function withoutTrailingZeros(bytes: Uint8Array) {
+  let end = bytes.length;
+  while (end > 0 && bytes[end - 1] === 0) end--;
+  return bytes.subarray(0, end);
+}
+
+// Writes the new text and its count. Data after the old text is kept, except zero padding, which is
+// rewritten so the program is padded to the same length PTC Utilities uses.
 export function prgDataFromDoc(data: Uint8Array, doc: string) {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const oldCount = Math.min(view.getUint32(PRG_COUNT_OFFSET, true), data.length - PRG_TEXT_OFFSET);
   const codes = prgCodesFromDoc(doc);
-  const tail = data.subarray(PRG_TEXT_OFFSET + oldCount);
-  const next = new Uint8Array(PRG_TEXT_OFFSET + codes.length + tail.length);
+  const tail = withoutTrailingZeros(data.subarray(PRG_TEXT_OFFSET + oldCount));
+  const next = new Uint8Array(alignedProgramLength(codes.length + tail.length));
   next.set(data.subarray(0, PRG_TEXT_OFFSET));
   next.set(codes, PRG_TEXT_OFFSET);
   next.set(tail, PRG_TEXT_OFFSET + codes.length);

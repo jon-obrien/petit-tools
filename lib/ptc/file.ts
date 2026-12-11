@@ -23,6 +23,11 @@ const TYPE_STRINGS: Record<PtcType, string> = {
 };
 const FIXED_SIZES: Partial<Record<PtcType, number>> = { GRP: 49152, CHR: 8192, SCR: 8192, COL: 512, MEM: 516 };
 
+// The data size a type must have, or undefined when the size varies (PRG).
+export function fixedSizeFor(type: PtcType) {
+  return FIXED_SIZES[type];
+}
+
 export const PTC_MAGIC = "PX01";
 export const PTC_NAME_OFFSET = 12;
 export const PTC_NAME_LENGTH = 8;
@@ -45,6 +50,15 @@ const DEFAULT_PTC_NAME = "PROGRAM";
 export const PRG_COUNT_OFFSET = 8;
 export const PRG_TEXT_OFFSET = 12;
 export const PRG_MAX_CHARS = 524228;
+// PTC Utilities pads program data with zero bytes to a multiple of this many bytes.
+export const PRG_ALIGNMENT = 4;
+const PRG_LINE_BREAK = 0x0d;
+
+// The program data length PTC Utilities writes for a program with this many bytes of text.
+export function alignedProgramLength(textLength: number) {
+  const length = PRG_TEXT_OFFSET + textLength;
+  return Math.ceil(length / PRG_ALIGNMENT) * PRG_ALIGNMENT;
+}
 
 /*
  * Common heading (48 bytes):
@@ -146,9 +160,13 @@ export function validateFileName(name: string) {
   return name;
 }
 
-// A new file's data section: fixed-size types are zero-filled, and a program starts with no characters.
+// A new file's data section: fixed-size types are zero-filled. A new program holds one line break, as PTC Utilities makes it.
 export function blankFileData(type: PtcType): Uint8Array {
-  return new Uint8Array(FIXED_SIZES[type] ?? PRG_TEXT_OFFSET);
+  if (type !== "PRG") return new Uint8Array(FIXED_SIZES[type] ?? 0);
+  const data = new Uint8Array(alignedProgramLength(1));
+  new DataView(data.buffer).setUint32(PRG_COUNT_OFFSET, 1, true);
+  data[PRG_TEXT_OFFSET] = PRG_LINE_BREAK;
+  return data;
 }
 
 export function ptcChecksum(body: Uint8Array) {

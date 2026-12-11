@@ -1,7 +1,15 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function ControlGroup({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+export function ControlGroup({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <div role="group" aria-label={label} className={cn("inline-flex border bg-background", className)}>
       {children}

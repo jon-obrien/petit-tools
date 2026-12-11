@@ -1,83 +1,91 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { TransparencyButton } from "@/components/tile-workspace";
 import type { DetailRow } from "@/components/detail-list";
 import { PixelViewer } from "@/components/viewers/pixel-viewer";
-import { SourceSelect } from "@/components/viewers/source-select";
+import { ScrBankPicker } from "@/components/viewers/scr-bank-picker";
+import type { ScrView } from "@/components/viewers/scr-layer-picker";
+import type { ScrBanking } from "@/components/viewers/use-scr-banks";
 import { TILE_SIZE } from "@/lib/viewers/chr";
-import type { PtcFile } from "@/lib/ptc/file";
 import type { Rgb } from "@/lib/viewers/col";
 import { hex } from "@/lib/viewers/format";
-import { scrImage } from "@/lib/viewers/images";
-import { SCR_TILES, decodeScr, scrTile } from "@/lib/viewers/scr";
+import { scrImage, scrLayersImage } from "@/lib/viewers/images";
+import { SCR_TILES, decodeScr, flipLabel, scrTile } from "@/lib/viewers/scr";
 import type { FileSource } from "@/lib/system/use-system";
 
 const DEFAULT_ZOOM = 1;
-const TILE_PLACEHOLDER = "Choose tile graphics";
-const EMPTY_MESSAGE = "Choose tile graphics to draw this map.";
+const EMPTY_MESSAGE = "The tile graphics for this map aren't available.";
+const LAYER_EMPTY_MESSAGE = "Choose a file for this layer.";
 
-const FLIP_LABELS = { none: "None", horizontal: "Horizontal", vertical: "Vertical", both: "Horizontal and vertical" };
-
-// An SCR file only stores the map. The tile graphics come from a CHR file that the program loads,
-// so there is no default and nothing is drawn until one is chosen.
+// An SCR file only stores one layer of the map. The layers and banks are chosen here, and each bank draws from
+// the CHR file it is set to.
 export function ScrViewer({
-  file,
+  view,
+  banking,
   palettes,
   tiles,
+  layerPicker,
 }: {
-  file: PtcFile;
+  view: ScrView;
+  banking: ScrBanking;
   palettes: FileSource[];
   tiles: FileSource[];
+  layerPicker: ReactNode;
 }) {
-  const [tileKey, setTileKey] = useState("");
-  const tile = tiles.find((candidate) => candidate.key === tileKey);
-  const values = useMemo(() => decodeScr(file.data), [file]);
+  const { layers, active, simultaneous } = view;
+  const { bank, setBank, bankKey, setBankKey, banks } = banking;
+  const file = layers[active];
+  const values = useMemo(() => (file ? decodeScr(file.data) : []), [file]);
   const [pixel, setPixel] = useState({ x: 0, y: 0 });
+  const [showTransparent, setShowTransparent] = useState(true);
 
   const render = useCallback(
-    (palette: Rgb[]) => (tile ? scrImage(file, palette, tile.file) : null),
-    [file, tile],
+    (palette: Rgb[]) => {
+      if (simultaneous) return scrLayersImage(layers.background, layers.foreground, palette, banks, showTransparent);
+      return file ? scrImage(file, palette, banks, false, showTransparent) : null;
+    },
+    [file, layers, simultaneous, banks, showTransparent],
   );
 
   const column = Math.floor(pixel.x / TILE_SIZE);
   const row = Math.floor(pixel.y / TILE_SIZE);
   const raw = values[row * SCR_TILES + column];
-  const cell = scrTile(raw);
-  const flip =
-    cell.horizontalFlip && cell.verticalFlip
-      ? FLIP_LABELS.both
-      : cell.horizontalFlip
-        ? FLIP_LABELS.horizontal
-        : cell.verticalFlip
-          ? FLIP_LABELS.vertical
-          : FLIP_LABELS.none;
-  const details: DetailRow[] = [
-    ["Cell", `${column}, ${row}`],
-    ["Tile", cell.character],
-    ["Hex", hex(cell.character, 3)],
-    ["Flip", flip],
-    ["Palette row", cell.palette],
-    ["Raw", hex(raw, 4)],
-  ];
+  const details: DetailRow[] | undefined =
+    raw === undefined
+      ? undefined
+      : [
+          ["Cell", `${column}, ${row}`],
+          ["Tile", scrTile(raw).character],
+          ["Hex", hex(scrTile(raw).character, 3)],
+          ["Flip", flipLabel(scrTile(raw))],
+          ["Palette row", scrTile(raw).palette],
+          ["Raw", hex(raw, 4)],
+        ];
 
   return (
     <PixelViewer
       palettes={palettes}
       defaultZoom={DEFAULT_ZOOM}
       renderAction={render}
-      emptyMessage={EMPTY_MESSAGE}
+      emptyMessage={file || simultaneous ? EMPTY_MESSAGE : LAYER_EMPTY_MESSAGE}
       details={details}
       highlight={{ x: column * TILE_SIZE, y: row * TILE_SIZE, width: TILE_SIZE, height: TILE_SIZE }}
       onPixelClickAction={(x, y) => setPixel({ x, y })}
+      sideTop={
+        <>
+          {layerPicker}
+          <ScrBankPicker
+            bank={bank}
+            onBankAction={setBank}
+            tiles={tiles}
+            bankKey={bankKey}
+            onBankKeyAction={setBankKey}
+          />
+        </>
+      }
     >
-      <SourceSelect
-        id="tile-source"
-        label="Tile graphics"
-        sources={tiles}
-        value={tile?.key ?? ""}
-        onChangeAction={setTileKey}
-        placeholder={TILE_PLACEHOLDER}
-      />
+      <TransparencyButton pressed={showTransparent} onToggleAction={() => setShowTransparent((on) => !on)} />
     </PixelViewer>
   );
 }

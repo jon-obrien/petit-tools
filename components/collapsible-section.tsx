@@ -11,7 +11,8 @@ export function CollapsibleSection({
   defaultOpen = true,
 }: {
   title: string;
-  count: number;
+  // Left out while the count isn't known yet.
+  count?: number;
   children: ReactNode;
   defaultOpen?: boolean;
 }) {
@@ -27,7 +28,7 @@ export function CollapsibleSection({
       >
         <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} />
         {title}
-        <span className="font-normal text-muted-foreground">({count})</span>
+        {count !== undefined && <span className="font-normal text-muted-foreground">({count})</span>}
       </button>
       {open && children}
     </section>

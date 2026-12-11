@@ -67,7 +67,9 @@ export function byteCapacity(version: number, ecc: EccLevel) {
 export function payloadSize(version: number, ecc: EccLevel) {
   const size = byteCapacity(version, ecc) - FRAME_HEADER_SIZE;
   if (size < MIN_PAYLOAD_SIZE) {
-    throw new Error("This size is too small for the chosen correction level. Pick a larger size or a lower correction level.");
+    throw new Error(
+      "This size is too small for the chosen correction level. Pick a larger size or a lower correction level.",
+    );
   }
 
   return size;

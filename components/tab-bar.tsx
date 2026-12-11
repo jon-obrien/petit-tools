@@ -31,7 +31,9 @@ export function TabBar<T extends string>({
             onClick={() => onChangeAction(option.value)}
             className={cn(
               "-mb-px border-b-2 px-0.5 pb-2 text-sm font-medium transition-colors",
-              active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              active
+                ? "border-primary text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {option.label}

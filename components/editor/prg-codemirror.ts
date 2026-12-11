@@ -20,7 +20,7 @@ import {
   type Text,
 } from "@codemirror/state";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
+import { closeSearchPanel, highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { PRG_KIND_CLASS } from "@/components/viewers/prg-kind-class";
 import { PRG_CHARSET, isGlyphPlaceholder } from "@/lib/ptc/charset";
 import {
@@ -350,7 +350,7 @@ export function prgEditorExtensions(
     history(),
     drawSelection(),
     EditorView.lineWrapping,
-    keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+    keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, { key: "Escape", run: closeSearchPanel }]),
     search({ top: true, createPanel: createSearchPanel }),
     highlightSelectionMatches(),
     prgHighlight,

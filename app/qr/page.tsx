@@ -36,7 +36,7 @@ import { downloadBlob } from "@/lib/download";
 import { parsePtc, type PtcFile } from "@/lib/ptc/file";
 import { IMAGE_FORMATS, fileToRgba, renderCell, renderMerged, type ImageFormat } from "@/lib/qr/canvas";
 import { framesToPtcs } from "@/lib/qr/decode";
-import { readQrFramesInWorker } from "@/lib/qr/read-frames";
+import { QrReadCancelledError, readQrFramesInWorker } from "@/lib/qr/read-frames";
 import { qrImagesFor, type QrExportOptions } from "@/lib/qr/export";
 import { readImageFiles } from "@/lib/qr/images";
 import { autoVersion, ptcToQrSet, type QrModules } from "@/lib/qr/encode";
@@ -75,6 +75,7 @@ type ReadFile = { label: string; name: string; file: PtcFile; bytes: Uint8Array 
 type PtcEntry = { name: string; bytes: Uint8Array };
 
 const QR_ARCHIVE_NAME = "qr_codes";
+const READ_CANCELLED_MESSAGE = "Reading cancelled.";
 const PERCENT_SCALE = 100;
 const PTC_EXTENSION = /\.ptc$/i;
 const MACOS_METADATA_FOLDER = "__MACOSX/";
@@ -143,6 +144,7 @@ export default function QrPage() {
   const [readStatus, setReadStatus] = useState<string | null>(null);
   const [readErrors, setReadErrors] = useState<string[]>([]);
   const [readProgress, setReadProgress] = useState<ReadProgressState | null>(null);
+  const readAbortRef = useRef<AbortController | null>(null);
   const [readFiles, setReadFiles] = useState<ReadFile[]>([]);
   const [readSelected, setReadSelected] = useState<string | null>(null);
   const selectedReadLabel = readFiles.find((item) => item.label === readSelected)?.label ?? readFiles[0]?.label ?? null;
@@ -265,6 +267,8 @@ export default function QrPage() {
     setReadStatus(null);
     setReadFiles([]);
     setReadSelected(null);
+    const abort = new AbortController();
+    readAbortRef.current = abort;
     try {
       const files = (await readImageFiles(selected)).sort((a, b) =>
         a.name.localeCompare(b.name, undefined, { numeric: true }),
@@ -278,8 +282,10 @@ export default function QrPage() {
         setReadProgress({ file: fileIndex, files: files.length, done: 0, total: 0 });
         const rgba = await fileToRgba(image);
         frames.push(
-          ...(await readQrFramesInWorker(rgba, ({ done, total }) =>
-            setReadProgress({ file: fileIndex, files: files.length, done, total }),
+          ...(await readQrFramesInWorker(
+            rgba,
+            ({ done, total }) => setReadProgress({ file: fileIndex, files: files.length, done, total }),
+            abort.signal,
           )),
         );
       }
@@ -304,10 +310,16 @@ export default function QrPage() {
         );
       }
     } catch (err) {
-      setReadErrors([errorMessage(err)]);
+      if (err instanceof QrReadCancelledError) setReadStatus(READ_CANCELLED_MESSAGE);
+      else setReadErrors([errorMessage(err)]);
     } finally {
       setReadProgress(null);
+      readAbortRef.current = null;
     }
+  }
+
+  function cancelRead() {
+    readAbortRef.current?.abort();
   }
 
   function downloadReadFile(label: string) {
@@ -420,6 +432,7 @@ export default function QrPage() {
               status={readStatus}
               errors={readErrors}
               progress={readProgress}
+              onCancelAction={cancelRead}
             />
           )}
         </main>
@@ -840,6 +853,7 @@ function ReadMain({
   status,
   errors,
   progress,
+  onCancelAction,
 }: {
   files: ReadFile[];
   selectedLabel: string | null;
@@ -847,6 +861,7 @@ function ReadMain({
   status: string | null;
   errors: string[];
   progress: ReadProgressState | null;
+  onCancelAction: () => void;
 }) {
   const system = useSystemFiles();
   const readLoaded = useMemo(
@@ -869,7 +884,7 @@ function ReadMain({
       <ViewerToolbar />
       <div className="m-auto flex w-full max-w-80 flex-col items-center gap-3">
         {progress ? (
-          <ReadProgressView progress={progress} />
+          <ReadProgressView progress={progress} onCancelAction={onCancelAction} />
         ) : (
           <UploadDropzone
             id="qr-images"
@@ -894,7 +909,7 @@ function ReadMain({
 type ReadProgressState = { file: number; files: number; done: number; total: number };
 
 // The bar fills by the candidate boxes checked in the current file. Until those are counted it pulses.
-function ReadProgressView({ progress }: { progress: ReadProgressState }) {
+function ReadProgressView({ progress, onCancelAction }: { progress: ReadProgressState; onCancelAction: () => void }) {
   const fileText = progress.files > 1 ? `Reading file ${progress.file + 1} of ${progress.files}` : "Reading QR codes";
   const value = progress.total > 0 ? progress.done / progress.total : null;
   return (
@@ -902,6 +917,9 @@ function ReadProgressView({ progress }: { progress: ReadProgressState }) {
       <p className="text-sm">{fileText}…</p>
       <ProgressBar value={value} label={fileText} />
       {value !== null && <p className="text-xs text-muted-foreground">{Math.round(value * PERCENT_SCALE)}%</p>}
+      <Button variant="outline" onClick={onCancelAction}>
+        Cancel
+      </Button>
     </div>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { Redo2, Undo2 } from "lucide-react";
 import { GlyphKeyboard } from "@/components/editor/glyph-keyboard";
 import { glyphPathsFacet, prgEditorExtensions } from "@/components/editor/prg-codemirror";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,7 @@ import {
   prgDocFromData,
   withTrailingLineBreak,
 } from "@/lib/editor/prg-text";
+import { ViewerStatus, ViewerToolbar } from "@/components/viewers/viewer-toolbar";
 import { PRG_MAX_CHARS, type PtcFile } from "@/lib/ptc/file";
 import { glyphPathsFor } from "@/lib/viewers/glyphs";
 
@@ -48,6 +51,8 @@ export function PrgEditor({
     return { chars: doc.length, lines: doc.split("\n").length };
   });
   const [position, setPosition] = useState<Position>({ line: 1, column: 1 });
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const viewRef = useRef<EditorView | null>(null);
@@ -103,6 +108,8 @@ export function PrgEditor({
               const head = state.selection.main.head;
               const line = state.doc.lineAt(head);
               setPosition({ line: line.number, column: head - line.from + 1 });
+              setCanUndo(undoDepth(state) > 0);
+              setCanRedo(redoDepth(state) > 0);
             },
           ),
         ],
@@ -124,6 +131,13 @@ export function PrgEditor({
     };
   }, [initialData, glyphPaths]);
 
+  function runHistory(command: (view: EditorView) => boolean) {
+    const view = viewRef.current;
+    if (!view) return;
+    command(view);
+    view.focus();
+  }
+
   function insertCode(code: number) {
     const view = viewRef.current;
     if (!view) return;
@@ -139,17 +153,39 @@ export function PrgEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span role="status">{STATUS_TEXT[status]}</span>
-        <Button
-          size="xs"
-          variant="outline"
-          aria-pressed={keyboardOpen}
-          onClick={() => setKeyboardOpen((open) => !open)}
-        >
-          Keyboard
-        </Button>
-      </div>
+      <ViewerToolbar>
+        <ViewerStatus>{STATUS_TEXT[status]}</ViewerStatus>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Undo"
+            title="Undo (Ctrl+Z)"
+            disabled={!canUndo}
+            onClick={() => runHistory(undo)}
+          >
+            <Undo2 className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Redo"
+            title="Redo (Ctrl+Y)"
+            disabled={!canRedo}
+            onClick={() => runHistory(redo)}
+          >
+            <Redo2 className="size-4" />
+          </Button>
+          <Button
+            size="xs"
+            variant="outline"
+            aria-pressed={keyboardOpen}
+            onClick={() => setKeyboardOpen((open) => !open)}
+          >
+            Keyboard
+          </Button>
+        </div>
+      </ViewerToolbar>
       <div ref={hostRef} className="flex min-h-0 flex-1 flex-col overflow-hidden border font-mono text-sm" />
       {keyboardOpen && <GlyphKeyboard glyphPaths={glyphPaths} onInsertAction={insertCode} />}
       <div className="flex min-h-7 items-center justify-between gap-2 border-t pt-2 font-mono text-xs text-muted-foreground">

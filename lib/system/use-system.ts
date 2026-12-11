@@ -37,9 +37,7 @@ export function useViewerSources(
       label: `${entry.key}.PTC (system)`,
       file: entry.file,
     });
-    const palettes: FileSource[] = systemEntries
-      .filter((entry) => entry.file.type === "COL")
-      .map(systemSource);
+    const palettes: FileSource[] = systemEntries.filter((entry) => entry.file.type === "COL").map(systemSource);
     const tiles: FileSource[] = [
       ...systemEntries.filter((entry) => entry.key === SYSTEM_FONT_KEY),
       ...systemEntries.filter((entry) => entry.file.type === "CHR" && entry.key !== SYSTEM_FONT_KEY),
