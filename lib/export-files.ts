@@ -1,4 +1,5 @@
 import type { ExportFile } from "@/components/export-dialog";
+import { assetUrl } from "@/lib/base-path";
 import { ptcFileNameFor, toPtcBytes } from "@/lib/ptc/file";
 import { loadPtcFile, type PtcSource } from "@/lib/ptc/load";
 import type { Project } from "@/lib/projects";
@@ -13,7 +14,7 @@ export async function projectExportFiles(project: Project): Promise<ExportFile[]
   }
 
   const sources: PtcSource[] = [
-    ...project.files.map((name) => ({ key: name, url: `/assets/${project.folder}/${name}` })),
+    ...project.files.map((name) => ({ key: name, url: assetUrl(`/assets/${project.folder}/${name}`) })),
     ...(project.systemFiles ?? []).flatMap((key) => SYSTEM_SOURCES.filter((source) => source.key === key)),
   ];
   const loaded = await Promise.all(

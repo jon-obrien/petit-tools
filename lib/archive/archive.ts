@@ -1,9 +1,10 @@
 import { unzipSync, zipSync } from "fflate";
+import { assetUrl } from "@/lib/base-path";
 import type { SevenZipModule, SevenZipModuleFactory } from "7z-wasm";
 
 // 7-Zip runs as WebAssembly. Its files are served from public/assets/7z, and a fresh instance is made per archive.
 // The script is loaded as a plain file, since the bundler can't build the package's Node-only code for the browser.
-const SEVEN_ZIP_ASSETS = "/assets/7z";
+const SEVEN_ZIP_ASSETS = assetUrl("/assets/7z");
 const SEVEN_ZIP_SCRIPT = `${SEVEN_ZIP_ASSETS}/7zz.umd.js`;
 const WORK_INPUT = "/input";
 const WORK_OUTPUT = "/output";

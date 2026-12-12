@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, ChevronLeft, Settings } from "lucide-react";
+import { assetUrl } from "@/lib/base-path";
 import { Button } from "@/components/ui/button";
 import { ReferenceDialog } from "@/components/reference/reference-dialog";
 import { SettingsDialog } from "@/components/settings-dialog";
@@ -24,7 +25,14 @@ export function AppHeader({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [referenceOpen, setReferenceOpen] = useState(false);
   const logo = (
-    <Image src="/icon.svg" alt="" width={LOGO_WIDTH} height={LOGO_HEIGHT} unoptimized className="shrink-0" />
+    <Image
+      src={assetUrl("/icon.svg")}
+      alt=""
+      width={LOGO_WIDTH}
+      height={LOGO_HEIGHT}
+      unoptimized
+      className="shrink-0"
+    />
   );
 
   return (

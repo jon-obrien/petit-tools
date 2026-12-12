@@ -15,6 +15,7 @@ import { ExportDialog } from "@/components/export-dialog";
 import { ImportDialog } from "@/components/import-dialog";
 import { NewFileFields } from "@/components/new-file-fields";
 import { Separator } from "@/components/ui/separator";
+import { assetUrl } from "@/lib/base-path";
 import { downloadBlob } from "@/lib/download";
 import {
   getSample,
@@ -73,7 +74,7 @@ export default function ProjectPage() {
 
 function sampleSources(sample: SampleProject | undefined): PtcSource[] {
   if (!sample) return NO_SOURCES;
-  return sample.files.map((name) => ({ key: name, url: `/assets/${sample.folder}/${name}` }));
+  return sample.files.map((name) => ({ key: name, url: assetUrl(`/assets/${sample.folder}/${name}`) }));
 }
 
 function downloadSelected(entry: LoadedFile | undefined, name: string | null) {

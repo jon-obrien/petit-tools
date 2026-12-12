@@ -1,3 +1,4 @@
+import { assetUrl } from "@/lib/base-path";
 import type { PtcSource } from "@/lib/ptc/load";
 
 // The bundled system resources, in the order they're listed. These are the files the sample programs use, plus
@@ -44,7 +45,7 @@ const SYSTEM_ID_PREFIX = "system:";
 
 export const SYSTEM_SOURCES: PtcSource[] = SYSTEM_FILE_KEYS.map((key) => ({
   key,
-  url: `/assets/system/${key}.PTC`,
+  url: assetUrl(`/assets/system/${key}.PTC`),
 }));
 
 export function systemId(key: string) {

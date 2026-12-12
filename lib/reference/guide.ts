@@ -1,3 +1,4 @@
+import { assetUrl } from "@/lib/base-path";
 import guide from "@/lib/reference/guide-entries.json";
 
 export type GuideBlock = { kind: "text" | "code"; text: string };
@@ -19,7 +20,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = guide.entries as GuideEntry[];
 
 export const LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode("A".charCodeAt(0) + index));
 
-const REFERENCE_ASSETS = "/assets/reference";
+const REFERENCE_ASSETS = assetUrl("/assets/reference");
 
 // The QR image and the example file share a name, taken from the guide's link (qr/abs.png gives abs).
 function exampleName(entry: GuideEntry) {

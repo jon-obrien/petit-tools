@@ -20,6 +20,8 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+To reproduce the GitHub Pages subpath locally, run `NEXT_PUBLIC_BASE_PATH=/petit-tools pnpm dev` and open `http://localhost:3000/petit-tools`.
+
 ## Build
 
 ```bash
@@ -27,6 +29,20 @@ pnpm build
 ```
 
 This produces a static site in `out/` that can be hosted on any static file server.
+
+When the site is served under a subpath, set `NEXT_PUBLIC_BASE_PATH` for the build. Next prefixes the pages and `_next` assets, and `lib/base-path.ts` prefixes the bundled files in `public/`:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/petit-tools pnpm build
+```
+
+## Deployment
+
+The site is hosted on GitHub Pages as a project site at `https://<user>.github.io/petit-tools/`. The workflow in `.github/workflows/deploy.yml` builds and publishes it on every push to `main`.
+
+- Pushing to `main` runs the workflow. It enables Pages on the first run; if that is blocked, enable it under **Settings → Pages → Source: GitHub Actions**.
+- The base path is set in the workflow (`NEXT_PUBLIC_BASE_PATH: /petit-tools`). If the repository is renamed, update it to match.
+- IndexedDB is per origin, so projects created on `localhost:3000` do not appear on the deployed site. Export them first, then import them there.
 
 ## Project layout
 

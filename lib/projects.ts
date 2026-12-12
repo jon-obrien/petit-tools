@@ -1,3 +1,4 @@
+import { assetUrl } from "@/lib/base-path";
 import manifest from "@/lib/samples-manifest.json";
 
 export const MAX_PROJECT_NAME_LENGTH = 64;
@@ -56,7 +57,7 @@ export const systemSamples = samples.filter((sample) => sample.category === "sys
 export const PROGRAM_TEMPLATE_SOURCES = samples.flatMap((sample) =>
   sample.files
     .filter((file) => file.toUpperCase().endsWith(".PRG"))
-    .map((file) => ({ key: file.replace(/\.PRG$/i, ""), url: `/assets/${sample.folder}/${file}` })),
+    .map((file) => ({ key: file.replace(/\.PRG$/i, ""), url: assetUrl(`/assets/${sample.folder}/${file}`) })),
 );
 
 export function getSample(id: string) {
