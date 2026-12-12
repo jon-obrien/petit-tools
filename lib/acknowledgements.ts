@@ -45,7 +45,9 @@ export const REFERENCE_SOURCES: Acknowledgement[] = [
     url: GUIDE_SOURCE.url,
   },
   {
-    name: "Petit Computer manual",
+    name: "Petit Computer Help",
+    licence: "By SmileBoom Co., Ltd.",
+    note: "The Petit Computer manual from 2012. All rights reserved.",
     url: "https://ia601907.us.archive.org/6/items/petitcomputermanual/PetitComputerManual.pdf",
   },
   {

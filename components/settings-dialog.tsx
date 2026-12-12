@@ -7,12 +7,14 @@ import { AppDialog } from "@/components/app-dialog";
 import { CollapsibleSection } from "@/components/collapsible-section";
 import { Button } from "@/components/ui/button";
 import { BUNDLED_FILES, DEPENDENCIES, REFERENCE_SOURCES } from "@/lib/acknowledgements";
+import { LIVE_SITE_URL, PETIT_COMPUTER_URL, REPOSITORY_URL } from "@/lib/site-links";
 import { cn } from "@/lib/utils";
 
-type SettingsTab = "general" | "about";
+type SettingsTab = "general" | "credits" | "about";
 
 const TABS: { id: SettingsTab; label: string }[] = [
   { id: "general", label: "General" },
+  { id: "credits", label: "Credits" },
   { id: "about", label: "About" },
 ];
 
@@ -20,6 +22,12 @@ const themes = [
   { id: "light", label: "Light" },
   { id: "dark", label: "Dark" },
   { id: "system", label: "System" },
+];
+
+const LINKS = [
+  { label: "Petit Computer on Wikipedia", url: PETIT_COMPUTER_URL },
+  { label: "Source code on GitHub", url: REPOSITORY_URL },
+  { label: "Live site", url: LIVE_SITE_URL },
 ];
 
 export function SettingsDialog({
@@ -36,7 +44,7 @@ export function SettingsDialog({
       open={open}
       onOpenChangeAction={onOpenChangeAction}
       title="Settings"
-      description="Settings for Petit Tools, and information about it."
+      description="Settings for Petit Tools, credits, and information about it."
       className="sm:max-w-2xl"
     >
       <div className="flex min-w-0 flex-col gap-4 md:flex-row">
@@ -58,7 +66,7 @@ export function SettingsDialog({
         </nav>
 
         <div className="min-w-0 flex-1 space-y-6 md:max-h-[60dvh] md:overflow-y-auto md:pr-4">
-          {tab === "general" ? <GeneralSettings /> : <AboutSettings />}
+          {tab === "general" ? <GeneralSettings /> : tab === "credits" ? <CreditsSettings /> : <AboutSettings />}
         </div>
       </div>
     </AppDialog>
@@ -88,14 +96,48 @@ function GeneralSettings() {
   );
 }
 
+function CreditsSettings() {
+  return (
+    <div className="space-y-6 text-sm">
+      <p className="text-muted-foreground">
+        Petit Tools is built on the work of the Petit Computer community, the tools that came before it, and the
+        libraries it uses.
+      </p>
+
+      <CollapsibleSection
+        title="Petit Computer files"
+        count={BUNDLED_FILES.length}
+        storageKey="petit-tools:section:credits-files"
+      >
+        <AcknowledgementList items={BUNDLED_FILES} />
+      </CollapsibleSection>
+      <CollapsibleSection
+        title="Reference"
+        count={REFERENCE_SOURCES.length}
+        storageKey="petit-tools:section:credits-reference"
+      >
+        <AcknowledgementList items={REFERENCE_SOURCES} />
+      </CollapsibleSection>
+      <CollapsibleSection
+        title="Dependencies"
+        count={DEPENDENCIES.length}
+        defaultOpen={false}
+        storageKey="petit-tools:section:credits-dependencies"
+      >
+        <AcknowledgementList items={DEPENDENCIES} />
+      </CollapsibleSection>
+    </div>
+  );
+}
+
 function AboutSettings() {
   return (
     <div className="space-y-6 text-sm">
       <div className="space-y-2">
         <h2 className="font-medium">Petit Tools</h2>
         <p className="text-muted-foreground">
-          A browser-based toolkit for Petit Computer (Nintendo DSi) files. It runs entirely client-side in browser: no
-          install, no server, and no uploads. Projects are stored in your browser.
+          A browser-based toolkit for Petit Computer (Nintendo DSi) files. It runs entirely client-side in your browser:
+          no install, no server, and no uploads. Projects are stored in your browser.
         </p>
       </div>
 
@@ -107,28 +149,18 @@ function AboutSettings() {
         </p>
       </div>
 
-      <CollapsibleSection
-        title="Petit Computer files"
-        count={BUNDLED_FILES.length}
-        storageKey="petit-tools:section:about-files"
-      >
-        <AcknowledgementList items={BUNDLED_FILES} />
-      </CollapsibleSection>
-      <CollapsibleSection
-        title="Reference"
-        count={REFERENCE_SOURCES.length}
-        storageKey="petit-tools:section:about-reference"
-      >
-        <AcknowledgementList items={REFERENCE_SOURCES} />
-      </CollapsibleSection>
-      <CollapsibleSection
-        title="Dependencies"
-        count={DEPENDENCIES.length}
-        defaultOpen={false}
-        storageKey="petit-tools:section:about-dependencies"
-      >
-        <AcknowledgementList items={DEPENDENCIES} />
-      </CollapsibleSection>
+      <div className="space-y-2">
+        <h2 className="font-medium">Links</h2>
+        <ul className="space-y-1">
+          {LINKS.map((link) => (
+            <li key={link.url}>
+              <a href={link.url} target="_blank" rel="noreferrer" className="break-all text-muted-foreground underline">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

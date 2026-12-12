@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 export function CollapsibleSection({
   title,
   count,
+  action,
   children,
   defaultOpen = true,
   storageKey,
@@ -15,6 +16,8 @@ export function CollapsibleSection({
   title: string;
   // Left out while the count isn't known yet.
   count?: number;
+  // A control aligned to the right of the heading, such as a Select button.
+  action?: ReactNode;
   children: ReactNode;
   defaultOpen?: boolean;
   // The open or closed state is kept between visits under this key.
@@ -24,16 +27,19 @@ export function CollapsibleSection({
 
   return (
     <section className="space-y-3">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-2 border-b pb-2 text-sm font-semibold"
-      >
-        <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} />
-        {title}
-        {count !== undefined && <span className="font-normal text-muted-foreground">({count})</span>}
-      </button>
+      <div className="flex items-center gap-2 border-b pb-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="flex min-w-0 flex-1 items-center gap-2 text-start text-sm font-semibold"
+        >
+          <ChevronDown className={cn("size-4 shrink-0 transition-transform", !open && "-rotate-90")} />
+          <span className="truncate">{title}</span>
+          {count !== undefined && <span className="shrink-0 font-normal text-muted-foreground">({count})</span>}
+        </button>
+        {action}
+      </div>
       {open && children}
     </section>
   );

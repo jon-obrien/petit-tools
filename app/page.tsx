@@ -232,46 +232,51 @@ export default function ProjectsPage() {
       </AppHeader>
 
       <main className="flex-1 space-y-8 p-6">
-        <CollapsibleSection title="Your projects" count={projects?.length} storageKey="petit-tools:section:projects">
+        <CollapsibleSection
+          title="Your projects"
+          count={projects?.length}
+          storageKey="petit-tools:section:projects"
+          action={
+            projects && projects.length > 0 && !selecting ? (
+              <Button variant="outline" size="sm" onClick={() => startSelecting()}>
+                Select
+              </Button>
+            ) : undefined
+          }
+        >
           {!projects ? (
             <p className="text-sm text-muted-foreground">Loading…</p>
           ) : projects.length === 0 ? (
             <p className="text-sm text-muted-foreground">No projects yet.</p>
           ) : (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {selecting ? (
-                  <>
-                    <span className="mr-auto text-sm text-muted-foreground">{selectedIds.size} selected</span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setSelectedIds(
-                          selectedIds.size === projects.length ? new Set() : new Set(projects.map((p) => p.id)),
-                        )
-                      }
-                    >
-                      {selectedIds.size === projects.length ? "Clear selection" : "Select all"}
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      disabled={selectedIds.size === 0}
-                      onClick={() => setDeletingSelected(true)}
-                    >
-                      Delete selected
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={stopSelecting}>
-                      Done
-                    </Button>
-                  </>
-                ) : (
-                  <Button variant="outline" size="sm" className="ml-auto" onClick={() => setSelecting(true)}>
-                    Select
+              {selecting && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-auto text-sm text-muted-foreground">{selectedIds.size} selected</span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setSelectedIds(
+                        selectedIds.size === projects.length ? new Set() : new Set(projects.map((p) => p.id)),
+                      )
+                    }
+                  >
+                    {selectedIds.size === projects.length ? "Clear selection" : "Select all"}
                   </Button>
-                )}
-              </div>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    disabled={selectedIds.size === 0}
+                    onClick={() => setDeletingSelected(true)}
+                  >
+                    Delete selected
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={stopSelecting}>
+                    Done
+                  </Button>
+                </div>
+              )}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {projects.map((project) =>
                   selecting ? (
