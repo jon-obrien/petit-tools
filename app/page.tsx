@@ -167,6 +167,7 @@ export default function ProjectsPage() {
 
   function sampleMenuItems(sample: SampleProject): (OptionItem | false | undefined)[] {
     return [
+      { label: "Open", onSelectAction: () => router.push(`/project?id=${sample.id}`) },
       { label: "Export", onSelectAction: () => void openExport(sample) },
       { label: "Copy to new project", onSelectAction: () => void openCreateFrom(sample) },
       sample.credits && { label: "Credits", onSelectAction: () => setCreditsFor(sample) },

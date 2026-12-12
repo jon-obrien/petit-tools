@@ -1,27 +1,53 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
+import {
+  cursorLineDown,
+  cursorLineUp,
+  deleteCharForward,
+  insertNewline,
+  redo,
+  redoDepth,
+  undo,
+  undoDepth,
+} from "@codemirror/commands";
+import { closeSearchPanel, openSearchPanel, searchPanelOpen } from "@codemirror/search";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { Redo2, Undo2 } from "lucide-react";
-import { GlyphKeyboard } from "@/components/editor/glyph-keyboard";
 import { PrgMinimap } from "@/components/editor/prg-minimap";
-import { glyphPathsFacet, prgEditorExtensions } from "@/components/editor/prg-codemirror";
+import {
+  deleteOneCharBackward,
+  glyphPathsFacet,
+  overwriteField,
+  prgEditorExtensions,
+  setOverwriteEffect,
+} from "@/components/editor/prg-codemirror";
+import { PtcKeyboard } from "@/components/editor/ptc-keyboard";
 import { Button } from "@/components/ui/button";
+import { useNotify } from "@/components/notify-provider";
 import { registerSaveFlush } from "@/lib/storage/projects";
 import {
   PRG_MAX_LINES,
   docCharForCode,
   prgDataFromDoc,
+  prgDisplayText,
   prgDocFromData,
   withTrailingLineBreak,
 } from "@/lib/editor/prg-text";
+import type { PtcKeyboardAction } from "@/lib/editor/ptc-keyboard";
 import { ViewerStatus, ViewerToolbar } from "@/components/viewers/viewer-toolbar";
 import { PRG_MAX_CHARS, type PtcFile } from "@/lib/ptc/file";
 import { glyphPathsFor } from "@/lib/viewers/glyphs";
+import { useStoredValue } from "@/lib/use-stored-value";
 
 const SAVE_DELAY_MS = 500;
+const TAB_SPACES = "    ";
+const KEYBOARD_OPEN_KEY = "petit-tools:prg-keyboard-open";
+
+function parseStoredBoolean(raw: string) {
+  return raw === "true" ? true : raw === "false" ? false : undefined;
+}
 
 type SaveStatus = "saved" | "saving" | "failed";
 
@@ -55,7 +81,9 @@ export function PrgEditor({
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
   const [status, setStatus] = useState<SaveStatus>("saved");
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useStoredValue(KEYBOARD_OPEN_KEY, false, parseStoredBoolean);
+  const [overwrite, setOverwrite] = useState(false);
+  const notify = useNotify();
   const [view, setView] = useState<EditorView | null>(null);
   const [docVersion, setDocVersion] = useState(0);
   const viewRef = useRef<EditorView | null>(null);
@@ -138,24 +166,132 @@ export function PrgEditor({
     };
   }, [initialData, glyphPaths]);
 
-  function runHistory(command: (view: EditorView) => boolean) {
+  function runCommand(command: (view: EditorView) => boolean) {
     const view = viewRef.current;
     if (!view) return;
     command(view);
     view.focus();
   }
 
-  function insertCode(code: number) {
+  function insertText(text: string, userEvent = "input") {
     const view = viewRef.current;
-    if (!view) return;
-    const char = docCharForCode(code);
+    if (!view || text.length === 0) return;
     const { from, to } = view.state.selection.main;
     view.dispatch({
-      changes: { from, to, insert: char },
-      selection: { anchor: from + char.length },
-      userEvent: "input",
+      changes: { from, to, insert: text },
+      selection: { anchor: from + text.length },
+      userEvent,
+      scrollIntoView: true,
     });
     view.focus();
+  }
+
+  function insertCodes(codes: number[]) {
+    insertText(codes.map(docCharForCode).join(""));
+  }
+
+  function toggleOverwrite() {
+    const view = viewRef.current;
+    if (!view) return;
+    const next = !view.state.field(overwriteField, false);
+    view.dispatch({ effects: setOverwriteEffect.of(next) });
+    view.dom.classList.toggle("cm-overwrite", next);
+    setOverwrite(next);
+    view.focus();
+  }
+
+  function moveCursor(direction: "left" | "right" | "up" | "down") {
+    const view = viewRef.current;
+    if (!view) return;
+    if (direction === "up" || direction === "down") {
+      (direction === "up" ? cursorLineUp : cursorLineDown)(view);
+    } else {
+      const head = view.state.selection.main.head;
+      const next = direction === "left" ? Math.max(0, head - 1) : Math.min(view.state.doc.length, head + 1);
+      view.dispatch({ selection: { anchor: next }, scrollIntoView: true });
+    }
+    view.focus();
+  }
+
+  function keyboardAction(action: PtcKeyboardAction) {
+    switch (action) {
+      case "backspace":
+        runCommand(deleteOneCharBackward);
+        break;
+      case "delete":
+        runCommand(deleteCharForward);
+        break;
+      case "enter":
+        runCommand(insertNewline);
+        break;
+      case "tab":
+        insertText(TAB_SPACES);
+        break;
+      case "space":
+        insertCodes([0x20]);
+        break;
+      case "insert":
+        toggleOverwrite();
+        break;
+      case "search": {
+        const view = viewRef.current;
+        if (view) {
+          if (searchPanelOpen(view.state)) closeSearchPanel(view);
+          else openSearchPanel(view);
+        }
+        break;
+      }
+      case "escape": {
+        const view = viewRef.current;
+        if (!view) break;
+        if (searchPanelOpen(view.state)) closeSearchPanel(view);
+        else setKeyboardOpen(false);
+        view.focus();
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  async function copySelection() {
+    const view = viewRef.current;
+    if (!view) return;
+    const { from, to } = view.state.selection.main;
+    const text = from === to ? view.state.doc.lineAt(from).text : view.state.sliceDoc(from, to);
+    try {
+      await navigator.clipboard.writeText(prgDisplayText(text));
+      notify("Copied.");
+    } catch {
+      notify("The clipboard couldn't be written.");
+    }
+    view.focus();
+  }
+
+  async function pasteClipboard() {
+    const view = viewRef.current;
+    if (!view) return;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) insertText(text, "input.paste");
+    } catch {
+      notify("The clipboard couldn't be read.");
+    }
+    view.focus();
+  }
+
+  function keyboardFunction(text: string) {
+    insertText(text);
+  }
+
+  function toggleKeyboard() {
+    setKeyboardOpen(!keyboardOpen);
+    viewRef.current?.focus();
+  }
+
+  function closeKeyboard() {
+    setKeyboardOpen(false);
+    viewRef.current?.focus();
   }
 
   return (
@@ -169,7 +305,7 @@ export function PrgEditor({
             aria-label="Undo"
             title="Undo (Ctrl+Z)"
             disabled={!canUndo}
-            onClick={() => runHistory(undo)}
+            onClick={() => runCommand(undo)}
           >
             <Undo2 className="size-4" />
           </Button>
@@ -179,7 +315,7 @@ export function PrgEditor({
             aria-label="Redo"
             title="Redo (Ctrl+Y)"
             disabled={!canRedo}
-            onClick={() => runHistory(redo)}
+            onClick={() => runCommand(redo)}
           >
             <Redo2 className="size-4" />
           </Button>
@@ -187,7 +323,7 @@ export function PrgEditor({
             size="xs"
             variant="outline"
             aria-pressed={keyboardOpen}
-            onClick={() => setKeyboardOpen((open) => !open)}
+            onClick={toggleKeyboard}
           >
             Keyboard
           </Button>
@@ -197,7 +333,21 @@ export function PrgEditor({
         <div ref={hostRef} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" />
         <PrgMinimap view={view} version={docVersion} />
       </div>
-      {keyboardOpen && <GlyphKeyboard glyphPaths={glyphPaths} onInsertAction={insertCode} />}
+      {keyboardOpen && (
+        <div className="max-h-[46dvh] shrink-0 overflow-y-auto">
+          <PtcKeyboard
+            overwrite={overwrite}
+            glyphPaths={glyphPaths}
+            onInsertAction={insertCodes}
+            onActionAction={keyboardAction}
+            onCopyAction={() => void copySelection()}
+            onPasteAction={() => void pasteClipboard()}
+            onArrowAction={moveCursor}
+            onFunctionAction={keyboardFunction}
+            onCloseAction={closeKeyboard}
+          />
+        </div>
+      )}
       <div className="flex min-h-7 items-center justify-between gap-2 border-t pt-2 font-mono text-xs text-muted-foreground">
         <span className="tabular-nums">
           Ln {position.line}, Col {position.column}

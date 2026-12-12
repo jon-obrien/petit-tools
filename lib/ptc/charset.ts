@@ -263,3 +263,23 @@ const GLYPH_PLACEHOLDER = /^⟦[0-9A-F]{2}⟧$/;
 export function isGlyphPlaceholder(text: string) {
   return GLYPH_PLACEHOLDER.test(text);
 }
+
+const PTC_TEXT_CHARACTERS = new Set(PRG_CHARSET.filter((text) => text.length === 1));
+const PRINTABLE_FIRST = 0x20;
+const PRINTABLE_LAST = 0x7e;
+const BACKSLASH = 0x5c;
+
+// Whether a character can be typed into, or read from, a PRG or MEM file. This matches the PRG editor's
+// keyboard: printable ASCII except backslash, plus the PTC characters with their own code.
+export function isPtcCharacter(char: string) {
+  const point = char.codePointAt(0) ?? -1;
+  if (point >= PRINTABLE_FIRST && point <= PRINTABLE_LAST && point !== BACKSLASH) return true;
+  return PTC_TEXT_CHARACTERS.has(char);
+}
+
+// The part of the text that the PTC character set can show. Other characters are dropped.
+export function ptcTextOf(text: string) {
+  return Array.from(text)
+    .filter((char) => isPtcCharacter(char))
+    .join("");
+}

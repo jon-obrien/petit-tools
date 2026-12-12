@@ -8,6 +8,7 @@ import { memDetails } from "@/components/viewers/mem-viewer";
 import { ViewerStatus, ViewerToolbar } from "@/components/viewers/viewer-toolbar";
 import { createHistory, recordChange, redoChange, undoChange, type History } from "@/lib/editor/history";
 import type { PtcFile } from "@/lib/ptc/file";
+import { ptcTextOf } from "@/lib/ptc/charset";
 import { MEM_MAX_CHARS, decodeMem, encodeMem } from "@/lib/viewers/mem";
 
 // Typing with pauses shorter than this is one undo step, so undo doesn't go back a letter at a time.
@@ -34,7 +35,8 @@ export function MemEditor({
     scheduleSave(encodeMem(next.present));
   }
 
-  function change(next: string) {
+  function change(typed: string) {
+    const next = ptcTextOf(typed);
     const now = Date.now();
     const continuing = now - lastChangeRef.current < TYPING_BURST_MS;
     lastChangeRef.current = now;

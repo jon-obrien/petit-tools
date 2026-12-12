@@ -1,6 +1,7 @@
 import {
   Decoration,
   EditorView,
+  type Command,
   ViewPlugin,
   WidgetType,
   drawSelection,
@@ -11,10 +12,13 @@ import {
 } from "@codemirror/view";
 import {
   ChangeSet,
+  EditorSelection,
   EditorState,
   Facet,
   RangeSet,
   RangeSetBuilder,
+  StateEffect,
+  StateField,
   Transaction,
   type Extension,
   type Text,
@@ -45,6 +49,34 @@ const GLYPH_CLASS = "relative inline-block h-[1em] w-[1ch] overflow-hidden align
 export const glyphPathsFacet = Facet.define<string[] | null, string[] | null>({
   combine: (values) => values[0] ?? null,
 });
+
+// The editor's INS key switches between insert and overwrite. Overwrite replaces the character to the
+// right of the cursor instead of pushing the rest of the line along.
+export const setOverwriteEffect = StateEffect.define<boolean>();
+
+export const overwriteField = StateField.define<boolean>({
+  create: () => false,
+  update(value, transaction) {
+    for (const effect of transaction.effects) {
+      if (effect.is(setOverwriteEffect)) value = effect.value;
+    }
+    return value;
+  },
+});
+
+// Removes one character before the cursor. CodeMirror's default Backspace removes a whole indent unit (2 spaces)
+// at a time inside leading whitespace, which doesn't match PTC's one-character-per-press editing.
+export const deleteOneCharBackward: Command = (view) => {
+  view.dispatch(
+    view.state.changeByRange((range) => {
+      if (!range.empty) return { changes: { from: range.from, to: range.to }, range: EditorSelection.cursor(range.from) };
+      if (range.head === 0) return { range };
+      return { changes: { from: range.head - 1, to: range.head }, range: EditorSelection.cursor(range.head - 1) };
+    }),
+    { scrollIntoView: true, userEvent: "delete.backward" },
+  );
+  return true;
+};
 
 // FONT.PTC tile 0x0D is the return arrow the device draws at the end of each line.
 const LINE_BREAK_GLYPH = 0x0d;
@@ -289,22 +321,32 @@ export function prgInputFilter(maxChars: number): Extension {
   return EditorState.transactionFilter.of((transaction) => {
     if (!transaction.docChanged) return transaction;
 
-    let deleted = 0;
-    transaction.changes.iterChanges((fromA, toA) => {
-      deleted += toA - fromA;
-    });
-    let room = maxChars - (transaction.startState.doc.length - deleted);
+    const before = transaction.startState.doc;
+    const overwrite = transaction.startState.field(overwriteField, false) && !transaction.isUserEvent("input.paste");
+    let room = maxChars - before.length;
     let changed = false;
+    let overwritten: number | null = null;
     const changes: { from: number; to: number; insert: string }[] = [];
+
     transaction.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
       const raw = inserted.toString();
-      const insert = prgInsertText(raw, Math.max(0, room));
-      room -= insert.length;
-      if (insert !== raw) changed = true;
-      changes.push({ from: fromA, to: toA, insert });
+      // Overwrite deletes the same number of characters the edit would insert. It only applies to a
+      // plain insertion inside one line; pastes and line breaks keep their normal behaviour.
+      const mapped = prgInsertText(raw, Number.MAX_SAFE_INTEGER);
+      const line = before.lineAt(fromA);
+      const overwriteTo =
+        overwrite && fromA === toA && mapped.length > 0 && !mapped.includes("\n") && fromA < line.to
+          ? Math.min(fromA + mapped.length, line.to)
+          : toA;
+      const deleted = overwriteTo - fromA;
+      const insert = prgInsertText(raw, Math.max(0, room + deleted));
+      room += deleted - insert.length;
+      if (insert !== raw || overwriteTo !== toA) changed = true;
+      if (overwriteTo !== toA) overwritten = fromA + insert.length;
+      changes.push({ from: fromA, to: overwriteTo, insert });
     });
 
-    const applied = ChangeSet.of(changes, transaction.startState.doc.length);
+    const applied = ChangeSet.of(changes, before.length);
     if (exceedsLineLimits(transaction.startState.doc, applied.apply(transaction.startState.doc), applied)) {
       const pasted = transaction.isUserEvent("input.paste") && changes.length === 1;
       return (pasted && breakPastedLines(transaction.startState.doc, changes[0], maxChars)) || [];
@@ -312,6 +354,7 @@ export function prgInputFilter(maxChars: number): Extension {
     if (!changed) return transaction;
     return {
       changes,
+      ...(overwritten === null ? {} : { selection: EditorSelection.cursor(overwritten) }),
       userEvent: transaction.annotation(Transaction.userEvent),
       scrollIntoView: transaction.scrollIntoView,
     };
@@ -328,6 +371,7 @@ const prgTheme = EditorView.theme({
   ".cm-scroller": { fontFamily: "inherit", lineHeight: "inherit" },
   ".cm-content": { caretColor: "currentColor", padding: "0.5rem 0" },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "currentColor", borderLeftWidth: "2px" },
+  "&.cm-overwrite .cm-cursor, &.cm-overwrite .cm-dropCursor": { borderLeftWidth: "0.65em", opacity: "0.75" },
   ".cm-line": { padding: "0 0.75rem" },
   ".cm-gutters": {
     backgroundColor: "transparent",
@@ -350,10 +394,16 @@ export function prgEditorExtensions(
     history(),
     drawSelection(),
     EditorView.lineWrapping,
-    keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, { key: "Escape", run: closeSearchPanel }]),
+    keymap.of([
+      { key: "Backspace", run: deleteOneCharBackward },
+      { key: "Shift-Backspace", run: deleteOneCharBackward },
+      ...defaultKeymap,
+      ...historyKeymap, ...searchKeymap, { key: "Escape", run: closeSearchPanel },
+    ]),
     search({ top: true, createPanel: createSearchPanel }),
     highlightSelectionMatches(),
     prgHighlight,
+    overwriteField,
     prgInputFilter(maxChars),
     EditorView.contentAttributes.of({ "aria-label": "Program text" }),
     EditorView.clipboardOutputFilter.of((text) => prgDisplayText(text)),

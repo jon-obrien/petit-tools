@@ -1,3 +1,5 @@
+import { ptcTextOf } from "@/lib/ptc/charset";
+
 export const MEM_MAX_CHARS = 256;
 const CHARACTER_BYTES = 2;
 const IDEOGRAPHIC_SPACE = 0x3000;
@@ -33,11 +35,13 @@ export function decodeMem(data: Uint8Array): string {
     text += fromFullWidth(view.getUint16(i * CHARACTER_BYTES, true));
   }
 
-  return text;
+  return ptcTextOf(text);
 }
 
-// The inverse of decodeMem. Text beyond MEM_MAX_CHARS is cut off.
-export function encodeMem(text: string): Uint8Array {
+// The inverse of decodeMem. Characters the PTC character set can't show are dropped, and text beyond
+// MEM_MAX_CHARS is cut off.
+export function encodeMem(input: string): Uint8Array {
+  const text = ptcTextOf(input);
   const length = Math.min(text.length, MEM_MAX_CHARS);
   const data = new Uint8Array(MEM_MAX_CHARS * CHARACTER_BYTES + LENGTH_BYTES);
   const view = new DataView(data.buffer);

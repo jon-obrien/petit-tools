@@ -1,4 +1,5 @@
 import { md5 } from "js-md5";
+import { decodeMem, encodeMem } from "@/lib/viewers/mem";
 
 export const PTC_TYPES = ["PRG", "MEM", "GRP", "CHR", "SCR", "COL"] as const;
 export type PtcType = (typeof PTC_TYPES)[number];
@@ -87,8 +88,9 @@ export function parsePtc(bytes: Uint8Array): PtcFile {
     throw new PtcError("Type string doesn't match the file type.");
   }
 
-  const data = bytes.slice(HEADER_SIZE);
+  let data: Uint8Array = bytes.slice(HEADER_SIZE);
   checkDataSize(type, data.length);
+  if (type === "MEM") data = encodeMem(decodeMem(data));
   if (type === "PRG") checkProgramLength(data);
 
   const stored = toHex(bytes.subarray(PTC_MD5_OFFSET, PTC_BODY_OFFSET));
@@ -176,7 +178,8 @@ export function ptcChecksum(body: Uint8Array) {
 // Every file download is a PTC file. Bare program files get a heading so they can be
 // opened in tools that expect PTC files.
 export function toPtcBytes(bytes: Uint8Array, file: PtcFile, fileName: string): Uint8Array {
-  if (readAscii(bytes, 0, MAGIC_LENGTH) === PTC_MAGIC) return bytes;
+  if (readAscii(bytes, 0, MAGIC_LENGTH) === PTC_MAGIC && file.type !== "MEM") return bytes;
+  if (file.type === "MEM") return buildPtc({ name: file.name, type: file.type, data: file.data });
 
   return buildPtc({ name: ptcNameFor(fileName), type: file.type, data: file.data });
 }
