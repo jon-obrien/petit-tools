@@ -306,7 +306,27 @@
         "BGD0.PTC",
         "BGD1.PTC",
         "BGD2.PTC",
-        "BGD3.PTC"
+        "BGD3.PTC",
+        "ALPHASH0.PTC",
+        "ALPHASH1.PTC",
+        "KANASHF0.PTC",
+        "KANASHF1.PTC",
+        "KIGOU0.PTC",
+        "KIGOU1.PTC",
+        "KIGOUSH0.PTC",
+        "KIGOUSH1.PTC",
+        "MKANA0.PTC",
+        "MKANA1.PTC",
+        "MKANASH0.PTC",
+        "MKANASH1.PTC",
+        "MKIGOU0.PTC",
+        "MKIGOU1.PTC",
+        "MKIGSH0.PTC",
+        "MKIGSH1.PTC",
+        "MALPHSH0.PTC",
+        "MALPHSH1.PTC",
+        "LOADER.PTC",
+        "MCHRENC.PTC"
       ]
     }
   ]
