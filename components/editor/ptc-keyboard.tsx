@@ -53,6 +53,9 @@ function displayRect(key: PtcKeyboardKey) {
     (other) => other !== key && other.y === key.y && other.x > key.x && other.x < key.x + key.w,
   );
   if (neighbour) width = neighbour.x - key.x;
+  // The last key in a row runs to the right edge, so the row's outer edge lines up.
+  const rowEnd = !PTC_KEYBOARD_KEYS.some((other) => other !== key && other.y === key.y && other.x > key.x);
+  if (rowEnd) width = KEYBOARD_WIDTH - key.x;
 
   return {
     x: key.x,
@@ -227,7 +230,7 @@ export function PtcKeyboard({
       </div>
 
       <div
-        className="relative w-full border border-border bg-muted/40"
+        className="relative w-full bg-muted/40"
         style={{ aspectRatio: `${KEYBOARD_WIDTH} / ${MAIN_HEIGHT * VERTICAL_SCALE}` }}
       >
         {PTC_KEYBOARD_KEYS.filter((key) => key.y >= MAIN_TOP).map((key) => {

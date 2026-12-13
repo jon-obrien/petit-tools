@@ -26,7 +26,7 @@ export function PaletteRows({
           aria-label={`Palette row ${row}`}
           aria-pressed={row === selectedRow}
           onClick={() => onSelectRowAction(row)}
-          className="relative flex gap-px outline-none focus-visible:ring-2"
+          className="relative flex gap-px p-0.5 outline-none focus-visible:ring-2"
         >
           {Array.from({ length: COLORS_PER_ROW }, (_, column) => {
             const { r, g, b } = palette[row * COLORS_PER_ROW + column];
@@ -35,7 +35,7 @@ export function PaletteRows({
           {row === selectedRow && (
             <span
               aria-hidden
-              className="pointer-events-none absolute -inset-0.5 border-2 border-white shadow-[0_0_0_1px_black]"
+              className="pointer-events-none absolute inset-0 border-2 border-white shadow-[inset_0_0_0_1px_black]"
             />
           )}
         </button>

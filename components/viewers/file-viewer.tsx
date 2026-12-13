@@ -128,8 +128,10 @@ function renderBody(
     const problem = editSizeProblem(file);
     return problem ? (
       <p className="text-sm text-muted-foreground">{problem}</p>
+    ) : sources.font ? (
+      <MemEditor file={file} font={sources.font} onSaveAction={onSaveAction} />
     ) : (
-      <MemEditor file={file} onSaveAction={onSaveAction} />
+      <p className="text-sm text-muted-foreground">Loading…</p>
     );
   }
   if (file.type === "COL") return <ColViewer file={file} />;

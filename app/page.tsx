@@ -4,7 +4,19 @@ import { NameField } from "@/components/name-field";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  FolderOpen,
+  FolderPlus,
+  Info,
+  Pencil,
+  Plus,
+  QrCode,
+  SquareCheck,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { AppDialog } from "@/components/app-dialog";
 import { CollapsibleSection } from "@/components/collapsible-section";
 import { CreditList } from "@/components/credit-list";
@@ -151,13 +163,14 @@ export default function ProjectsPage() {
 
   function projectMenuItems(project: UserProject): OptionItem[] {
     return [
-      { label: "Open", onSelectAction: () => router.push(`/project?id=${project.id}`) },
-      { label: "Select", onSelectAction: () => startSelecting(project.id) },
-      { label: "Rename", onSelectAction: () => setRenaming(project) },
-      { label: "Export", onSelectAction: () => void openExport(project) },
-      { label: "Copy to new project", onSelectAction: () => void openCreateFrom(project) },
+      { label: "Open", icon: <FolderOpen />, onSelectAction: () => router.push(`/project?id=${project.id}`) },
+      { label: "Select", icon: <SquareCheck />, onSelectAction: () => startSelecting(project.id) },
+      { label: "Rename", icon: <Pencil />, onSelectAction: () => setRenaming(project) },
+      { label: "Export", icon: <Download />, onSelectAction: () => void openExport(project) },
+      { label: "Copy to new project", icon: <FolderPlus />, onSelectAction: () => void openCreateFrom(project) },
       {
         label: "Delete",
+        icon: <Trash2 />,
         destructive: true,
         separatorBefore: true,
         onSelectAction: () => setDeleting(project),
@@ -167,10 +180,10 @@ export default function ProjectsPage() {
 
   function sampleMenuItems(sample: SampleProject): (OptionItem | false | undefined)[] {
     return [
-      { label: "Open", onSelectAction: () => router.push(`/project?id=${sample.id}`) },
-      { label: "Export", onSelectAction: () => void openExport(sample) },
-      { label: "Copy to new project", onSelectAction: () => void openCreateFrom(sample) },
-      sample.credits && { label: "Credits", onSelectAction: () => setCreditsFor(sample) },
+      { label: "Open", icon: <FolderOpen />, onSelectAction: () => router.push(`/project?id=${sample.id}`) },
+      { label: "Export", icon: <Download />, onSelectAction: () => void openExport(sample) },
+      { label: "Copy to new project", icon: <FolderPlus />, onSelectAction: () => void openCreateFrom(sample) },
+      sample.credits && { label: "Credits", icon: <Info />, onSelectAction: () => setCreditsFor(sample) },
     ];
   }
 
@@ -196,10 +209,12 @@ export default function ProjectsPage() {
         actions={
           <div className="flex items-center gap-2">
             <Link href="/qr" className={buttonVariants({ variant: "outline" })}>
+              <QrCode />
               QR tools
             </Link>
             <div className="flex">
               <Button className="rounded-r-none" onClick={() => setCreating(true)}>
+                <Plus />
                 New project
               </Button>
               <DropdownMenu>
@@ -221,6 +236,7 @@ export default function ProjectsPage() {
                       setImportOpen(true);
                     }}
                   >
+                    <Upload />
                     Import project
                   </DropdownMenuItem>
                 </DropdownMenuContent>

@@ -8,6 +8,8 @@ import type { LoadResult } from "@/lib/ptc/load";
 import { systemId, systemKeyOf } from "@/lib/system/files";
 import { useViewerSources } from "@/lib/system/use-system";
 
+const NO_LOADED: Record<string, LoadResult> = {};
+
 export function FileBrowser({
   names,
   systemKeys,
@@ -24,6 +26,7 @@ export function FileBrowser({
   onSaveFileAction,
   onCopyAction,
   labelAction = (name: string) => name,
+  systemOnly = false,
 }: {
   names: string[];
   systemKeys: string[];
@@ -40,8 +43,10 @@ export function FileBrowser({
   onSaveFileAction?: (name: string, data: Uint8Array) => Promise<void>;
   onCopyAction?: (id: string) => void;
   labelAction?: (name: string) => string;
+  // The system files project lists only the system files as viewer sources, not its own copies of them.
+  systemOnly?: boolean;
 }) {
-  const sources = useViewerSources(system, loaded);
+  const sources = useViewerSources(system, systemOnly ? NO_LOADED : loaded);
   const fileItems = names.map((name) => ({ id: name, label: labelAction(name), badge: badgeFor(loaded[name]) }));
   const systemItems = systemKeys.map((key) => ({
     id: systemId(key),

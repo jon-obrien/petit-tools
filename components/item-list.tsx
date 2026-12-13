@@ -30,10 +30,7 @@ export function ItemList({
               type="button"
               aria-current={active ? "true" : undefined}
               onClick={() => onSelectAction(item.id)}
-              className={cn(
-                "flex min-w-0 flex-1 items-center gap-2 px-2 py-1 text-left hover:bg-accent",
-                active && "bg-accent font-medium",
-              )}
+              className={cn("flex h-full min-w-0 flex-1 items-center gap-2 px-2 text-left", active && "font-medium")}
             >
               {item.badge}
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -42,13 +39,13 @@ export function ItemList({
           </>
         );
         return (
-          <li key={item.id}>
+          <li key={item.id} className={cn("hover:bg-accent", active && "bg-accent")}>
             {contextMenuItemsAction ? (
-              <ContextMenu items={contextMenuItemsAction(item)} className="group flex items-center">
+              <ContextMenu items={contextMenuItemsAction(item)} className="group flex h-(--ui-row-height) items-center">
                 {row}
               </ContextMenu>
             ) : (
-              <div className="group flex items-center">{row}</div>
+              <div className="group flex h-(--ui-row-height) items-center">{row}</div>
             )}
           </li>
         );

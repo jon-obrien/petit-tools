@@ -4,7 +4,7 @@ import { NameField } from "@/components/name-field";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Download, Pencil } from "lucide-react";
+import { Download, Pencil, Trash2 } from "lucide-react";
 import { AppDialog } from "@/components/app-dialog";
 import { AppHeader } from "@/components/layout/app-header";
 import { FileBrowser } from "@/components/viewers/file-browser";
@@ -246,6 +246,7 @@ function ProjectWorkspace() {
             </Button>
             {project.kind === "user" && (
               <Button size="sm" variant="destructive" onClick={() => setDeleteOpen(true)}>
+                <Trash2 />
                 Delete
               </Button>
             )}
@@ -273,6 +274,7 @@ function ProjectWorkspace() {
       <FileBrowser
         names={files}
         systemKeys={systemKeys}
+        systemOnly={sample?.category === "system"}
         loaded={loaded}
         system={system}
         selected={selected}

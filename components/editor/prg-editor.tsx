@@ -14,7 +14,7 @@ import {
 import { closeSearchPanel, openSearchPanel, searchPanelOpen } from "@codemirror/search";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { Redo2, Undo2 } from "lucide-react";
+import { HistoryButtons } from "@/components/editor/history-buttons";
 import { PrgMinimap } from "@/components/editor/prg-minimap";
 import {
   deleteOneCharBackward,
@@ -25,6 +25,7 @@ import {
 } from "@/components/editor/prg-codemirror";
 import { PtcKeyboard } from "@/components/editor/ptc-keyboard";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { useNotify } from "@/components/notify-provider";
 import { registerSaveFlush } from "@/lib/storage/projects";
 import {
@@ -302,35 +303,21 @@ export function PrgEditor({
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <ViewerToolbar>
         <ViewerStatus>{STATUS_TEXT[status]}</ViewerStatus>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Undo"
-            title="Undo (Ctrl+Z)"
-            disabled={!canUndo}
-            onClick={() => runCommand(undo)}
-          >
-            <Undo2 className="size-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Redo"
-            title="Redo (Ctrl+Y)"
-            disabled={!canRedo}
-            onClick={() => runCommand(redo)}
-          >
-            <Redo2 className="size-4" />
-          </Button>
-          <Button
-            size="xs"
-            variant="outline"
-            aria-pressed={keyboardOpen}
-            onClick={toggleKeyboard}
-          >
-            Keyboard
-          </Button>
+        <div className="flex items-start gap-2">
+          <HistoryButtons
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onUndoAction={() => runCommand(undo)}
+            onRedoAction={() => runCommand(redo)}
+          />
+          <div className="flex flex-col gap-2">
+            <Label aria-hidden className="invisible">
+              Keyboard
+            </Label>
+            <Button variant="outline" aria-pressed={keyboardOpen} onClick={toggleKeyboard}>
+              Keyboard
+            </Button>
+          </div>
         </div>
       </ViewerToolbar>
       <div className="flex min-h-0 flex-1 overflow-hidden border font-mono text-sm">

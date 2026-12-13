@@ -232,6 +232,7 @@ export function FileSidebar({
                 label={item.label}
                 selected={item.id === selected}
                 revealOnHover
+                size="icon-sm"
                 items={menuFor(item.id, false)}
               />
             )}
@@ -250,6 +251,7 @@ export function FileSidebar({
                     label={item.label}
                     selected={item.id === selected}
                     revealOnHover
+                    size="icon-sm"
                     items={menuFor(item.id, true)}
                   />
                 )}

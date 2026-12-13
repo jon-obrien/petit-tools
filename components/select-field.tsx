@@ -59,7 +59,7 @@ export function SelectField<T extends string>({
           })()}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent align="start" alignItemWithTrigger={false}>
         {header}
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value} disabled={option.disabled}>

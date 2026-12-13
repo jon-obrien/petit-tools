@@ -19,7 +19,7 @@ export function ControlGroup({
 
 export function controlItemClass(active: boolean) {
   return cn(
-    "flex h-8 items-center justify-center border-l transition-colors first:border-l-0 disabled:pointer-events-none disabled:opacity-40",
+    "flex h-(--ui-control-height) items-center justify-center border-l transition-colors first:border-l-0 disabled:pointer-events-none disabled:opacity-40",
     active ? "bg-primary text-primary-foreground" : "hover:bg-accent",
   );
 }
