@@ -97,6 +97,7 @@ const ACTIVE_CLASS = "border-primary bg-primary text-primary-foreground hover:bg
 
 export function PtcKeyboard({
   overwrite,
+  findOpen = false,
   glyphPaths,
   onInsertAction,
   onActionAction,
@@ -107,6 +108,7 @@ export function PtcKeyboard({
   onCloseAction,
 }: {
   overwrite: boolean;
+  findOpen?: boolean;
   glyphPaths: string[] | null;
   onInsertAction: (codes: number[]) => void;
   onActionAction: (action: PtcKeyboardAction) => void;
@@ -119,26 +121,33 @@ export function PtcKeyboard({
   const [mode, setMode] = useState<Mode>("abc");
   // Shift applies to the next key only. Caps stays on until it's pressed again.
   const [shift, setShift] = useState(false);
-  const [caps, setCaps] = useState(false);
-  const shifted = shift !== caps;
-  const tableName = `${mode}${shifted ? "Shift" : ""}` as PtcKeyboardMode;
-  const table = PTC_KEYBOARD_CODES[tableName];
+  // Caps is on by default: uppercase letters and the normal layer.
+  const [caps, setCaps] = useState(true);
+  // The keyboard layer: normal or toggled. Every Shift or Caps press flips it.
+  const [toggled, setToggled] = useState(false);
+  const table = PTC_KEYBOARD_CODES[`${mode}${toggled ? "Shift" : ""}` as PtcKeyboardMode];
 
   function press(key: PtcKeyboardKey) {
     if (key.action) {
       switch (key.action) {
         case "shift":
-          setShift((value) => !value);
+          // Shift and Caps toggle together, as on the device.
+          setShift(!shift);
+          setCaps(!caps);
+          setToggled(!toggled);
           return;
         case "caps":
-          setCaps((value) => !value);
+          setCaps(!caps);
+          setShift(false);
+          setToggled(!toggled);
           return;
         case "mode-abc":
         case "mode-symbols":
         case "mode-kana":
           setMode(MODE_OF_ACTION[key.action]);
           setShift(false);
-          setCaps(false);
+          setCaps(true);
+          setToggled(false);
           return;
         default:
           onActionAction(key.action);
@@ -149,7 +158,12 @@ export function PtcKeyboard({
     const codes = table[key.keycode];
     if (!codes) return;
     onInsertAction([...codes]);
-    if (shift) setShift(false);
+    // Shift covers one character: after it, the keyboard returns to the layout it started from.
+    if (shift) {
+      setShift(false);
+      setCaps(!caps);
+      setToggled(!toggled);
+    }
   }
 
   function keyContent(key: PtcKeyboardKey) {
@@ -175,6 +189,7 @@ export function PtcKeyboard({
     if (key.action === "mode-abc" || key.action === "mode-symbols" || key.action === "mode-kana") {
       return mode === MODE_OF_ACTION[key.action];
     }
+    if (key.action === "search") return findOpen;
     if (key.action === "insert") return overwrite;
     return false;
   }
@@ -231,7 +246,8 @@ export function PtcKeyboard({
                 key.action === "mode-abc" ||
                 key.action === "mode-symbols" ||
                 key.action === "mode-kana" ||
-                key.action === "insert"
+                key.action === "insert" ||
+                key.action === "search"
                   ? active
                   : undefined
               }

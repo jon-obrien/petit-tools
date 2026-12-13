@@ -86,6 +86,7 @@ export function PrgEditor({
   const notify = useNotify();
   const [view, setView] = useState<EditorView | null>(null);
   const [docVersion, setDocVersion] = useState(0);
+  const [findOpen, setFindOpen] = useState(false);
   const viewRef = useRef<EditorView | null>(null);
   const onSaveRef = useRef(onSaveAction);
 
@@ -144,6 +145,9 @@ export function PrgEditor({
               setCanRedo(redoDepth(state) > 0);
             },
           ),
+          EditorView.updateListener.of((update) => {
+            if (update.transactions.length > 0) setFindOpen(searchPanelOpen(update.state));
+          }),
         ],
       }),
     });
@@ -275,7 +279,7 @@ export function PrgEditor({
       const text = await navigator.clipboard.readText();
       if (text) insertText(text, "input.paste");
     } catch {
-      notify("The clipboard couldn't be read.");
+      notify("The clipboard couldn't be read. Press Ctrl+V to paste.");
     }
     view.focus();
   }
@@ -337,6 +341,7 @@ export function PrgEditor({
         <div className="max-h-[46dvh] shrink-0 overflow-y-auto">
           <PtcKeyboard
             overwrite={overwrite}
+            findOpen={findOpen}
             glyphPaths={glyphPaths}
             onInsertAction={insertCodes}
             onActionAction={keyboardAction}

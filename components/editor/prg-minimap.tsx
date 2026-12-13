@@ -6,8 +6,6 @@ import { PRG_MAX_LINE_CHARS } from "@/lib/editor/prg-text";
 
 const MINIMAP_WIDTH_PX = 72;
 
-type Scroll = { top: number; total: number; shown: number };
-
 // Puts the point at `fraction` of the program in the middle of the text view.
 function scrollToFraction(view: EditorView, fraction: number) {
   const scroller = view.scrollDOM;
@@ -29,7 +27,7 @@ export function PrgMinimap({ view, version }: { view: EditorView | null; version
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [height, setHeight] = useState(0);
-  const [scroll, setScroll] = useState<Scroll | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -40,16 +38,32 @@ export function PrgMinimap({ view, version }: { view: EditorView | null; version
     return () => observer.disconnect();
   }, []);
 
+  // The box follows the text's scroll position. It's moved straight in the DOM, once per frame, so scrolling
+  // doesn't re-render React.
   useEffect(() => {
     if (!view) return;
     const scroller = view.scrollDOM;
-    function read() {
-      setScroll({ top: scroller.scrollTop, total: scroller.scrollHeight, shown: scroller.clientHeight });
+    let frame = 0;
+    function place() {
+      frame = 0;
+      const box = boxRef.current;
+      const container = containerRef.current;
+      if (!box || !container || scroller.scrollHeight === 0) return;
+      const mapHeight = container.clientHeight;
+      box.style.display = "";
+      box.style.top = `${(scroller.scrollTop / scroller.scrollHeight) * mapHeight}px`;
+      box.style.height = `${Math.max((scroller.clientHeight / scroller.scrollHeight) * mapHeight, 1)}px`;
     }
-    read();
-    scroller.addEventListener("scroll", read, { passive: true });
-    return () => scroller.removeEventListener("scroll", read);
-  }, [view, version]);
+    function onScroll() {
+      if (!frame) frame = requestAnimationFrame(place);
+    }
+    place();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [view, version, height]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -108,14 +122,6 @@ export function PrgMinimap({ view, version }: { view: EditorView | null; version
     if (event.currentTarget.hasPointerCapture(event.pointerId)) seek(event.clientY);
   }
 
-  const box =
-    scroll && scroll.total > 0 && height > 0
-      ? {
-          top: (scroll.top / scroll.total) * height,
-          height: Math.max((scroll.shown / scroll.total) * height, 1),
-        }
-      : null;
-
   return (
     <div
       ref={containerRef}
@@ -128,9 +134,7 @@ export function PrgMinimap({ view, version }: { view: EditorView | null; version
       className="relative shrink-0 cursor-pointer touch-none border-l select-none"
     >
       <canvas ref={canvasRef} className="block size-full text-muted-foreground/60" />
-      {box && (
-        <div className="absolute inset-x-0 border-y bg-foreground/10" style={{ top: box.top, height: box.height }} />
-      )}
+      <div ref={boxRef} style={{ display: "none" }} className="absolute inset-x-0 border-y bg-foreground/10" />
     </div>
   );
 }

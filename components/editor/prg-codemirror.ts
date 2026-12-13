@@ -24,7 +24,14 @@ import {
   type Text,
 } from "@codemirror/state";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { closeSearchPanel, highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
+import {
+  closeSearchPanel,
+  highlightSelectionMatches,
+  openSearchPanel,
+  search,
+  searchKeymap,
+  searchPanelOpen,
+} from "@codemirror/search";
 import { PRG_KIND_CLASS } from "@/components/viewers/prg-kind-class";
 import { PRG_CHARSET, isGlyphPlaceholder } from "@/lib/ptc/charset";
 import {
@@ -401,6 +408,18 @@ export function prgEditorExtensions(
       ...historyKeymap, ...searchKeymap, { key: "Escape", run: closeSearchPanel },
     ]),
     search({ top: true, createPanel: createSearchPanel }),
+    // Ctrl+F toggles the search bar even when its input has focus, instead of opening the browser's search.
+    EditorView.domEventHandlers({
+      keydown(event, view) {
+        if (event.key.toLowerCase() !== "f" || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) {
+          return false;
+        }
+        event.preventDefault();
+        if (searchPanelOpen(view.state)) closeSearchPanel(view);
+        else openSearchPanel(view);
+        return true;
+      },
+    }),
     highlightSelectionMatches(),
     prgHighlight,
     overwriteField,

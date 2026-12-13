@@ -133,7 +133,15 @@ export function createSearchPanel(view: EditorView): Panel {
 
   find.addEventListener("input", commit);
   replace.addEventListener("input", commit);
+  // Ctrl+F in the panel closes it, as it toggles the bar from the editor.
+  const closesOnFind = (event: KeyboardEvent) => {
+    if (event.key.toLowerCase() !== "f" || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return false;
+    event.preventDefault();
+    closeAndFocus();
+    return true;
+  };
   find.addEventListener("keydown", (event) => {
+    if (closesOnFind(event)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       if (event.shiftKey) findPrevious(view);
@@ -142,6 +150,7 @@ export function createSearchPanel(view: EditorView): Panel {
     if (event.key === "Escape") closeAndFocus();
   });
   replace.addEventListener("keydown", (event) => {
+    if (closesOnFind(event)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       replaceNext(view);

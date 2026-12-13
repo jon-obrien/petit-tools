@@ -90,7 +90,8 @@ function downloadFileById(id: string, system: Record<string, LoadResult>, loaded
 }
 
 function ProjectWorkspace() {
-  const id = useSearchParams().get("id");
+  const params = useSearchParams();
+  const id = params.get("id");
   const router = useRouter();
   const sample = id ? getSample(id) : undefined;
   const [userProject, setUserProject] = useState<UserProject | null | undefined>(undefined);
@@ -98,7 +99,15 @@ function ProjectWorkspace() {
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [fileAction, setFileAction] = useState<FileAction | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
+  // The open file is kept in the URL (`file`), so a refresh reopens it.
+  const [picked, setPickedState] = useState<string | null>(() => params.get("file"));
+  function setPicked(name: string | null) {
+    setPickedState(name);
+    const url = new URL(window.location.href);
+    if (name) url.searchParams.set("file", name);
+    else url.searchParams.delete("file");
+    window.history.replaceState(window.history.state, "", url);
+  }
   const [exportOpen, setExportOpen] = useState(false);
   const [exportSession, setExportSession] = useState(0);
   const [importOpen, setImportOpen] = useState(false);
